@@ -19,6 +19,7 @@ header{border-bottom:1px solid var(--line);background:#090909ed}.nav{height:70px
 @media(max-width:850px){.hero{grid-template-columns:240px 1fr;gap:23px}.poster{height:360px}.character-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.about-grid{grid-template-columns:1fr}.sidebox{order:2}}
 @media(max-width:560px){.wrap{width:calc(100% - 28px)}.nav{height:62px}.navlinks{gap:10px;font-size:10px}.hero{grid-template-columns:1fr;gap:18px}.poster{height:300px;max-width:220px}.title-en{font-size:17px}.h-title{font-size:31px}.facts{gap:13px}.stars{justify-content:flex-start}.character-grid{gap:8px}.character{padding:12px;min-height:165px}.guide-card{align-items:flex-start;flex-direction:column}.section-head h2{font-size:19px}}
 </style><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/css/enhancements.css"><link rel="stylesheet" href="assets/css/neon-anime.css?v=1">
+<link rel="stylesheet" href="assets/css/neon-layout.css?v=1">
 </head>
 <body>
 <header><div class="wrap nav"><a class="logo" href="index.html"><b>LO</b>ANIME</a><div class="navlinks"><a href="index.html">الرئيسية</a><a href="category.html?type=anime">الأنمي</a><a href="category.html?type=manga">المانغا</a><a href="category.html?type=manhwa">المانهوا</a></div></div></header>
@@ -77,4 +78,5 @@ $('#saveWork').addEventListener('click',async()=>{try{const nowSaved=await windo
   toast('حُدّثت قائمتك محلياً مؤقتاً');
 }});
 })();}
-</script><script src="assets/js/enhancements.js"></script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));}</script></body></html>
+</script><script src="assets/js/enhancements.js"></script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));}</script><script src="assets/js/neon-shell.js"></script>
+</body></html>
