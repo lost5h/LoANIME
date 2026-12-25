@@ -26,6 +26,7 @@ footer{border-top:1px solid var(--line);margin-top:42px;padding:28px 0 20px;back
 @media(max-width:430px){.logo{font-size:26px}.head{gap:10px}.hero{padding-top:20px}.feature{min-height:370px}.feature-content{right:20px;bottom:23px}.feature h1{font-size:30px}.side-stack{grid-template-rows:145px;gap:8px}.side-feature .side-copy{right:11px;bottom:10px}.side-feature h2{font-size:13px}.side-feature .kicker{font-size:8px}.category-row{grid-template-columns:repeat(2,1fr);gap:7px}.category-tile{min-height:98px;padding:12px}.category-tile strong{font-size:13px}.section-title h2{font-size:20px}.section-head{gap:9px}.head-rule{display:none}.toolbar{align-items:stretch}.search{min-width:100%}.filters{gap:5px}.filter{padding:6px 9px}.articles{gap:17px 10px}.story-image{height:125px}.story h3{font-size:14px}.story p{font-size:11px;min-height:58px}.story-body{padding-top:9px}.story-meta{font-size:9px}.story-foot{align-items:flex-start}.save{padding:3px 6px}.dialog{padding:18px}.dialog h2{font-size:22px}}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/css/enhancements.css"><link rel="stylesheet" href="assets/css/neon-anime.css?v=1">
+<link rel="stylesheet" href="assets/css/neon-layout.css?v=1">
 </head>
 <body>
 <div class="topline"></div>
@@ -88,4 +89,5 @@ $('#search').addEventListener('input',applyFilter);$('#close').addEventListener(
 $('#menu').addEventListener('click',()=>$('#nav').classList.toggle('open'));document.querySelectorAll('nav a').forEach(a=>a.addEventListener('click',()=>$('#nav').classList.remove('open')));$('#savedShortcut').addEventListener('click',()=>$('#saved').scrollIntoView({behavior:'smooth'}));
 document.querySelectorAll('.story-image').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();openStory(a.closest('.story').dataset.id)}));
 applyFilter();renderSaved();
-</script><script src="assets/js/enhancements.js"></script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));}</script></body></html>
+</script><script src="assets/js/enhancements.js"></script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));}</script><script src="assets/js/neon-shell.js"></script>
+</body></html>
