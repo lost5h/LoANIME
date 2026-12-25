@@ -28,9 +28,22 @@ const id=new URLSearchParams(location.search).get('id'),item=window.LOANIME_WORK
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),1800)}
 if(!item){$('#app').innerHTML='<div class="missing"><h1>لم نعثر على هذا العمل</h1><p>ربما الرابط غير صحيح أو أن العمل غير متاح حالياً.</p><a href="category.html">العودة إلى المكتبة ←</a></div>';}
 else{(async()=>{
-await window.LOANIME_CLOUD_READY;
 document.title=item.titleAr+' | LOANIME';
-const saved=await window.LOANIME_CLOUD.getSavedIds(),ratings=await window.LOANIME_CLOUD.getRatings(),rating=ratings[item.id]||0;
+let saved=[],ratings={},rating=0,cloudAvailable=false;
+try{
+  await Promise.race([
+    window.LOANIME_CLOUD_READY,
+    new Promise((_,reject)=>setTimeout(()=>reject(new Error('انتهت مهلة الاتصال بالمزامنة')),7000))
+  ]);
+  saved=await window.LOANIME_CLOUD.getSavedIds();
+  ratings=await window.LOANIME_CLOUD.getRatings();
+  cloudAvailable=true;
+}catch(error){
+  console.error('LOANIME cloud sync unavailable; showing local work details:',error);
+  try{saved=JSON.parse(localStorage.getItem('loanime-work-saved')||'[]')}catch{saved=[]}
+  try{ratings=JSON.parse(localStorage.getItem('loanime-ratings')||'{}')}catch{ratings={}}
+}
+rating=ratings[item.id]||0;
 const chars=detail.characters||[];
 const official=detail.official?'<a href="'+detail.official+'" target="_blank" rel="noopener noreferrer">'+(detail.officialLabel||'المصدر الرسمي')+' <span>↗</span></a>':'';
 const reading=detail.reading?'<a href="'+detail.reading+'" target="_blank" rel="noopener noreferrer">'+(detail.readingLabel||'منصة القراءة')+' <span>↗</span></a>':'';
