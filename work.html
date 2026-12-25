@@ -18,7 +18,7 @@ header{border-bottom:1px solid var(--line);background:#090909ed}.nav{height:70px
 .toast{position:fixed;bottom:20px;left:20px;background:#1c1913;border:1px solid #9a7945;color:var(--gold2);padding:9px 14px;font-size:11px;opacity:0;transition:.2s;pointer-events:none}.toast.show{opacity:1}.missing{text-align:center;padding:90px 0}.missing a{color:var(--gold)}footer{border-top:1px solid var(--line);padding:20px 0;color:var(--muted);font-size:11px}
 @media(max-width:850px){.hero{grid-template-columns:240px 1fr;gap:23px}.poster{height:360px}.character-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.about-grid{grid-template-columns:1fr}.sidebox{order:2}}
 @media(max-width:560px){.wrap{width:calc(100% - 28px)}.nav{height:62px}.navlinks{gap:10px;font-size:10px}.hero{grid-template-columns:1fr;gap:18px}.poster{height:300px;max-width:220px}.title-en{font-size:17px}.h-title{font-size:31px}.facts{gap:13px}.stars{justify-content:flex-start}.character-grid{gap:8px}.character{padding:12px;min-height:165px}.guide-card{align-items:flex-start;flex-direction:column}.section-head h2{font-size:19px}}
-</style></head>
+</style><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/css/enhancements.css"></head>
 <body>
 <header><div class="wrap nav"><a class="logo" href="index.html"><b>LO</b>ANIME</a><div class="navlinks"><a href="index.html">الرئيسية</a><a href="category.html?type=anime">الأنمي</a><a href="category.html?type=manga">المانغا</a><a href="category.html?type=manhwa">المانهوا</a></div></div></header>
 <main class="wrap" id="app"><div class="missing">جارٍ تحميل تفاصيل العمل...</div></main>
@@ -47,4 +47,4 @@ document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()
 $('#stars').addEventListener('click',e=>{const b=e.target.closest('[data-rate]');if(!b)return;const v=Number(b.dataset.rate),all=getRatings();all[item.id]=v;localStorage.setItem('loanime-ratings',JSON.stringify(all));document.querySelectorAll('.star').forEach(x=>x.classList.toggle('active',Number(x.dataset.rate)<=v));$('#ratingResult').textContent='تقييمك الحالي: '+v+'/10';toast('تم حفظ تقييمك على هذا الجهاز')});
 $('#saveWork').addEventListener('click',()=>{let list;try{list=JSON.parse(localStorage.getItem('loanime-work-saved')||'[]')}catch{list=[]}const exists=list.includes(item.id);list=exists?list.filter(x=>x!==item.id):[...list,item.id];localStorage.setItem('loanime-work-saved',JSON.stringify(list));$('#saveWork').textContent=exists?'♡ أضف إلى قائمتي':'♥ في قائمتي';toast(exists?'أزيل العمل من قائمتك':'أضيف العمل إلى قائمتك')});
 }
-</script></body></html>
+</script><script src="assets/js/enhancements.js"></script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));}</script></body></html>
