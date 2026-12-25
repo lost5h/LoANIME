@@ -47,8 +47,7 @@ function render(){
   const title=w?.titleAr||p.work_id,image=w?.image||'';
   const kind=['reading'].includes(p.status)||['manga','manhwa'].includes(w?.type)?'الفصل':'الحلقة';
   const val=Number(p.progress_value)||0;
-  const percent=p.status==='completed'?100:Math.min(100,val?Math.max(4,Math.round(val/100*100)):0);
-  return '<article class="progress-hub-card">'+(image?'<img loading="lazy" src="'+esc(image)+'" alt="'+esc(title)+'">':'')+'<div class="progress-hub-card-body"><h3>'+esc(title)+'</h3><p>'+esc(labels[p.status]||p.status)+'</p>'+(val?'<p>آخر '+kind+': '+val+'</p>':'<p>لم تسجل رقماً بعد</p>')+(p.progress_label?'<p>'+esc(p.progress_label)+'</p>':'')+'<div class="progress-hub-meter"><span style="width:'+percent+'%"></span></div><a href="work.html?id='+encodeURIComponent(p.work_id)+'">تحديث التقدم ←</a></div></article>';
+  return '<article class="progress-hub-card">'+(image?'<img loading="lazy" src="'+esc(image)+'" alt="'+esc(title)+'">':'')+'<div class="progress-hub-card-body"><h3>'+esc(title)+'</h3><p>'+esc(labels[p.status]||p.status)+'</p>'+(val?'<p>آخر '+kind+': '+val+'</p>':'<p>لم تسجل رقماً بعد</p>')+(p.progress_label?'<p>'+esc(p.progress_label)+'</p>':'')+'<a href="work.html?id='+encodeURIComponent(p.work_id)+'">تحديث التقدم ←</a></div></article>';
  }).join(''):'<div class="neo-admin-empty" style="grid-column:1/-1">لا توجد أعمال في هذه الحالة بعد. افتح صفحة أي عمل واختر حالته لإضافته إلى سجل تقدمك.</div>';
 }
 $('#progressFilter').addEventListener('change',render);
