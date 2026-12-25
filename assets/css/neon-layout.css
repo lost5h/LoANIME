@@ -239,3 +239,12 @@ footer{background:#081a2c!important;border-color:#214763!important;color:#91abc0
 .neo-admin-action.danger{background:#46202b;border-color:#8b4053}
 .neo-admin-empty{padding:22px;text-align:center;color:#9bb4c9;border:1px dashed #32617e;border-radius:12px}
 @media(max-width:650px){.neo-community{padding:15px}.neo-community-head{align-items:start;flex-direction:column}.neo-profile-editor{grid-template-columns:1fr}.neo-profile-editor .wide{grid-column:auto}.neo-admin-grid{grid-template-columns:1fr}.neo-admin-section{padding:14px}}
+
+
+/* Platform progress form */
+.cms-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.cms-form label{display:grid;gap:6px;color:#a9c7d9;font-size:11px}
+.cms-form input,.cms-form select,.cms-form textarea{width:100%;min-width:0;background:#081a2c!important;border:1px solid #28506c!important;border-radius:9px;color:#f2f9ff!important;padding:10px;font:inherit}
+.cms-form textarea{min-height:85px;resize:vertical}
+.cms-wide{grid-column:1/-1}
+@media(max-width:650px){.cms-form{grid-template-columns:1fr}.cms-wide{grid-column:auto}}
