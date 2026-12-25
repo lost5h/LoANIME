@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#071525"><title>تقدمي | LOANIME</title>
+<link rel="stylesheet" href="assets/css/neon-anime.css"><link rel="stylesheet" href="assets/css/neon-layout.css">
+</head>
+<body>
+<header><div class="wrap nav"><a class="logo" href="index.html"><b>LO</b>ANIME</a><nav class="links"><a href="index.html">الرئيسية</a><a href="category.html">المكتبة</a><a href="watchlist.html">قائمتي</a></nav></div></header>
+<main class="wrap">
+<section class="neo-page-hero"><div class="eyebrow">YOUR TRACKING SPACE / LOANIME</div><h1>متابعة المشاهدة والقراءة</h1><p>كل الأعمال التي تتابعها أو تخطط لها أو أكملتها، في مكان واحد.</p></section>
+<section id="progressHub" class="neo-admin-section">
+<div class="neo-admin-grid">
+<div class="neo-admin-stat"><small>أتابعها حالياً</small><strong id="countActive">0</strong></div>
+<div class="neo-admin-stat"><small>أعمال مكتملة</small><strong id="countDone">0</strong></div>
+<div class="neo-admin-stat"><small>مخطط لها</small><strong id="countPlanned">0</strong></div>
+</div>
+<div class="progress-hub-tools"><label for="progressFilter">تصفية حسب الحالة</label><select id="progressFilter"><option value="all">كل الحالات</option><option value="watching">أشاهده حالياً</option><option value="reading">أقرأه حالياً</option><option value="completed">مكتمل</option><option value="paused">متوقف مؤقتاً</option><option value="planned">أريد البدء به</option></select><span id="progressCount" class="cms-status"></span></div>
+<div id="progressCards" class="progress-hub-grid"><div class="neo-admin-empty">جارٍ تحميل تقدمك...</div></div>
+</section>
+</main>
+<script src="data.js"></script><script src="assets/js/supabase-config.js"></script>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const labels={watching:'أشاهده حالياً',reading:'أقرأه حالياً',completed:'مكتمل',paused:'متوقف مؤقتاً',planned:'أريد البدء به'};
+let rows=[];
+async function load(){
+ await import('./assets/js/cloud-library.js');await window.LOANIME_CLOUD.ready;
+ rows=await window.LOANIME_CLOUD.getAllProgress();
+ const works=window.LOANIME_WORKS||[];
+ $('#countActive').textContent=rows.filter(x=>['watching','reading'].includes(x.status)).length;
+ $('#countDone').textContent=rows.filter(x=>x.status==='completed').length;
+ $('#countPlanned').textContent=rows.filter(x=>x.status==='planned').length;
+ render();
+}
+function render(){
+ const filter=$('#progressFilter').value;
+ const works=window.LOANIME_WORKS||[];
+ const visible=rows.filter(x=>filter==='all'||x.status===filter);
+ $('#progressCount').textContent=visible.length+' عمل';
+ $('#progressCards').innerHTML=visible.length?visible.map(p=>{
+  const w=works.find(x=>x.id===p.work_id);
+  const title=w?.titleAr||p.work_id,image=w?.image||'';
+  const kind=['reading'].includes(p.status)||['manga','manhwa'].includes(w?.type)?'الفصل':'الحلقة';
+  const val=Number(p.progress_value)||0;
+  const percent=p.status==='completed'?100:Math.min(100,val?Math.max(4,Math.round(val/100*100)):0);
+  return '<article class="progress-hub-card">'+(image?'<img loading="lazy" src="'+esc(image)+'" alt="'+esc(title)+'">':'')+'<div class="progress-hub-card-body"><h3>'+esc(title)+'</h3><p>'+esc(labels[p.status]||p.status)+'</p>'+(val?'<p>آخر '+kind+': '+val+'</p>':'<p>لم تسجل رقماً بعد</p>')+(p.progress_label?'<p>'+esc(p.progress_label)+'</p>':'')+'<div class="progress-hub-meter"><span style="width:'+percent+'%"></span></div><a href="work.html?id='+encodeURIComponent(p.work_id)+'">تحديث التقدم ←</a></div></article>';
+ }).join(''):'<div class="neo-admin-empty" style="grid-column:1/-1">لا توجد أعمال في هذه الحالة بعد. افتح صفحة أي عمل واختر حالته لإضافته إلى سجل تقدمك.</div>';
+}
+$('#progressFilter').addEventListener('change',render);
+load().catch(e=>{$('#progressCards').innerHTML='<div class="neo-admin-empty">تعذر تحميل سجل تقدمك: '+esc(e.message||'خطأ غير معروف')+'</div>'});
+</script>
+<script src="assets/js/experience.js"></script><script src="assets/js/neon-shell.js"></script>
+</body></html>
