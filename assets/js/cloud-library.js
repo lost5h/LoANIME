@@ -206,6 +206,25 @@ async function submitReview(workId, rating, reviewText, containsSpoilers) {
   if(error) throw error;
   return data;
 }
+
+async function getPublicProfile(profileId) {
+  await requireReady();
+  const {data,error}=await client.from("profiles")
+    .select("id,display_name,bio,avatar_url,created_at")
+    .eq("id",profileId).maybeSingle();
+  if(error) throw error;
+  return data;
+}
+async function getMemberReviews(profileId) {
+  await requireReady();
+  const {data,error}=await client.from("user_reviews")
+    .select("id,user_id,work_id,rating,review_text,contains_spoilers,status,created_at")
+    .eq("user_id",profileId).eq("status","visible")
+    .order("created_at",{ascending:false}).limit(50);
+  if(error) throw error;
+  return data||[];
+}
+
 async function getModerationQueue() {
   await requireReady();
   if (!(await isAdmin())) throw new Error("هذه الصفحة مخصصة للإدارة.");
@@ -228,5 +247,5 @@ window.LOANIME_CLOUD = {
   ready: initPromise,
   isSignedIn: async () => { await requireReady(); return !!user; },
   getSavedIds, getRatings, toggleSaved, removeSaved, setRating,
-  getProfile, updateProfile, isAdmin, getReviews, submitReview, getModerationQueue, moderateReview
+  getProfile, updateProfile, isAdmin, getReviews, submitReview, getPublicProfile, getMemberReviews, getModerationQueue, moderateReview
 };
