@@ -323,10 +323,19 @@ async function getFollowInfo(profileId) {
   if(user){const {data,error}=await client.from("user_follows").select("following_id").eq("follower_id",user.id).eq("following_id",profileId).maybeSingle();if(error)throw error;isFollowing=!!data;}
   return {followers:followers||0,following:following||0,isFollowing,isSelf:user?.id===profileId};
 }
+async function attachCommentProfiles(rows) {
+  const ids=[...new Set((rows||[]).map(row=>row.user_id).filter(Boolean))];
+  if(!ids.length)return rows||[];
+  const {data,error}=await client.from("profiles").select("id,display_name,avatar_url").in("id",ids);
+  if(error){console.warn("Comment profile names unavailable:",error);return rows||[];}
+  const profiles=new Map((data||[]).map(profile=>[profile.id,profile]));
+  return (rows||[]).map(row=>({...row,profiles:profiles.get(row.user_id)||null}));
+}
 async function getComments(workId) {
   await requireReady();
-  const {data,error}=await client.from("work_comments").select("id,user_id,comment_text,status,created_at,profiles(display_name,avatar_url)").eq("work_id",workId).order("created_at",{ascending:false}).limit(80);
-  if(error) throw error;return data||[];
+  const {data,error}=await client.from("work_comments").select("id,user_id,work_id,comment_text,status,created_at").eq("work_id",workId).order("created_at",{ascending:false}).order("id",{ascending:false}).range(0,199);
+  if(error)throw error;
+  return attachCommentProfiles(data||[]);
 }
 async function submitComment(workId,commentText) {
   await requireReady();if(!user)throw new Error("سجّل الدخول للمشاركة في النقاش.");
@@ -336,14 +345,24 @@ async function submitComment(workId,commentText) {
 }
 async function getCommentQueue() {
   await requireReady();if(!(await isAdmin()))throw new Error("هذه الصفحة مخصصة للإدارة.");
-  const {data,error}=await client.from("work_comments").select("id,user_id,work_id,comment_text,status,created_at,profiles(display_name)").order("created_at",{ascending:false}).limit(200);
-  if(error)throw error;return data||[];
+  const rows=[];let from=0,batch=500;
+  while(true){
+    const {data,error}=await client.from("work_comments").select("id,user_id,work_id,comment_text,status,created_at").order("created_at",{ascending:false}).order("id",{ascending:false}).range(from,from+batch-1);
+    if(error)throw error;
+    rows.push(...(data||[]));
+    if(!data||data.length<batch)break;
+    from+=batch;
+    if(from>=5000)break;
+  }
+  return attachCommentProfiles(rows);
 }
 async function moderateComment(id,status) {
   await requireReady();if(!(await isAdmin()))throw new Error("لا تملك صلاحية الإدارة.");
   if(!["pending","visible","hidden"].includes(status))throw new Error("حالة غير صالحة.");
-  const {error}=await client.from("work_comments").update({status,updated_at:new Date().toISOString()}).eq("id",id);
-  if(error)throw error;return true;
+  const {data,error}=await client.from("work_comments").update({status,updated_at:new Date().toISOString()}).eq("id",id).select("id,status").maybeSingle();
+  if(error)throw error;
+  if(!data)throw new Error("لم يتغير التعليق. تحقق من صلاحيات Supabase وسياسة الإدارة.");
+  return data;
 }
 async function deleteComment(id) {
   await requireReady();if(!(await isAdmin()))throw new Error("لا تملك صلاحية الإدارة.");
