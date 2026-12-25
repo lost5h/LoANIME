@@ -63,7 +63,7 @@ async function loadMemberProfile(user) {
   $("#profileDisplayName").value = profile.display_name || user.user_metadata?.display_name || "";
   $("#profileBio").value = profile.bio || "";
   $("#profileAvatarUrl").value = profile.avatar_url || "";
-  if (profile.avatar_url) {
+  if (profile.avatar_url && /^https:\/\//i.test(profile.avatar_url)) {
     $("#avatar").innerHTML = '<img src="' + String(profile.avatar_url).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;") + '" alt="" style="width:100%;height:100%;object-fit:cover">';
   } else {
     $("#avatar").textContent = [...($("#profileDisplayName").value || "L")][0].toUpperCase();
