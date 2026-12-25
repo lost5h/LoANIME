@@ -2,6 +2,7 @@
 (()=>{'use strict';
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ready=async()=>{if(!window.LOANIME_CLOUD){await import('./cloud-library.js')}await window.LOANIME_CLOUD.ready;return window.LOANIME_CLOUD};
+const waitFor=async(test,timeout=12000)=>{const start=Date.now();while(Date.now()-start<timeout){const value=test();if(value)return value;await new Promise(resolve=>setTimeout(resolve,120));}return null;};
 async function catalog(){
  const cloud=await ready(),remote=await cloud.getCatalog(),map=new Map((window.LOANIME_WORKS||[]).map(w=>[w.id,w]));
  window.LOANIME_REMOTE_CATALOG_IDS=remote.map(w=>w.id);
@@ -24,7 +25,9 @@ async function workTools(){
  const cloud=await ready();let item=(window.LOANIME_WORKS||[]).find(w=>w.id===id);
  if(!item||((window.LOANIME_REMOTE_CATALOG_IDS||[]).includes(id)&&$('#app .missing'))){const remote=await cloud.getCatalog();item=remote.find(w=>w.id===id)||item;if(!item)return;if(!(window.LOANIME_WORKS||[]).some(w=>w.id===id))window.LOANIME_WORKS.push(item);
  const app=$('#app');if(app){document.title=item.titleAr+' | LOANIME';app.innerHTML='<div class="crumb"><a href="index.html">الرئيسية</a> / '+esc(item.typeLabel||item.type)+'</div><section class="hero"><div class="poster"><img src="'+esc(item.image)+'" alt="'+esc(item.titleAr)+'"></div><div><div class="eyebrow">LOANIME / WORK PROFILE</div><div class="title-en">'+esc(item.title)+'</div><h1 class="h-title">'+esc(item.titleAr)+'</h1><div class="tags">'+(item.genre||[]).map(x=>'<span>'+esc(x)+'</span>').join('')+'</div><p class="synopsis">'+esc(item.synopsis)+'</p><div class="facts"><div class="fact">التصنيف<b>'+esc(item.typeLabel||item.type)+'</b></div><div class="fact">السنة<b>'+esc(item.year)+'</b></div><div class="fact">الحالة<b>'+esc(item.status)+'</b></div></div></div></section><section id="platformProgress"></section><section id="platformComments"></section>';}}
- const app=$('#app');if(!app||!$('#platformProgress')){if(app){const sec=document.createElement('section');sec.id='platformProgress';sec.className='neo-community';sec.innerHTML='<h2>متابعة تقدّمك</h2><div id="progressArea">جارٍ التحميل...</div>';app.append(sec);const comments=document.createElement('section');comments.id='platformComments';comments.className='neo-community';comments.innerHTML='<h2>نقاش العمل</h2><form id="commentForm" class="neo-review-form"><textarea id="commentText" maxlength="1000" minlength="2" required placeholder="شارك رأيك في العمل..."></textarea><button type="submit">إرسال للمراجعة</button><div id="commentMessage" class="neo-review-message"></div></form><div id="commentList" class="neo-review-list"></div>';app.append(comments)}}
+ const app=$('#app');
+ if(item && app && !app.querySelector('.hero')) await waitFor(()=>app.querySelector('.hero'),10000);
+ if(!app||!$('#platformProgress')){if(app){const sec=document.createElement('section');sec.id='platformProgress';sec.className='neo-community';sec.innerHTML='<h2>متابعة تقدّمك</h2><div id="progressArea">جارٍ التحميل...</div>';app.append(sec);const comments=document.createElement('section');comments.id='platformComments';comments.className='neo-community';comments.innerHTML='<h2>نقاش العمل</h2><form id="commentForm" class="neo-review-form"><textarea id="commentText" maxlength="1000" minlength="2" required placeholder="شارك رأيك في العمل..."></textarea><button type="submit">إرسال للمراجعة</button><div id="commentMessage" class="neo-review-message"></div></form><div id="commentList" class="neo-review-list"></div>';app.append(comments)}}
  if($('#platformProgress')&&!$('#progressArea'))$('#platformProgress').innerHTML='<h2>متابعة تقدّمك</h2><div id="progressArea">جارٍ التحميل...</div>';
  if($('#platformComments')&&!$('#commentList'))$('#platformComments').innerHTML='<h2>نقاش العمل</h2><form id="commentForm" class="neo-review-form"><textarea id="commentText" maxlength="1000" minlength="2" required placeholder="شارك رأيك في العمل..."></textarea><button type="submit">إرسال للمراجعة</button><div id="commentMessage" class="neo-review-message"></div></form><div id="commentList" class="neo-review-list"></div>';
  if($('#app')&&!$('#platformSimilar')){const similar=document.createElement('section');similar.id='platformSimilar';similar.className='neo-community';similar.innerHTML='<h2>أعمال مشابهة قد تعجبك</h2><div class="neo-recent-track" id="similarWorks"></div>';$('#app').append(similar)}
@@ -44,12 +47,19 @@ async function workTools(){
  }
 }
 async function memberTools(){
- const id=new URLSearchParams(location.search).get('id'),profile=$('#memberProfile');if(!id||!profile)return;
+ const id=new URLSearchParams(location.search).get('id');if(!id)return;
+ const profile=await waitFor(()=>{const el=$('#memberProfile');return el&&!el.hidden&&el.children.length?el:null;},12000);if(!profile)return;
  const cloud=await ready(),info=await cloud.getFollowInfo(id);if(info.isSelf)return;
  const area=document.createElement('div');area.style.cssText='display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px';
  area.innerHTML='<span class="member-meta" id="followCounts">'+info.followers+' متابع · يتابع '+info.following+'</span><button class="neo-admin-action" id="followToggle">'+(info.isFollowing?'إلغاء المتابعة':'متابعة العضو')+'</button>';profile.lastElementChild.append(area);
  $('#followToggle').addEventListener('click',async()=>{const b=$('#followToggle');b.disabled=true;try{if(info.isFollowing){await cloud.unfollowMember(id);info.isFollowing=false;info.followers=Math.max(0,info.followers-1)}else{await cloud.followMember(id);info.isFollowing=true;info.followers++}b.textContent=info.isFollowing?'إلغاء المتابعة':'متابعة العضو';$('#followCounts').textContent=info.followers+' متابع · يتابع '+info.following}catch(e){alert(e.message)}finally{b.disabled=false}});
 }
-async function boot(){try{await ready();await catalog();if(location.pathname.endsWith('work.html'))await workTools();if(location.pathname.endsWith('member.html'))await memberTools()}catch(e){console.warn('LOANIME platform extras unavailable; existing experience retained.',e)}}
+async function boot(){
+ let cloud;
+ try{cloud=await ready()}catch(e){console.error('LOANIME cloud connection failed:',e);return}
+ try{await catalog()}catch(e){console.warn('Remote catalog unavailable; continuing with other features.',e)}
+ if(location.pathname.endsWith('work.html')){try{await workTools()}catch(e){console.error('Work tools failed:',e)}}
+ if(location.pathname.endsWith('member.html')){try{await memberTools()}catch(e){console.error('Member follow tools failed:',e)}}
+}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
