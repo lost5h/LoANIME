@@ -345,11 +345,27 @@ async function moderateComment(id,status) {
   const {error}=await client.from("work_comments").update({status,updated_at:new Date().toISOString()}).eq("id",id);
   if(error)throw error;return true;
 }
+async function deleteComment(id) {
+  await requireReady();if(!(await isAdmin()))throw new Error("لا تملك صلاحية الإدارة.");
+  const {data,error}=await client.from("work_comments").delete().eq("id",id).eq("status","visible").select("id").maybeSingle();
+  if(error)throw error;if(!data)throw new Error("لم يتم العثور على تعليق منشور لحذفه.");
+  return true;
+}
+async function getAllProgress() {
+  await requireReady();
+  const local=readLocal("loanime-progress",{});
+  if(!user)return Object.values(local).sort((a,b)=>new Date(b.updated_at||0)-new Date(a.updated_at||0));
+  const {data,error}=await client.from("work_progress").select("work_id,status,progress_value,progress_label,updated_at").eq("user_id",user.id).order("updated_at",{ascending:false}).limit(500);
+  if(error){console.warn("LOANIME progress list unavailable; using local records:",error);return Object.values(local).sort((a,b)=>new Date(b.updated_at||0)-new Date(a.updated_at||0));}
+  (data||[]).forEach(row=>{local[row.work_id]=row});
+  localStorage.setItem("loanime-progress",JSON.stringify(local));
+  return Object.values(local).sort((a,b)=>new Date(b.updated_at||0)-new Date(a.updated_at||0));
+}
 
 window.LOANIME_CLOUD = {
   ready: initPromise,
   isSignedIn: async () => { await requireReady(); return !!user; },
   getSavedIds, getRatings, toggleSaved, removeSaved, setRating,
   getProfile, updateProfile, isAdmin, getReviews, submitReview, getPublicProfile, getMemberReviews, getModerationQueue, moderateReview,
-  getCatalog, saveCatalogItem, deleteCatalogItem, getProgress, saveProgress, followMember, unfollowMember, getFollowInfo, getComments, submitComment, getCommentQueue, moderateComment
+  getCatalog, saveCatalogItem, deleteCatalogItem, getProgress, getAllProgress, saveProgress, followMember, unfollowMember, getFollowInfo, getComments, submitComment, getCommentQueue, moderateComment, deleteComment
 };
