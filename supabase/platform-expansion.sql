@@ -74,3 +74,12 @@ create index if not exists catalog_items_updated_idx on public.catalog_items(upd
 create index if not exists user_follows_following_idx on public.user_follows(following_id);
 create index if not exists work_progress_user_idx on public.work_progress(user_id,updated_at desc);
 create index if not exists work_comments_work_idx on public.work_comments(work_id,status,created_at desc);
+
+
+-- Explicit API privileges; row-level security above remains the authorization boundary.
+grant select on public.catalog_items to anon, authenticated;
+grant insert, update, delete on public.catalog_items to authenticated;
+grant select, insert, update, delete on public.user_follows to authenticated;
+grant select, insert, update, delete on public.work_progress to authenticated;
+grant select, insert, update on public.work_comments to authenticated;
+grant usage, select on sequence public.work_comments_id_seq to authenticated;
