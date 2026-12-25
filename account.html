@@ -55,7 +55,14 @@ footer{border-top:1px solid var(--line);padding:20px 0;color:#77736b;font-size:1
 <section class="panel account-state" id="accountState">
 <div class="profile-head"><div class="avatar" id="avatar">L</div><div><h2 id="profileName">حساب LOANIME</h2><p id="profileEmail"></p></div></div>
 <p class="status-line" id="profileStatus">تم تسجيل الدخول بنجاح.</p>
-<div class="profile-actions"><a class="secondary" href="watchlist.html">فتح قائمتي</a><a class="secondary" href="discover.html">تفضيلات الاكتشاف</a><button class="secondary" id="signOut" type="button">تسجيل الخروج</button></div>
+<div class="neo-profile-editor" id="profileEditor">
+<label>الاسم الظاهر<input id="profileDisplayName" maxlength="40" placeholder="اسمك في LOANIME"></label>
+<label>رابط الصورة الشخصية<input id="profileAvatarUrl" type="url" maxlength="500" placeholder="https://..."></label>
+<label class="wide">نبذة عنك<textarea id="profileBio" maxlength="240" placeholder="اكتب نبذة قصيرة عن اهتماماتك..."></textarea></label>
+<button type="button" id="saveProfile">حفظ الملف الشخصي</button>
+<span class="neo-review-message" id="profileSaveMessage" aria-live="polite"></span>
+</div>
+<div class="profile-actions"><a class="secondary" href="watchlist.html">فتح قائمتي</a><a class="secondary" href="discover.html">تفضيلات الاكتشاف</a><a class="secondary" id="adminDashboardLink" href="admin.html" hidden>لوحة الإدارة</a><button class="secondary" id="signOut" type="button">تسجيل الخروج</button></div>
 <div class="message" id="accountMessage" role="status"></div>
 </section>
 <section class="panel recovery-state" id="recoveryState" hidden>
