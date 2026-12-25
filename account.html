@@ -57,7 +57,7 @@ footer{border-top:1px solid var(--line);padding:20px 0;color:#77736b;font-size:1
 <p class="status-line" id="profileStatus">تم تسجيل الدخول بنجاح.</p>
 <div class="neo-profile-editor" id="profileEditor">
 <label>الاسم الظاهر<input id="profileDisplayName" maxlength="40" placeholder="اسمك في LOANIME"></label>
-<label>رابط الصورة الشخصية<input id="profileAvatarUrl" type="url" maxlength="500" placeholder="https://..."></label>
+<label class="wide">الصورة الشخصية<input id="profileAvatarFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif"><small class="profile-upload-hint">اختر صورة من جهازك (PNG أو JPG أو WEBP أو GIF، بحد أقصى 5 ميغابايت).</small></label><div class="wide" id="avatarPreviewWrap" hidden><img id="avatarPreview" alt="معاينة الصورة الشخصية" style="width:88px;height:88px;object-fit:cover;border-radius:50%;border:2px solid #42c8f5"></div>
 <label class="wide">نبذة عنك<textarea id="profileBio" maxlength="240" placeholder="اكتب نبذة قصيرة عن اهتماماتك..."></textarea></label>
 <button type="button" id="saveProfile">حفظ الملف الشخصي</button>
 <span class="neo-review-message" id="profileSaveMessage" aria-live="polite"></span>
