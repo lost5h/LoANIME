@@ -49,6 +49,26 @@ function showAccount(user) {
   $("#profileEmail").textContent = user.email || "";
   $("#avatar").textContent = [...displayName][0]?.toUpperCase() || "L";
   $("#profileStatus").textContent = "تم تسجيل الدخول. بيانات الحساب مرتبطة بهذا المستخدم.";
+  loadMemberProfile(user).catch(error => {
+    console.error("LOANIME profile load failed:", error);
+    $("#profileSaveMessage").textContent = "تعذر تحميل الملف الشخصي. تحقق من تحديث قاعدة البيانات.";
+  });
+}
+async function loadMemberProfile(user) {
+  if (!supabase || !user) return;
+  const { data, error } = await supabase.from("profiles")
+    .select("display_name,bio,avatar_url,role").eq("id", user.id).maybeSingle();
+  if (error) throw error;
+  const profile = data || {};
+  $("#profileDisplayName").value = profile.display_name || user.user_metadata?.display_name || "";
+  $("#profileBio").value = profile.bio || "";
+  $("#profileAvatarUrl").value = profile.avatar_url || "";
+  if (profile.avatar_url) {
+    $("#avatar").innerHTML = '<img src="' + String(profile.avatar_url).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;") + '" alt="" style="width:100%;height:100%;object-fit:cover">';
+  } else {
+    $("#avatar").textContent = [...($("#profileDisplayName").value || "L")][0].toUpperCase();
+  }
+  $("#adminDashboardLink").hidden = profile.role !== "admin";
 }
 function showAuth() {
   accountState.classList.remove("show");
@@ -169,6 +189,29 @@ $("#recoveryForm").addEventListener("submit", async (event) => {
   }
 });
 
+$("#saveProfile").addEventListener("click", async () => {
+  if (!supabase) return;
+  const button = $("#saveProfile"), target = $("#profileSaveMessage");
+  const display_name = $("#profileDisplayName").value.trim();
+  const bio = $("#profileBio").value.trim();
+  const avatar_url = $("#profileAvatarUrl").value.trim();
+  if (!display_name) { target.textContent = "اكتب اسماً ظاهراً أولاً."; return; }
+  if (avatar_url && !/^https:\/\//i.test(avatar_url)) { target.textContent = "رابط الصورة يجب أن يبدأ بـ https://"; return; }
+  button.disabled = true; button.textContent = "جارٍ الحفظ..."; target.textContent = "";
+  try {
+    const { error } = await supabase.from("profiles").upsert({
+      id: (await supabase.auth.getUser()).data.user.id,
+      display_name, bio, avatar_url, updated_at: new Date().toISOString()
+    }, { onConflict: "id" });
+    if (error) throw error;
+    await supabase.auth.updateUser({ data: { display_name } });
+    $("#profileName").textContent = display_name;
+    if (avatar_url) $("#avatar").innerHTML = '<img src="' + avatar_url.replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;") + '" alt="" style="width:100%;height:100%;object-fit:cover">';
+    else $("#avatar").textContent = [...display_name][0].toUpperCase();
+    target.textContent = "تم تحديث ملفك الشخصي.";
+  } catch (error) { target.textContent = error.message || "تعذر حفظ الملف الشخصي."; }
+  finally { button.disabled = false; button.textContent = "حفظ الملف الشخصي"; }
+});
 $("#signOut").addEventListener("click", async () => {
   if (!supabase) return;
   const { error } = await supabase.auth.signOut();
