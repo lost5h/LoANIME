@@ -8,7 +8,15 @@ async function catalog(){
  remote.forEach(w=>map.set(w.id,{...map.get(w.id),...w}));
  window.LOANIME_WORKS=[...map.values()];
  const seen=new Set([...document.querySelectorAll('[data-work-id]')].map(n=>n.dataset.workId));
- ['#grid','#results','#featuredWorkGrid'].forEach(sel=>{const grid=$(sel);if(!grid)return;remote.filter(w=>!seen.has(w.id)).forEach(w=>{const a=document.createElement('a');a.className='card';a.href='work.html?id='+encodeURIComponent(w.id);a.dataset.workId=w.id;a.innerHTML='<div class="poster"><img loading="lazy" src="'+esc(w.image)+'" alt="'+esc(w.titleAr)+'"></div><div class="body"><div class="en">'+esc(w.title)+'</div><h2>'+esc(w.titleAr)+'</h2><div class="genres">'+(w.genre||[]).map(g=>'<span>'+esc(g)+'</span>').join('')+'</div><span class="more">عرض التفاصيل ←</span></div>';grid.append(a);seen.add(w.id)})});
+ let target=null,visible=remote;
+ if(location.pathname.endsWith('category.html')){
+  target=$('#grid');const type=new URLSearchParams(location.search).get('type')||'all',q=($('#search')?.value||'').trim().toLocaleLowerCase(),g=$('#genreFilter')?.value||'all';
+  visible=remote.filter(w=>(type==='all'||w.type===type)&&(g==='all'||(w.genre||[]).includes(g))&&(!q||(w.title+' '+w.titleAr+' '+(w.genre||[]).join(' ')).toLocaleLowerCase().includes(q)));
+ }else if(location.pathname.endsWith('discover.html')){
+  target=$('#results');const type=$('#types .choice.active')?.dataset.type||'all',genres=[...document.querySelectorAll('#genres .choice.active')].map(b=>b.dataset.genre);
+  visible=remote.filter(w=>(type==='all'||w.type===type)&&(!genres.length||(w.genre||[]).some(g=>genres.includes(g))));
+ }else if(location.pathname.endsWith('index.html')||location.pathname==='/'){target=$('#featuredWorkGrid')}
+ if(target)visible.filter(w=>!seen.has(w.id)).forEach(w=>{const a=document.createElement('a');a.className='card';a.href='work.html?id='+encodeURIComponent(w.id);a.dataset.workId=w.id;a.innerHTML='<div class="poster"><img loading="lazy" src="'+esc(w.image)+'" alt="'+esc(w.titleAr)+'"></div><div class="body"><div class="en">'+esc(w.title)+'</div><h2>'+esc(w.titleAr)+'</h2><div class="genres">'+(w.genre||[]).map(g=>'<span>'+esc(g)+'</span>').join('')+'</div><span class="more">عرض التفاصيل ←</span></div>';target.append(a);seen.add(w.id)});
  const search=$('#search');if(search&&remote.length)search.placeholder='ابحث في الأعمال والتصنيفات...';
 }
 async function workTools(){
