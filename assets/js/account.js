@@ -30,6 +30,8 @@ function setMode(next) {
   $("#submitButton").textContent = mode === "signup" ? "إنشاء الحساب" : "تسجيل الدخول";
   message.className = "message";
   form.reset();
+  $("#password").type = "password";
+  $("#togglePassword").textContent = "إظهار";
 }
 function showAccount(user) {
   authLayout.hidden = true;
@@ -73,6 +75,39 @@ async function init() {
 document.querySelectorAll("[data-mode]").forEach(button =>
   button.addEventListener("click", () => setMode(button.dataset.mode))
 );
+
+$("#togglePassword").addEventListener("click", () => {
+  const input = $("#password");
+  const visible = input.type === "text";
+  input.type = visible ? "password" : "text";
+  $("#togglePassword").textContent = visible ? "إظهار" : "إخفاء";
+  $("#togglePassword").setAttribute("aria-label", visible ? "إظهار كلمة المرور" : "إخفاء كلمة المرور");
+});
+$("#forgotPassword").addEventListener("click", async () => {
+  if (!supabase) return;
+  const email = $("#email").value.trim();
+  if (!email) {
+    showMessage(message, "اكتب بريدك الإلكتروني أولاً، ثم اضغط نسيت كلمة المرور.", "error");
+    $("#email").focus();
+    return;
+  }
+  const button = $("#forgotPassword");
+  button.disabled = true;
+  button.textContent = "جارٍ إرسال الرابط...";
+  try {
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: location.origin + "/account.html"
+    });
+    if (error) throw error;
+    showMessage(message, "إذا كان البريد مرتبطاً بحساب، فستصلك رسالة تحتوي على رابط إعادة تعيين كلمة المرور.", "success");
+  } catch (error) {
+    showMessage(message, readableError(error), "error");
+  } finally {
+    button.disabled = false;
+    button.textContent = "نسيت كلمة المرور؟";
+  }
+});
+
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
   if (!supabase) return;
