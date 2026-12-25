@@ -33,7 +33,14 @@ function setMode(next) {
   $("#password").type = "password";
   $("#togglePassword").textContent = "إظهار";
 }
+function showRecovery() {
+  authLayout.hidden = true;
+  authLayout.style.display = "none";
+  accountState.classList.remove("show");
+  $("#recoveryState").hidden = false;
+}
 function showAccount(user) {
+  $("#recoveryState").hidden = true;
   authLayout.hidden = true;
   authLayout.style.display = "none";
   accountState.classList.add("show");
@@ -67,7 +74,8 @@ async function init() {
   });
   const { data: { session } } = await supabase.auth.getSession();
   if (session?.user) showAccount(session.user);
-  supabase.auth.onAuthStateChange((_event, sessionNow) => {
+  supabase.auth.onAuthStateChange((event, sessionNow) => {
+    if (event === "PASSWORD_RECOVERY") { showRecovery(); return; }
     if (sessionNow?.user) showAccount(sessionNow.user);
     else showAuth();
   });
@@ -140,6 +148,27 @@ form.addEventListener("submit", async (event) => {
     button.textContent = mode === "signup" ? "إنشاء الحساب" : "تسجيل الدخول";
   }
 });
+
+$("#recoveryForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (!supabase) return;
+  const button = $("#recoverySubmit");
+  const target = $("#recoveryMessage");
+  button.disabled = true;
+  button.textContent = "جارٍ الحفظ...";
+  try {
+    const { data, error } = await supabase.auth.updateUser({ password: $("#newPassword").value });
+    if (error) throw error;
+    showMessage(target, "تم تحديث كلمة المرور بنجاح. يمكنك متابعة استخدام حسابك.", "success");
+    if (data.user) setTimeout(() => showAccount(data.user), 900);
+  } catch (error) {
+    showMessage(target, readableError(error), "error");
+  } finally {
+    button.disabled = false;
+    button.textContent = "حفظ كلمة المرور";
+  }
+});
+
 $("#signOut").addEventListener("click", async () => {
   if (!supabase) return;
   const { error } = await supabase.auth.signOut();
