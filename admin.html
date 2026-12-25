@@ -1,70 +1,39 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#071525"><meta name="description" content="لوحة إدارة مجتمع ومحتوى LOANIME.">
-<title>لوحة الإدارة | LOANIME</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/neon-anime.css"><link rel="stylesheet" href="assets/css/neon-layout.css">
-</head>
-<body>
-<header><div class="wrap nav"><a class="logo" href="index.html"><b>LO</b>ANIME</a></div></header>
-<main class="wrap">
-<section class="neo-page-hero"><div class="eyebrow">LOANIME / CONTROL CENTER</div><h1>لوحة الإدارة</h1><p>إدارة مجتمع LOANIME ومراجعة مساهمات الأعضاء ومتابعة محتوى المكتبة.</p></section>
-<div class="neo-admin-wrap">
-<div id="adminNotice" class="neo-admin-empty">جارٍ التحقق من صلاحيات الإدارة...</div>
-<div id="adminContent" hidden>
-<div class="neo-admin-grid">
-<div class="neo-admin-stat"><small>إجمالي الأعمال في المكتبة</small><strong id="statWorks">—</strong></div>
-<div class="neo-admin-stat"><small>المراجعات المنشورة</small><strong id="statVisible">—</strong></div>
-<div class="neo-admin-stat"><small>بانتظار المراجعة</small><strong id="statPending">—</strong></div>
-</div>
-<section class="neo-admin-section"><h2>مراجعات الأعضاء</h2><p style="color:#91b0c6;font-size:11px;margin-top:-8px">انشر المراجعات المناسبة أو أخفِ المحتوى المخالف. لا تظهر المراجعة للعامة قبل اعتمادها.</p>
-<div id="moderationList"><div class="neo-admin-empty">جارٍ تحميل المراجعات...</div></div></section>
-<section class="neo-admin-section"><h2>مكتبة المحتوى</h2><p style="color:#91b0c6;font-size:11px">نظرة سريعة على أقسام المكتبة. تعديل بيانات الأعمال الأساسية يتم عبر ملفات المشروع على GitHub لضمان مراجعة التغييرات وحفظها.</p>
-<div id="catalogList" class="neo-admin-grid"></div>
-</section>
-</div></div>
-</main>
-<script src="data.js"></script><script src="assets/js/supabase-config.js"></script>
-<script type="module">
-const $=s=>document.querySelector(s);
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const names={anime:'أنمي',manga:'مانغا',manhwa:'مانهوا',cinema:'سينما ومسلسلات',gaming:'ألعاب'};
-async function boot(){
- try{
-  await import('./assets/js/cloud-library.js');
-  await window.LOANIME_CLOUD.ready;
-  if(!(await window.LOANIME_CLOUD.isAdmin())){throw new Error('هذه الصفحة مخصصة لحسابات الإدارة فقط.')}
-  $('#adminNotice').hidden=true;$('#adminContent').hidden=false;
-  const works=window.LOANIME_WORKS||[];
-  const groups=Object.entries(names).map(([key,name])=>({name,count:works.filter(w=>w.type===key).length}));
-  $('#statWorks').textContent=works.length;
-  $('#catalogList').innerHTML=groups.map(g=>'<div class="neo-admin-stat"><small>'+g.name+'</small><strong>'+g.count+'</strong></div>').join('');
-  await refresh();
- }catch(error){$('#adminNotice').textContent=error.message||'تعذر التحقق من الصلاحيات. تأكد من تسجيل الدخول وتطبيق ترقية قاعدة البيانات.'}
-}
-async function refresh(){
- const all=await window.LOANIME_CLOUD.getModerationQueue();
- const pending=all.filter(r=>r.status==='pending').length;
- const visible=all.filter(r=>r.status==='visible').length;
- $('#statPending').textContent=pending;$('#statVisible').textContent=visible;
- const workMap=new Map((window.LOANIME_WORKS||[]).map(w=>[w.id,w]));
- $('#moderationList').innerHTML=all.length?all.map(r=>{
-  const work=workMap.get(r.work_id),title=work?.titleAr||r.work_id;
-  const author=r.profiles?.display_name||'عضو LOANIME';
-  const date=new Date(r.created_at).toLocaleDateString('ar-IQ');
-  return '<article class="neo-admin-review" data-review="'+r.id+'"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><b style="color:#effaff;font-size:12px">'+esc(title)+'</b><span style="color:#8be4ff;font-size:11px">'+r.rating+'/10 · '+esc(r.status)+'</span></div><small style="color:#91b0c6">'+esc(author)+' · '+date+(r.contains_spoilers?' · يحتوي على حرق':'')+'</small><p>'+esc(r.review_text)+'</p><div class="neo-admin-review-actions">'+(r.status!=='visible'?'<button class="neo-admin-action" data-status="visible">نشر</button>':'')+(r.status!=='hidden'?'<button class="neo-admin-action danger" data-status="hidden">إخفاء</button>':'')+(r.status!=='pending'?'<button class="neo-admin-action secondary" data-status="pending">إرجاع للمراجعة</button>':'')+'</div></article>';
- }).join(''):'<div class="neo-admin-empty">لا توجد مراجعات حتى الآن.</div>';
-}
-$('#moderationList').addEventListener('click',async e=>{
- const button=e.target.closest('[data-status]');if(!button)return;
- const card=button.closest('[data-review]');button.disabled=true;
- try{await window.LOANIME_CLOUD.moderateReview(card.dataset.review,button.dataset.status);await refresh()}
- catch(error){alert(error.message||'تعذر تحديث حالة المراجعة.');button.disabled=false}
-});
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#071525"><title>مركز الإدارة | LOANIME</title><link rel="stylesheet" href="assets/css/neon-anime.css"><link rel="stylesheet" href="assets/css/neon-layout.css">
+<style>
+.cms-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.cms-form label{display:grid;gap:5px;color:#a9c7d9;font-size:11px}.cms-form input,.cms-form select,.cms-form textarea{width:100%;background:#081a2c;border:1px solid #28506c;border-radius:9px;color:#f2f9ff;padding:10px;font:inherit}.cms-form textarea{min-height:85px}.cms-wide{grid-column:1/-1}.cms-actions,.cms-item-actions{display:flex;gap:8px;flex-wrap:wrap}.cms-btn{border:1px solid #4aaed2;background:#087eae;color:#fff;border-radius:9px;padding:9px 14px;font:inherit;font-size:11px;cursor:pointer}.cms-btn.secondary{background:#102b46}.cms-btn.danger{background:#46202b;border-color:#8b4053}.cms-list{display:grid;gap:9px}.cms-item{display:flex;align-items:center;gap:12px;padding:10px;border:1px solid #214763;border-radius:12px;background:#081a2c}.cms-item img{width:48px;height:64px;object-fit:cover;border-radius:7px}.cms-item-info{min-width:0;flex:1}.cms-item-info b,.cms-item-info small{display:block}.cms-item-info small{color:#91b0c6;font-size:10px}.cms-item-actions{margin-top:7px}.cms-status{font-size:11px;color:#80e2ff;min-height:18px}@media(max-width:650px){.cms-form{grid-template-columns:1fr}.cms-wide{grid-column:auto}.cms-item{align-items:flex-start;flex-wrap:wrap}}
+</style></head><body><header><div class="wrap nav"><a class="logo" href="index.html"><b>LO</b>ANIME</a></div></header><main class="wrap">
+<section class="neo-page-hero"><div class="eyebrow">LOANIME / CONTROL CENTER</div><h1>مركز الإدارة</h1><p>إدارة الكتالوج والمراجعات والتعليقات ومحتوى المجتمع.</p></section>
+<div class="neo-admin-wrap"><div id="adminNotice" class="neo-admin-empty">جارٍ التحقق من صلاحيات الإدارة...</div><div id="adminContent" hidden>
+<div class="neo-admin-grid"><div class="neo-admin-stat"><small>الأعمال الأساسية</small><strong id="statWorks">—</strong></div><div class="neo-admin-stat"><small>المراجعات المنشورة</small><strong id="statVisible">—</strong></div><div class="neo-admin-stat"><small>بانتظار المراجعة</small><strong id="statPending">—</strong></div></div>
+<section class="neo-admin-section"><h2 id="formTitle">إضافة عمل جديد</h2><form id="catalogForm" class="cms-form">
+<label>معرّف العمل (إنجليزي، فريد)<input id="cId" required pattern="[a-zA-Z0-9-]{2,80}" placeholder="مثال: new-anime"></label>
+<label>التصنيف<select id="cType"><option value="anime">أنمي</option><option value="manga">مانغا</option><option value="manhwa">مانهوا</option><option value="cinema">سينما ومسلسلات</option><option value="gaming">ألعاب</option></select></label>
+<label>الاسم بالإنجليزية<input id="cTitle" required maxlength="140"></label><label>الاسم بالعربية<input id="cTitleAr" required maxlength="140"></label>
+<label>سنة الإصدار<input id="cYear" maxlength="12" placeholder="2026"></label><label>الحالة<input id="cStatus" value="مستمر" maxlength="40"></label>
+<label class="cms-wide">رابط صورة الغلاف (HTTPS)<input id="cImage" type="url" required placeholder="https://..."></label>
+<label class="cms-wide">التصنيفات (افصل بينها بفواصل)<input id="cGenre" placeholder="أكشن، فانتازيا، مغامرة"></label>
+<label class="cms-wide">نبذة قصيرة<textarea id="cSynopsis" required maxlength="700"></textarea></label>
+<label class="cms-wide">وصف تفصيلي<textarea id="cDescription" maxlength="3000"></textarea></label>
+<div class="cms-actions cms-wide"><button class="cms-btn" id="saveCatalog" type="submit">حفظ العمل</button><button class="cms-btn secondary" id="resetCatalog" type="button">تفريغ النموذج</button></div><div class="cms-status cms-wide" id="catalogMessage" aria-live="polite"></div></form></section>
+<section class="neo-admin-section"><h2>كتالوج الأعمال المدار من الموقع</h2><p style="color:#91b0c6;font-size:11px">هذه الأعمال تحفظ في Supabase ولا تتطلب تعديل ملفات GitHub. تظهر في صفحات الكتالوج بعد تطبيق التحديث وربط مزامنة الكتالوج.</p><div id="catalogItems" class="cms-list"></div></section>
+<section class="neo-admin-section"><h2>مراجعات الأعضاء</h2><div id="moderationList"></div></section>
+<section class="neo-admin-section"><h2>تعليقات الأعمال</h2><div id="commentModerationList"></div></section>
+</div></div></main>
+<script src="data.js"></script><script src="assets/js/supabase-config.js"></script><script type="module">
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let cloud,editing=null;
+const fields={id:'cId',type:'cType',title:'cTitle',titleAr:'cTitleAr',year:'cYear',status:'cStatus',image:'cImage',genre:'cGenre',synopsis:'cSynopsis',description:'cDescription'};
+function reset(){editing=null;$('#catalogForm').reset();$('#cStatus').value='مستمر';$('#cId').disabled=false;$('#formTitle').textContent='إضافة عمل جديد';$('#saveCatalog').textContent='حفظ العمل'}
+function fill(item){editing=item.id;for(const [key,id] of Object.entries(fields))$( '#'+id).value=key==='genre'?(item.genre||[]).join('، '):(item[key]??'');$('#cId').disabled=true;$('#formTitle').textContent='تعديل: '+item.titleAr;$('#saveCatalog').textContent='حفظ التعديلات';$('#catalogForm').scrollIntoView({behavior:'smooth',block:'start'})}
+async function loadCatalog(){const items=await cloud.getCatalog();$('#catalogItems').innerHTML=items.length?items.map(w=>'<article class="cms-item" data-id="'+esc(w.id)+'"><img src="'+esc(w.image)+'" alt=""><div class="cms-item-info"><b>'+esc(w.titleAr)+'</b><small>'+esc(w.title)+' · '+esc(w.typeLabel||w.type)+' · '+esc(w.year)+'</small><div class="cms-item-actions"><button class="cms-btn secondary" data-edit>تعديل</button><button class="cms-btn danger" data-delete>حذف</button></div></div></article>').join(''):'<div class="neo-admin-empty">لم تضف أعمالاً عبر لوحة الإدارة بعد.</div>';return items}
+async function refresh(){const all=await cloud.getModerationQueue();$('#statPending').textContent=all.filter(x=>x.status==='pending').length;$('#statVisible').textContent=all.filter(x=>x.status==='visible').length;$('#moderationList').innerHTML=all.length?all.map(r=>'<article class="neo-admin-review" data-review="'+r.id+'"><b>'+esc(r.work_id)+' · '+r.rating+'/10 · '+esc(r.profiles?.display_name||'عضو')+'</b><p>'+esc(r.review_text)+'</p><div class="neo-admin-review-actions">'+['visible','hidden','pending'].map(s=>'<button class="neo-admin-action" data-status="'+s+'">'+({visible:'نشر',hidden:'إخفاء',pending:'انتظار'}[s])+'</button>').join('')+'</div></article>').join(''):'<div class="neo-admin-empty">لا توجد مراجعات.</div>';
+const comments=await cloud.getCommentQueue();$('#commentModerationList').innerHTML=comments.length?comments.map(r=>'<article class="neo-admin-review" data-comment="'+r.id+'"><b>'+esc(r.work_id)+' · '+esc(r.profiles?.display_name||'عضو')+'</b><p>'+esc(r.comment_text)+'</p><div class="neo-admin-review-actions">'+['visible','hidden','pending'].map(s=>'<button class="neo-admin-action" data-comment-status="'+s+'">'+({visible:'نشر',hidden:'إخفاء',pending:'انتظار'}[s])+'</button>').join('')+'</div></article>').join(''):'<div class="neo-admin-empty">لا توجد تعليقات.</div>'}
+async function boot(){try{await import('./assets/js/cloud-library.js');cloud=window.LOANIME_CLOUD;await cloud.ready;if(!(await cloud.isAdmin()))throw new Error('هذه الصفحة مخصصة لحسابات الإدارة فقط.');$('#adminNotice').hidden=true;$('#adminContent').hidden=false;$('#statWorks').textContent=(window.LOANIME_WORKS||[]).length;await Promise.all([loadCatalog(),refresh()])}catch(e){$('#adminNotice').textContent=e.message||'تعذر فتح لوحة الإدارة. تأكد من تطبيق تحديث Supabase.'}}
+$('#catalogForm').addEventListener('submit',async e=>{e.preventDefault();const button=$('#saveCatalog');button.disabled=true;$('#catalogMessage').textContent='جارٍ الحفظ...';const item={};for(const [key,id] of Object.entries(fields))item[key]=$('#'+id).value;try{await cloud.saveCatalogItem(item);$('#catalogMessage').textContent='تم حفظ العمل في قاعدة البيانات.';reset();await loadCatalog()}catch(err){$('#catalogMessage').textContent=err.message||'تعذر الحفظ.'}finally{button.disabled=false}});
+$('#resetCatalog').addEventListener('click',reset);
+$('#catalogItems').addEventListener('click',async e=>{const card=e.target.closest('[data-id]');if(!card)return;const id=card.dataset.id;if(e.target.closest('[data-edit]')){const items=await cloud.getCatalog();const item=items.find(x=>x.id===id);if(item)fill(item)}if(e.target.closest('[data-delete]')&&confirm('هل تريد حذف هذا العمل من الكتالوج المدار؟')){try{await cloud.deleteCatalogItem(id);await loadCatalog()}catch(err){alert(err.message)}}});
+$('#moderationList').addEventListener('click',async e=>{const b=e.target.closest('[data-status]'),card=e.target.closest('[data-review]');if(!b||!card)return;b.disabled=true;try{await cloud.moderateReview(card.dataset.review,b.dataset.status);await refresh()}catch(err){alert(err.message);b.disabled=false}});
+$('#commentModerationList').addEventListener('click',async e=>{const b=e.target.closest('[data-comment-status]'),card=e.target.closest('[data-comment]');if(!b||!card)return;b.disabled=true;try{await cloud.moderateComment(card.dataset.comment,b.dataset.commentStatus);await refresh()}catch(err){alert(err.message);b.disabled=false}});
 boot();
-</script>
-<script src="assets/js/experience.js"></script><script src="assets/js/neon-shell.js"></script>
-</body></html>
+</script><script src="assets/js/experience.js"></script><script src="assets/js/neon-shell.js"></script></body></html>
