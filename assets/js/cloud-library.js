@@ -199,10 +199,11 @@ async function submitReview(workId, rating, reviewText, containsSpoilers) {
   const value=Number(rating), body=String(reviewText||"").trim();
   if (!Number.isInteger(value)||value<1||value>10) throw new Error("اختر تقييماً من 1 إلى 10.");
   if (body.length<10||body.length>1600) throw new Error("المراجعة يجب أن تكون بين 10 و1600 حرف.");
-  const {data,error}=await client.from("user_reviews").upsert({
+  // Every submission is a separate community review, including repeat reviews by the same member.
+  const {data,error}=await client.from("user_reviews").insert({
     user_id:user.id,work_id:workId,rating:value,review_text:body,
-    contains_spoilers:!!containsSpoilers,status:"pending",updated_at:new Date().toISOString()
-  },{onConflict:"user_id,work_id"}).select("id").single();
+    contains_spoilers:!!containsSpoilers,status:"pending"
+  }).select("id").single();
   if(error) throw error;
   return data;
 }
