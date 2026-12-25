@@ -366,8 +366,8 @@ async function moderateComment(id,status) {
 }
 async function deleteComment(id) {
   await requireReady();if(!(await isAdmin()))throw new Error("لا تملك صلاحية الإدارة.");
-  const {data,error}=await client.from("work_comments").delete().eq("id",id).eq("status","visible").select("id").maybeSingle();
-  if(error)throw error;if(!data)throw new Error("لم يتم العثور على تعليق منشور لحذفه.");
+  const {data,error}=await client.from("work_comments").delete().eq("id",id).select("id").maybeSingle();
+  if(error)throw error;if(!data)throw new Error("لم يتم حذف التعليق. تحقق من سياسة الحذف وصلاحيات المدير في Supabase.");
   return true;
 }
 async function getAllProgress() {
