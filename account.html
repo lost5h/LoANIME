@@ -39,8 +39,8 @@ footer{border-top:1px solid var(--line);padding:20px 0;color:#77736b;font-size:1
 <form id="authForm">
 <label class="field" id="nameField" hidden><span>الاسم الذي سيظهر في ملفك</span><input id="displayName" type="text" maxlength="40" autocomplete="name" placeholder="اسمك"></label>
 <label class="field"><span>البريد الإلكتروني</span><input id="email" type="email" required autocomplete="email" placeholder="name@example.com" dir="ltr"></label>
-<label class="field"><span>كلمة المرور</span><input id="password" type="password" required minlength="8" autocomplete="current-password" placeholder="8 أحرف على الأقل" dir="ltr"></label>
-<button class="submit" id="submitButton" type="submit">تسجيل الدخول</button>
+<label class="field password-field"><span>كلمة المرور</span><div class="password-control"><input id="password" type="password" required minlength="8" autocomplete="current-password" placeholder="8 أحرف على الأقل" dir="ltr"><button id="togglePassword" type="button" aria-label="إظهار كلمة المرور">إظهار</button></div></label>
+<button class="submit" id="submitButton" type="submit">تسجيل الدخول</button><button class="forgot-password" id="forgotPassword" type="button">نسيت كلمة المرور؟</button>
 <div class="message" id="formMessage" role="status" aria-live="polite"></div>
 </form>
 <p class="note">لا نطلب منك أي معلومات غير ضرورية. كلمة المرور تُدار بأمان عبر مزوّد المصادقة ولا تُخزّن في ملفات الموقع.</p>
