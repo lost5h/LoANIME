@@ -127,3 +127,94 @@ footer .copyright{border-color:#302448!important}
 .recovery-state h2{font-size:24px;margin:10px 0}
 .recovery-state .field{margin:18px 0}
 .recovery-state[hidden]{display:none!important}
+
+
+/* LOANIME SKY BLUE + NAVY palette */
+:root{
+ --bg:#071525!important;--panel:#0c2036!important;--panel2:#102b46!important;
+ --line:#21425e!important;--gold:#69d9ff!important;--gold2:#b8efff!important;
+ --white:#f2f9ff!important;--muted:#9bb4c9!important;
+ --neon:#35bdf2!important;--cyan:#72e2ff!important;--pink:#79bfff!important;
+ --glow:0 0 32px #32bff226!important;
+ --neo-bg:#071525;--neo-panel:#0c2036;--neo-panel2:#102b46;
+ --neo-line:#21425e;--neo-violet:#58cfff;--neo-cyan:#72e2ff;
+ --neo-text:#f2f9ff;--neo-muted:#9bb4c9;
+}
+html,body{background-color:#071525!important}
+body{background:radial-gradient(ellipse at 80% -12%,#12618b55,transparent 38%),radial-gradient(ellipse at 0% 36%,#123b6544,transparent 34%),#071525!important;color:#f2f9ff!important}
+header,.top,.head{background:#081a2ceF!important;border-color:#1e4562!important}
+.logo b,.neo-crumb span{color:#70ddff!important;text-shadow:0 0 18px #4bcfff88!important}
+nav a:hover,nav a.active,.links a:hover,.navlinks a:hover{color:#b8efff!important;text-shadow:0 0 15px #55d7ff77!important}
+.ticker{background:#0b2035!important;border-color:#21445f!important}
+.ticker-label,.eyebrow,.kicker,.section-title .index,.view-all,.story-meta b,.read,.more,.copy small{color:#7bdfff!important}
+.topline,.scroll-progress{background:linear-gradient(90deg,transparent,#087eb9,#6ce2ff,#278fca,transparent)!important}
+.icon-btn,.menu-btn,.filter,.choice,.tab,.btn,.secondary,.save,.watch-item button,.watch-item a,.actions a,.actions button{border-color:#28506c!important;background:#10263d!important;color:#d5f5ff!important}
+.icon-btn:hover,.menu-btn:hover,.filter.active,.filter:hover,.choice.active,.tab.active,.btn.primary,.secondary:hover{border-color:#70ddff!important;background:linear-gradient(135deg,#087eae,#15517d)!important;color:#fff!important;box-shadow:0 0 22px #35bdf244!important}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #78e2ff!important}
+.hero,.feature,.side-feature,.editorial,.panel,.sidebox,.rating-panel,.guide-card,.item,.card,.story,.watch-item,.character,.category-tile,.dialog,.account-state{border-color:#214763!important}
+.feature,.side-feature,.editorial,.panel,.sidebox,.rating-panel,.guide-card,.item,.card,.watch-item,.character,.category-tile,.dialog{background:linear-gradient(145deg,#102b46,#091a2d 72%)!important;box-shadow:var(--glow)!important}
+.feature:after{background:linear-gradient(0deg,#071525 0%,#071525d9 28%,#07152522 80%),linear-gradient(90deg,#07152566,transparent)!important}
+.gold-link,.more,.open,.copy a,.read,.neo-app .more,.neo-app .open,.neo-app .read,.neo-app .view-all{color:#79ddff!important}
+.category-tile:hover,.card:hover,.item:hover,.watch-item:hover,.character:hover{border-color:#62d8ff!important;box-shadow:0 18px 40px #087eb933!important}
+.category-tile i{color:#70ddff!important}
+.story{border-color:#214763!important;background:#0c2036!important}
+.story h3,.body h2,.copy h2,.copy h3,.watch-copy h3{color:#f2f9ff!important}
+.story p,.copy p,.body p{color:#a7bfd2!important}
+.story-tag,.tag,.type{background:#102a43eF!important;border-color:#36799c!important;color:#bcefff!important}
+.search input,.field input,.tools input,.tools select,.watch-tools input,.watch-tools select,.advanced-tools select,.dialog input{background:#081a2c!important;border-color:#28506c!important;color:#fff!important}
+.search input:focus,.field input:focus{border-color:#70ddff!important;box-shadow:0 0 0 3px #35bdf222!important}
+.tags span,.genres span{border-color:#32617e!important;color:#c3efff!important}
+.stars .star{background:#10263d!important;border-color:#32617e!important}
+.stars .star.active,.stars .star:hover{background:#1388b8!important;color:#fff!important;border-color:#70ddff!important}
+.avatar{background:linear-gradient(145deg,#087eae,#10263d)!important;border-color:#70ddff!important}
+.guide-status{border-color:#3b9bc1!important;color:#b8efff!important}
+footer{background:#081a2c!important;border-color:#214763!important;color:#91abc0!important}
+.toast{background:#102d47!important;border-color:#48bde8!important;color:#e9faff!important}
+.empty,.empty-state{border-color:#32617e!important;color:#b1c9da!important}
+.empty strong,.empty-state strong{color:#9ae8ff!important}
+.back-top{background:#10263d!important;border-color:#4abde5!important;color:#c5f2ff!important}
+.card-save{background:#0b2035ed!important;border-color:#57c9f3!important;color:#c8f3ff!important}
+.card-save.saved{background:#1388b8!important;color:#fff!important}
+.account-layout>.panel:first-child{background:radial-gradient(circle at 100% 0%,#087eae44,transparent 45%),linear-gradient(145deg,#12314c,#091b2d 70%)!important}
+.account-layout>.side{background:radial-gradient(circle at 0% 100%,#12618b50,transparent 45%),linear-gradient(145deg,#102941,#081a2c)!important}
+.intro .eyebrow{color:#7bdfff!important}
+.intro h1{background:linear-gradient(90deg,#fff,#a9eaff 60%,#5bcfff)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+.tabs{background:#081a2c!important}
+.submit{background:linear-gradient(100deg,#087eae,#20a9dc 55%,#63d9f5)!important;box-shadow:0 8px 25px #168fc535!important}
+.benefit strong{color:#b6edff!important}
+.benefit:before{background:#35bdf222!important;color:#80e3ff!important}
+.password-control button,.forgot-password{border-color:#28506c!important;background:#10263d!important;color:#c5efff!important}
+.forgot-password{background:transparent!important;color:#78dfff!important}
+.neo-sidebar{background:linear-gradient(180deg,#0b2036,#071525)!important;border-color:#ffffff14!important}
+.neo-brand small{color:#83a9c3!important}
+.neo-mark{background:linear-gradient(145deg,#54d7ff,#0874a8)!important;box-shadow:0 0 30px #32bff255!important}
+.neo-nav-label{color:#7294ad!important}
+.neo-sidebar nav a{color:#a9c1d3!important}
+.neo-sidebar nav a i{color:#69c9ed!important}
+.neo-sidebar nav a:hover,.neo-sidebar nav a.active{background:linear-gradient(100deg,#168fc233,#54d7ff0c)!important;border-color:#48bde855!important;color:#fff!important}
+.neo-sidebar nav a.active i{color:#8ce7ff!important;text-shadow:0 0 15px #52d4ff!important}
+.neo-side-bottom{color:#b5d1e3!important}
+.neo-crumb{color:#9bb4c9!important}
+.neo-top-actions a{border-color:#28506c!important;background:#0c2036!important;color:#c9edfb!important}
+.neo-top-actions .neo-library{background:linear-gradient(110deg,#087eae,#20a9dc)!important}
+.neo-menu{background:#10263d!important;border-color:#32617e!important}
+.neo-page-hero{border-color:#2a6585!important;background:radial-gradient(ellipse at 88% 10%,#168fc244,transparent 38%),radial-gradient(ellipse at 0% 100%,#12618b55,transparent 45%),linear-gradient(115deg,#12334f,#081a2c 70%)!important}
+.neo-page-hero:after{color:#ffffff08!important}
+.neo-page-hero p{color:#b2c9da!important}
+.neo-page-hero .eyebrow,.neo-page-hero .kicker{color:#80e2ff!important}
+.neo-content-card,.neo-content-grid>.card,.neo-content-grid>.item,.neo-content-grid>.story{background:#0c2036!important;border-color:#214763!important}
+.neo-content-card:hover,.neo-content-grid>.card:hover,.neo-content-grid>.item:hover,.neo-content-grid>.story:hover{border-color:#58cfff!important;box-shadow:0 20px 44px #087eb933!important}
+.neo-app .poster{background:#102b46!important}
+.neo-app .copy h2,.neo-app .copy h3,.neo-app .body h2,.neo-app .body h3,.neo-app .story h3{color:#f2f9ff!important}
+.neo-app .en,.neo-app .copy small,.neo-app .story-meta{color:#9bb4c9!important}
+.neo-app .genres span,.neo-app .tags span,.neo-app .tag,.neo-app .type{background:#102b46!important;border-color:#326b8a!important;color:#c5efff!important}
+.neo-app input,.neo-app select{background:#081a2c!important;border-color:#28506c!important}
+.neo-app .filter,.neo-app .choice,.neo-app .tab{background:#10263d!important;border-color:#28506c!important;color:#b8d1e2!important}
+.neo-app .filter.active,.neo-app .choice.active,.neo-app .tab.active{background:#087eae!important;border-color:#70ddff!important;color:#fff!important}
+.neo-app .feature:after{background:linear-gradient(0deg,#071525,transparent 80%)!important}
+.neo-app .panel,.neo-app .builder,.neo-app .rating-panel,.neo-app .sidebox,.neo-app .guide-card,.neo-app .account-layout>.panel{background:linear-gradient(145deg,#102b46,#091b2e)!important;border-color:#214763!important}
+.neo-app .stars .star.active{background:#1388b8!important}
+.neo-app .submit{background:linear-gradient(100deg,#087eae,#20a9dc,#63d9f5)!important}
+.neo-app .empty{border-color:#32617e!important}
+.neo-app .toast,.neo-app .message{background:#102d47!important;border-color:#48bde8!important}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
