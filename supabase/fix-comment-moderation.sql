@@ -58,11 +58,11 @@ using(exists(select 1 from public.profiles p where p.id=auth.uid() and p.role='a
 with check(exists(select 1 from public.profiles p where p.id=auth.uid() and p.role='admin'));
 
 drop policy if exists "Admins delete published comments" on public.work_comments;
-create policy "Admins delete published comments"
+drop policy if exists "Admins delete comments" on public.work_comments;
+create policy "Admins delete comments"
 on public.work_comments for delete to authenticated
 using (
-  status='visible'
-  and exists(select 1 from public.profiles p where p.id=auth.uid() and p.role='admin')
+  exists(select 1 from public.profiles p where p.id=auth.uid() and p.role='admin')
 );
 
 grant select on public.work_comments to anon, authenticated;
