@@ -54,22 +54,13 @@ async function updateReviewStats(){
  $('#statVisible').textContent=rows.filter(x=>x.status==='visible').length;
 }
 $('#moderationList').addEventListener('click',async e=>{
- const button=e.target.closest('button[data-status],button[data-review-delete]');
+ const button=e.target.closest('button[data-status]');
  const card=e.target.closest('[data-review]');
  if(!button||!card)return;
  e.preventDefault();
  card.querySelectorAll('button').forEach(item=>item.disabled=true);
  try{
-  if(button.hasAttribute('data-review-delete')){
-   if(!confirm('هل تريد حذف هذه المراجعة المنشورة نهائياً من العمل وقاعدة البيانات؟')){
-    card.querySelectorAll('button').forEach(item=>item.disabled=false);
-    return;
-   }
-   await cloud.deleteReview(card.dataset.review);
-  }else{
-   await cloud.moderateReview(card.dataset.review,button.dataset.status);
-  }
-  // Remove from the admin queue only after Supabase confirms success.
+  await cloud.moderateReview(card.dataset.review,button.dataset.status);
   card.remove();
   if(!$('#moderationList').querySelector('[data-review]')){
    $('#moderationList').innerHTML='<div class="neo-admin-empty">لا توجد مراجعات في قائمة الإدارة.</div>';
