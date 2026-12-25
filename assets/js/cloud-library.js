@@ -151,8 +151,82 @@ async function setRating(workId, rating) {
     console.error("LOANIME rating cloud sync failed; local copy retained:", error);
   } else window.LOANIME_CLOUD.lastSyncError = null;
 }
+
+async function getProfile() {
+  await requireReady();
+  if (!user) return null;
+  const { data, error } = await client.from("profiles")
+    .select("id,display_name,bio,avatar_url,role,created_at")
+    .eq("id", user.id).maybeSingle();
+  if (error) throw error;
+  return data;
+}
+async function updateProfile(values) {
+  await requireReady();
+  if (!user) throw new Error("سجّل الدخول أولاً.");
+  const payload = {
+    display_name: String(values.display_name || "").trim().slice(0,40),
+    bio: String(values.bio || "").trim().slice(0,240),
+    avatar_url: String(values.avatar_url || "").trim().slice(0,500),
+    updated_at: new Date().toISOString()
+  };
+  if (!payload.display_name) throw new Error("اكتب اسماً لملفك الشخصي.");
+  const { data, error } = await client.from("profiles")
+    .upsert({ id:user.id, ...payload }, { onConflict:"id" })
+    .select("id,display_name,bio,avatar_url,role,created_at").single();
+  if (error) throw error;
+  await client.auth.updateUser({ data:{ display_name:payload.display_name } });
+  emit();
+  return data;
+}
+async function isAdmin() {
+  const profile = await getProfile();
+  return profile?.role === "admin";
+}
+async function getReviews(workId) {
+  await requireReady();
+  if (!client) return [];
+  const { data, error } = await client.from("user_reviews")
+    .select("id,user_id,work_id,rating,review_text,contains_spoilers,status,created_at,profiles(display_name,avatar_url)")
+    .eq("work_id", workId).eq("status","visible")
+    .order("created_at",{ascending:false}).limit(50);
+  if (error) throw error;
+  return data || [];
+}
+async function submitReview(workId, rating, reviewText, containsSpoilers) {
+  await requireReady();
+  if (!user) throw new Error("سجّل الدخول لنشر مراجعتك.");
+  const value=Number(rating), body=String(reviewText||"").trim();
+  if (!Number.isInteger(value)||value<1||value>10) throw new Error("اختر تقييماً من 1 إلى 10.");
+  if (body.length<10||body.length>1600) throw new Error("المراجعة يجب أن تكون بين 10 و1600 حرف.");
+  const {data,error}=await client.from("user_reviews").upsert({
+    user_id:user.id,work_id:workId,rating:value,review_text:body,
+    contains_spoilers:!!containsSpoilers,status:"pending",updated_at:new Date().toISOString()
+  },{onConflict:"user_id,work_id"}).select("id").single();
+  if(error) throw error;
+  return data;
+}
+async function getModerationQueue() {
+  await requireReady();
+  if (!(await isAdmin())) throw new Error("هذه الصفحة مخصصة للإدارة.");
+  const {data,error}=await client.from("user_reviews")
+    .select("id,user_id,work_id,rating,review_text,contains_spoilers,status,created_at,profiles(display_name)")
+    .order("created_at",{ascending:false}).limit(200);
+  if(error) throw error;
+  return data||[];
+}
+async function moderateReview(reviewId,status) {
+  await requireReady();
+  if (!(await isAdmin())) throw new Error("لا تملك صلاحية الإدارة.");
+  if(!["visible","hidden","pending"].includes(status)) throw new Error("حالة مراجعة غير صالحة.");
+  const {error}=await client.from("user_reviews").update({status,updated_at:new Date().toISOString()}).eq("id",reviewId);
+  if(error) throw error;
+  return true;
+}
+
 window.LOANIME_CLOUD = {
   ready: initPromise,
   isSignedIn: async () => { await requireReady(); return !!user; },
-  getSavedIds, getRatings, toggleSaved, removeSaved, setRating
+  getSavedIds, getRatings, toggleSaved, removeSaved, setRating,
+  getProfile, updateProfile, isAdmin, getReviews, submitReview, getModerationQueue, moderateReview
 };
