@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/css/neon-anime.css"><link rel="stylesheet" href="assets/css/neon-layout.css">
 </head>
 <body>
-<header><div class="wrap nav"><a class="logo" href="index.html"><b>LO</b>ANIME</a><nav class="links"><a href="index.html">الرئيسية</a><a href="category.html">المكتبة</a><a href="watchlist.html">قائمتي</a></nav></div></header>
+<header><div class="wrap nav"><a class="logo" href="index.html"><b>LO</b>ANIME</a><nav class="links"><a href="index.html">الرئيسية</a><a href="category.html">المكتبة</a><a href="watchlist.html">قائمتي</a><a href="progress.html">تقدمي</a></nav></div></header>
 <main class="wrap">
 <section class="neo-page-hero"><div class="eyebrow">YOUR TRACKING SPACE / LOANIME</div><h1>متابعة المشاهدة والقراءة</h1><p>كل الأعمال التي تتابعها أو تخطط لها أو أكملتها، في مكان واحد.</p></section>
 <section id="progressHub" class="neo-admin-section">
@@ -26,8 +26,12 @@ const labels={watching:'أشاهده حالياً',reading:'أقرأه حالي�
 let rows=[];
 async function load(){
  await import('./assets/js/cloud-library.js');await window.LOANIME_CLOUD.ready;
- rows=await window.LOANIME_CLOUD.getAllProgress();
- const works=window.LOANIME_WORKS||[];
+ const cloud=window.LOANIME_CLOUD;
+ const remote=await cloud.getCatalog().catch(()=>[]);
+ const map=new Map((window.LOANIME_WORKS||[]).map(work=>[work.id,work]));
+ remote.forEach(work=>map.set(work.id,{...map.get(work.id),...work}));
+ window.LOANIME_WORKS=[...map.values()];
+ rows=await cloud.getAllProgress();
  $('#countActive').textContent=rows.filter(x=>['watching','reading'].includes(x.status)).length;
  $('#countDone').textContent=rows.filter(x=>x.status==='completed').length;
  $('#countPlanned').textContent=rows.filter(x=>x.status==='planned').length;
