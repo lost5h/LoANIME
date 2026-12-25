@@ -1,1 +1,20 @@
-const CACHE='loanime-shell-v5';const CORE=['/','/index.html','/category.html','/work.html','/watchlist.html','/discover.html','/trending.html','/data.js','/assets/css/enhancements.css','/assets/js/enhancements.js','/assets/js/supabase-config.js','/assets/js/cloud-library.js','/manifest.webmanifest'];self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(CORE)).then(()=>self.skipWaiting())));self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));self.addEventListener('fetch',event=>{const req=event.request;if(req.method!=='GET'||new URL(req.url).origin!==location.origin)return;event.respondWith(caches.match(req).then(cached=>cached||fetch(req).then(response=>{if(response.ok){const copy=response.clone();caches.open(CACHE).then(cache=>cache.put(req,copy))}return response}).catch(()=>caches.match('/index.html'))))});
+const CACHE='loanime-shell-v6';
+const CORE=['/','/index.html','/category.html','/work.html','/watchlist.html','/discover.html','/trending.html','/data.js','/assets/css/enhancements.css','/assets/js/enhancements.js','/assets/js/supabase-config.js','/assets/js/cloud-library.js','/manifest.webmanifest'];
+self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(CORE)).then(()=>self.skipWaiting())));
+self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
+self.addEventListener('fetch',event=>{
+ const req=event.request;
+ if(req.method!=='GET'||new URL(req.url).origin!==location.origin)return;
+ const url=new URL(req.url);
+ if(req.mode==='navigate'){
+  event.respondWith(fetch(req).catch(()=>caches.match(url.pathname+url.search).then(hit=>hit||caches.match('/index.html'))));
+  return;
+ }
+ event.respondWith(caches.match(req).then(cached=>cached||fetch(req).then(response=>{
+  if(response.ok&&!response.redirected&&response.type==='basic'){
+   const copy=response.clone();
+   caches.open(CACHE).then(cache=>cache.put(req,copy));
+  }
+  return response;
+ })));
+});
