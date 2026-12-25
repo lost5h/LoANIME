@@ -1,7 +1,6 @@
 // LOANIME account backend configuration
-// Add your Supabase Project URL and anon/public key here.
-// The anon key is designed for browser use; never put a service_role key here.
+// The publishable key is safe for browser use; never put a secret key here.
 window.LOANIME_SUPABASE_CONFIG = {
-  url: "YOUR_SUPABASE_PROJECT_URL",
-  anonKey: "YOUR_SUPABASE_ANON_KEY"
+  url: "https://gsosvradrqjiwjdfubxi.supabase.co",
+  anonKey: "sb_publishable_1DJN_u2-5wKkagofnV03yg_K48Ho9Qx"
 };
