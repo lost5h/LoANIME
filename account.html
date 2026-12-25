@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090909">
+<meta name="description" content="أنشئ حسابك في LOANIME واحتفظ بقائمتك وتفضيلاتك.">
+<title>حسابك | LOANIME</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/enhancements.css">
+<style>
+:root{--bg:#090909;--panel:#121212;--line:#302a20;--gold:#d8b56d;--gold2:#f0d69c;--white:#f4f0e8;--muted:#a19b90}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font-family:'IBM Plex Sans Arabic',sans-serif;min-height:100vh;line-height:1.75}
+a{color:inherit;text-decoration:none}.wrap{width:min(1080px,calc(100% - 32px));margin:auto}
+header{border-bottom:1px solid var(--line);background:#090909ed}.nav{height:72px;display:flex;align-items:center;justify-content:space-between;gap:20px}.logo{font:800 28px Outfit;direction:ltr}.logo b{color:var(--gold)}.links{display:flex;gap:20px;color:var(--muted);font-size:12px}.links a:hover{color:var(--gold)}
+main{padding:48px 0 70px}.eyebrow{font-size:11px;color:var(--gold);letter-spacing:1px}.intro{text-align:center;max-width:650px;margin:0 auto 28px}.intro h1{font-size:clamp(29px,5vw,42px);margin:8px 0}.intro p{font-size:13px;color:var(--muted);margin:0}
+.account-layout{display:grid;grid-template-columns:1fr .8fr;gap:18px;max-width:900px;margin:auto}.panel{background:linear-gradient(145deg,#171510,#101010 65%);border:1px solid var(--line);padding:clamp(20px,4vw,34px)}.panel h2{font-size:22px;margin:0 0 5px}.sub{font-size:12px;color:var(--muted);margin:0 0 22px}
+.tabs{display:flex;gap:7px;margin-bottom:22px}.tab{flex:1;background:transparent;border:1px solid var(--line);color:var(--muted);padding:9px;cursor:pointer;font:inherit;font-size:12px}.tab.active{border-color:var(--gold);color:var(--gold2);background:#d8b56d10}
+.field{display:block;margin:0 0 14px}.field span{display:block;color:#c8c0b2;font-size:11px;margin-bottom:6px}.field input{width:100%;background:#0b0b0b;border:1px solid #393329;color:var(--white);padding:12px 13px;outline:0;font:inherit;font-size:13px;direction:rtl}.field input:focus{border-color:var(--gold)}.submit{width:100%;border:1px solid var(--gold);background:var(--gold);color:#17130c;padding:11px;font:700 13px 'IBM Plex Sans Arabic';cursor:pointer;margin-top:5px}.submit:disabled{opacity:.55;cursor:wait}
+.message{display:none;padding:10px 12px;margin:14px 0 0;border:1px solid var(--line);font-size:12px}.message.show{display:block}.message.error{border-color:#8d4439;color:#efb1a7;background:#8d443911}.message.success{border-color:#657c50;color:#c6dfa9;background:#657c5011}
+.note{font-size:10px;color:#827c71;margin:13px 0 0}.side{display:flex;flex-direction:column;justify-content:center}.benefit{padding:14px 0;border-bottom:1px solid #ffffff12}.benefit:last-child{border:0}.benefit strong{display:block;color:var(--gold2);font-size:14px}.benefit span{display:block;color:var(--muted);font-size:11px;margin-top:3px}
+.account-state{max-width:900px;margin:auto;display:none}.account-state.show{display:block}.profile-head{display:flex;align-items:center;gap:15px;padding-bottom:20px;border-bottom:1px solid var(--line)}.avatar{width:58px;height:58px;border:1px solid #8c7045;background:#1b1710;color:var(--gold2);display:grid;place-items:center;font:700 24px Outfit}.profile-head h2{margin:0;font-size:20px}.profile-head p{margin:2px 0 0;color:var(--muted);font-size:11px;direction:ltr;text-align:right}.profile-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:20px}.secondary{border:1px solid var(--line);background:transparent;color:var(--gold2);padding:9px 14px;font:inherit;font-size:11px;cursor:pointer}.status-line{font-size:12px;color:var(--muted);margin-top:20px}
+footer{border-top:1px solid var(--line);padding:20px 0;color:#77736b;font-size:10px}
+@media(max-width:720px){.account-layout{grid-template-columns:1fr}.side{display:grid;grid-template-columns:1fr 1fr;gap:10px}.benefit{border:1px solid #ffffff12;padding:12px}.links{gap:10px;font-size:10px}}
+@media(max-width:420px){.nav{height:62px}.logo{font-size:24px}.links a:nth-child(2){display:none}.side{grid-template-columns:1fr}.benefit{border:0;border-bottom:1px solid #ffffff12}.panel{padding:20px}}
+</style>
+</head>
+<body>
+<header><div class="wrap nav"><a class="logo" href="index.html"><b>LO</b>ANIME</a><nav class="links"><a href="index.html">الرئيسية</a><a href="category.html">المكتبة</a><a href="watchlist.html">قائمتي</a></nav></div></header>
+<main class="wrap">
+<section class="intro"><div class="eyebrow">YOUR LOANIME SPACE</div><h1>مساحتك الخاصة تبدأ هنا</h1><p>أنشئ حساباً لتحتفظ باختياراتك وتقييماتك وتعود إليها من أي جهاز.</p></section>
+<section class="account-layout" id="authLayout">
+<div class="panel">
+<h2 id="formTitle">مرحباً بعودتك</h2><p class="sub" id="formSubtitle">سجّل الدخول لمتابعة رحلتك في LOANIME.</p>
+<div class="tabs"><button class="tab active" type="button" data-mode="login">تسجيل الدخول</button><button class="tab" type="button" data-mode="signup">إنشاء حساب</button></div>
+<form id="authForm">
+<label class="field" id="nameField" hidden><span>الاسم الذي سيظهر في ملفك</span><input id="displayName" type="text" maxlength="40" autocomplete="name" placeholder="اسمك"></label>
+<label class="field"><span>البريد الإلكتروني</span><input id="email" type="email" required autocomplete="email" placeholder="name@example.com" dir="ltr"></label>
+<label class="field"><span>كلمة المرور</span><input id="password" type="password" required minlength="8" autocomplete="current-password" placeholder="8 أحرف على الأقل" dir="ltr"></label>
+<button class="submit" id="submitButton" type="submit">تسجيل الدخول</button>
+<div class="message" id="formMessage" role="status" aria-live="polite"></div>
+</form>
+<p class="note">لا نطلب منك أي معلومات غير ضرورية. كلمة المرور تُدار بأمان عبر مزوّد المصادقة ولا تُخزّن في ملفات الموقع.</p>
+</div>
+<aside class="panel side">
+<div class="benefit"><strong>قائمة أعمالك</strong><span>اجمع الأعمال التي تريد مشاهدتها أو قراءتها في مكان واحد.</span></div>
+<div class="benefit"><strong>تقييماتك الشخصية</strong><span>احتفظ بتقييماتك الخاصة بعيداً عن بيانات الزوار الآخرين.</span></div>
+<div class="benefit"><strong>من أي جهاز</strong><span>بعد ربط الحساب، يمكن استعادة بياناتك عند تسجيل الدخول.</span></div>
+</aside>
+</section>
+<section class="panel account-state" id="accountState">
+<div class="profile-head"><div class="avatar" id="avatar">L</div><div><h2 id="profileName">حساب LOANIME</h2><p id="profileEmail"></p></div></div>
+<p class="status-line" id="profileStatus">تم تسجيل الدخول بنجاح.</p>
+<div class="profile-actions"><a class="secondary" href="watchlist.html">فتح قائمتي</a><a class="secondary" href="discover.html">تفضيلات الاكتشاف</a><button class="secondary" id="signOut" type="button">تسجيل الخروج</button></div>
+<div class="message" id="accountMessage" role="status"></div>
+</section>
+</main>
+<footer><div class="wrap">© 2026 LOANIME — مساحتك لاكتشاف عوالم جديدة.</div></footer>
+<script src="assets/js/supabase-config.js"></script>
+<script type="module" src="assets/js/account.js"></script>
+<script src="assets/js/enhancements.js"></script>
+</body>
+</html>
