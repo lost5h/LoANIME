@@ -31,7 +31,8 @@ async function refresh(){
  const all=await cloud.getModerationQueue();
  $('#statPending').textContent=all.filter(x=>x.status==='pending').length;
  $('#statVisible').textContent=all.filter(x=>x.status==='visible').length;
- const queue=all.filter(r=>!r.reviewed_at);\n $('#moderationList').innerHTML=queue.length?queue.map(r=>'<article class="neo-admin-review" data-review="'+r.id+'"><b>'+esc(r.work_id)+' · '+r.rating+'/10 · '+esc(r.profiles?.display_name||'عضو')+'</b><p>'+esc(r.review_text)+'</p><div class="neo-admin-review-actions">'+['visible','hidden','pending'].map(s=>'<button type="button" class="neo-admin-action" data-status="'+s+'">'+({visible:'نشر',hidden:'إخفاء',pending:'انتظار'}[s])+'</button>').join('')+'</div></article>').join(''):'<div class="neo-admin-empty">لا توجد مراجعات جديدة بانتظار المراجعة.</div>';
+ const queue=all.filter(r=>!r.reviewed_at);
+ $('#moderationList').innerHTML=queue.length?queue.map(r=>'<article class="neo-admin-review" data-review="'+r.id+'"><b>'+esc(r.work_id)+' · '+r.rating+'/10 · '+esc(r.profiles?.display_name||'عضو')+'</b><p>'+esc(r.review_text)+'</p><div class="neo-admin-review-actions">'+['visible','hidden','pending'].map(s=>'<button type="button" class="neo-admin-action" data-status="'+s+'">'+({visible:'نشر',hidden:'إخفاء',pending:'انتظار'}[s])+'</button>').join('')+'</div></article>').join(''):'<div class="neo-admin-empty">لا توجد مراجعات جديدة بانتظار المراجعة.</div>';
  try{
   const comments=await cloud.getCommentQueue();
   const filtered=comments.filter(r=>commentFilter==='all'||r.status===commentFilter);
