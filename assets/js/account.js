@@ -199,10 +199,9 @@ $("#saveProfile").addEventListener("click", async () => {
   if (avatar_url && !/^https:\/\//i.test(avatar_url)) { target.textContent = "رابط الصورة يجب أن يبدأ بـ https://"; return; }
   button.disabled = true; button.textContent = "جارٍ الحفظ..."; target.textContent = "";
   try {
-    const { error } = await supabase.from("profiles").upsert({
-      id: (await supabase.auth.getUser()).data.user.id,
+    const { error } = await supabase.from("profiles").update({
       display_name, bio, avatar_url, updated_at: new Date().toISOString()
-    }, { onConflict: "id" });
+    }).eq("id", (await supabase.auth.getUser()).data.user.id);
     if (error) throw error;
     await supabase.auth.updateUser({ data: { display_name } });
     $("#profileName").textContent = display_name;
