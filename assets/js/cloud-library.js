@@ -283,18 +283,22 @@ async function deleteCatalogItem(id) {
 }
 async function getProgress(workId) {
   await requireReady();
-  if(!user) return readLocal("loanime-progress",{})[workId]||null;
+  const local=readLocal("loanime-progress",{});
+  if(!user) return local[workId]||null;
   const {data,error}=await client.from("work_progress").select("status,progress_value,progress_label,updated_at").eq("user_id",user.id).eq("work_id",workId).maybeSingle();
   if(error) throw error;
-  return data;
+  if(data){local[workId]=data;localStorage.setItem("loanime-progress",JSON.stringify(local));}
+  return data||local[workId]||null;
 }
 async function saveProgress(workId,values) {
   await requireReady();
-  if(!user) throw new Error("سجّل الدخول لمزامنة تقدمك بين أجهزتك.");
-  const value={user_id:user.id,work_id:workId,status:values.status,progress_value:Math.max(0,Math.min(100000,Number(values.progress_value)||0)),progress_label:String(values.progress_label||"").slice(0,80),updated_at:new Date().toISOString()};
+  const value={...(user?{user_id:user.id}:{}),work_id:workId,status:values.status,progress_value:Math.max(0,Math.min(100000,Number(values.progress_value)||0)),progress_label:String(values.progress_label||"").slice(0,80),updated_at:new Date().toISOString()};
   if(!["watching","reading","completed","paused","planned"].includes(value.status)) throw new Error("حالة المتابعة غير صحيحة.");
+  const local=readLocal("loanime-progress",{});
+  if(!user){local[workId]=value;localStorage.setItem("loanime-progress",JSON.stringify(local));emit();return {...value,local_only:true};}
   const {data,error}=await client.from("work_progress").upsert(value,{onConflict:"user_id,work_id"}).select().single();
   if(error) throw error;
+  local[workId]=data;localStorage.setItem("loanime-progress",JSON.stringify(local));emit();
   return data;
 }
 async function followMember(profileId) {
