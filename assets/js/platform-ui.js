@@ -50,9 +50,24 @@ async function workTools(){
   $('#progressForm').addEventListener('submit',async e=>{e.preventDefault();const msg=$('#progressMessage');try{const result=await cloud.saveProgress(id,{status:$('#progressStatus').value,progress_value:$('#progressValue').value,progress_label:$('#progressLabel').value});msg.textContent=result.sync_failed?'حُفظ التقدّم على هذا الجهاز، لكن تعذرت المزامنة مع الحساب. تحقق من إعداد قاعدة البيانات.':result.local_only?'حُفظ التقدّم على هذا الجهاز. سجّل الدخول لمزامنته بين أجهزتك.':'تم حفظ تقدّمك في حسابك بنجاح.'}catch(err){msg.textContent=err.message||'تعذر حفظ التقدّم.'}});
  }
  if(commentList){
-  const render=async()=>{const rows=await cloud.getComments(id);commentList.innerHTML=rows.length?rows.filter(r=>r.status==='visible'||r.status==='pending').map(r=>'<article class="neo-review-card"><b>'+esc(r.profiles?.display_name||'عضو LOANIME')+'</b><p>'+esc(r.comment_text)+'</p><small>'+ (r.status==='pending'?'بانتظار موافقة الإدارة':'')+'</small></article>').join(''):'<div class="neo-admin-empty">لا توجد تعليقات بعد.</div>'};
-  try{await render()}catch(e){commentList.textContent='تعذر تحميل النقاش.'}
-  $('#commentForm')?.addEventListener('submit',async e=>{e.preventDefault();const msg=$('#commentMessage');try{await cloud.submitComment(id,$('#commentText').value);$('#commentText').value='';msg.textContent='وصل تعليقك وينتظر موافقة الإدارة.';await render()}catch(err){msg.textContent=err.message||'تعذر إرسال التعليق.'}});
+  const render=async()=>{
+   const rows=await cloud.getComments(id);
+   const visible=rows.filter(row=>row.status==='visible'||row.status==='pending');
+   commentList.innerHTML=visible.length?visible.map(row=>'<article class="neo-review-card" data-comment-id="'+row.id+'"><div class="neo-review-author"><b>'+esc(row.profiles?.display_name||'عضو LOANIME')+'</b></div><p>'+esc(row.comment_text)+'</p><small>'+ (row.status==='pending'?'تعليقك بانتظار موافقة الإدارة':'')+'</small></article>').join(''):'<div class="neo-admin-empty">لا توجد تعليقات منشورة بعد.</div>';
+  };
+  try{await render()}catch(error){commentList.innerHTML='<div class="neo-admin-empty">تعذر تحميل النقاش: '+esc(error.message||'خطأ في الاتصال')+'</div>';console.error(error)}
+  $('#commentForm')?.addEventListener('submit',async event=>{
+   event.preventDefault();
+   const form=event.currentTarget,button=form.querySelector('button[type="submit"]'),msg=$('#commentMessage'),input=$('#commentText');
+   if(button.disabled)return;
+   button.disabled=true;msg.textContent='جارٍ إرسال تعليقك...';
+   try{
+    await cloud.submitComment(id,input.value);
+    input.value='';msg.textContent='تم إرسال تعليقك، وسيظهر بعد موافقة الإدارة.';
+    await render();
+   }catch(error){msg.textContent=error.message||'تعذر إرسال التعليق.';console.error('Comment submission failed:',error)}
+   finally{button.disabled=false}
+  });
  }
 }
 async function memberTools(){
