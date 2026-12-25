@@ -52,7 +52,13 @@ async function initialize() {
   const { data, error } = await client.auth.getSession();
   if (error) throw error;
   user = data.session?.user || null;
-  if (user) await migrateLocalData();
+  if (user) {
+    try { await migrateLocalData(); }
+    catch (error) {
+      window.LOANIME_CLOUD.lastSyncError = error;
+      console.error("LOANIME local-data migration deferred:", error);
+    }
+  }
   client.auth.onAuthStateChange((_event, session) => {
     user = session?.user || null;
     emit();
@@ -64,9 +70,17 @@ async function requireReady() { await initPromise; }
 async function getSavedIds() {
   await requireReady();
   if (!user) return localSaved();
-  const { data, error } = await client.from("user_library").select("work_id").eq("user_id", user.id).eq("status", "saved");
-  if (error) throw error;
-  const remote = (data || []).map(row => row.work_id);
+  let remote = [];
+  try {
+    const { data, error } = await client.from("user_library").select("work_id").eq("user_id", user.id).eq("status", "saved");
+    if (error) throw error;
+    remote = (data || []).map(row => row.work_id);
+    window.LOANIME_CLOUD.lastSyncError = null;
+  } catch (error) {
+    window.LOANIME_CLOUD.lastSyncError = error;
+    console.error("LOANIME library read failed; showing local copy:", error);
+    return localSaved();
+  }
   const merged = [...new Set([...remote, ...localSaved()])];
   localStorage.setItem("loanime-work-saved", JSON.stringify(merged));
   return merged;
@@ -74,9 +88,17 @@ async function getSavedIds() {
 async function getRatings() {
   await requireReady();
   if (!user) return localRatings();
-  const { data, error } = await client.from("user_ratings").select("work_id,rating").eq("user_id", user.id);
-  if (error) throw error;
-  const remote = Object.fromEntries((data || []).map(row => [row.work_id, row.rating]));
+  let remote = {};
+  try {
+    const { data, error } = await client.from("user_ratings").select("work_id,rating").eq("user_id", user.id);
+    if (error) throw error;
+    remote = Object.fromEntries((data || []).map(row => [row.work_id, row.rating]));
+    window.LOANIME_CLOUD.lastSyncError = null;
+  } catch (error) {
+    window.LOANIME_CLOUD.lastSyncError = error;
+    console.error("LOANIME ratings read failed; showing local copy:", error);
+    return localRatings();
+  }
   const merged = { ...localRatings(), ...remote };
   localStorage.setItem("loanime-ratings", JSON.stringify(merged));
   return merged;
