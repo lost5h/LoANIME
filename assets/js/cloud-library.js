@@ -172,7 +172,7 @@ async function updateProfile(values) {
   };
   if (!payload.display_name) throw new Error("اكتب اسماً لملفك الشخصي.");
   const { data, error } = await client.from("profiles")
-    .upsert({ id:user.id, ...payload }, { onConflict:"id" })
+    .update(payload).eq("id",user.id)
     .select("id,display_name,bio,avatar_url,role,created_at").single();
   if (error) throw error;
   await client.auth.updateUser({ data:{ display_name:payload.display_name } });
