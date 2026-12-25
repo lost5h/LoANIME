@@ -1,0 +1,113 @@
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const config = window.LOANIME_SUPABASE_CONFIG || {};
+const configured = config.url && config.anonKey &&
+  !config.url.includes("YOUR_SUPABASE") &&
+  !config.anonKey.includes("YOUR_SUPABASE");
+const $ = (selector) => document.querySelector(selector);
+const form = $("#authForm");
+const message = $("#formMessage");
+const authLayout = $("#authLayout");
+const accountState = $("#accountState");
+let mode = "login";
+let supabase = null;
+
+function showMessage(target, text, type = "error") {
+  target.textContent = text;
+  target.className = "message show " + type;
+}
+function setMode(next) {
+  mode = next;
+  document.querySelectorAll("[data-mode]").forEach(button =>
+    button.classList.toggle("active", button.dataset.mode === mode)
+  );
+  $("#nameField").hidden = mode !== "signup";
+  $("#password").autocomplete = mode === "signup" ? "new-password" : "current-password";
+  $("#formTitle").textContent = mode === "signup" ? "أنشئ حسابك" : "مرحباً بعودتك";
+  $("#formSubtitle").textContent = mode === "signup"
+    ? "خطوة واحدة لتبدأ بناء مكتبتك الشخصية."
+    : "سجّل الدخول لمتابعة رحلتك في LOANIME.";
+  $("#submitButton").textContent = mode === "signup" ? "إنشاء الحساب" : "تسجيل الدخول";
+  message.className = "message";
+  form.reset();
+}
+function showAccount(user) {
+  authLayout.hidden = true;
+  authLayout.style.display = "none";
+  accountState.classList.add("show");
+  const displayName = user.user_metadata?.display_name || user.email?.split("@")[0] || "عضو LOANIME";
+  $("#profileName").textContent = displayName;
+  $("#profileEmail").textContent = user.email || "";
+  $("#avatar").textContent = [...displayName][0]?.toUpperCase() || "L";
+  $("#profileStatus").textContent = "تم تسجيل الدخول. بيانات الحساب مرتبطة بهذا المستخدم.";
+}
+function showAuth() {
+  accountState.classList.remove("show");
+  authLayout.hidden = false;
+  authLayout.style.display = "";
+}
+function readableError(error) {
+  const text = String(error?.message || "");
+  if (/Invalid login credentials/i.test(text)) return "البريد الإلكتروني أو كلمة المرور غير صحيحة.";
+  if (/User already registered/i.test(text)) return "هذا البريد مسجّل مسبقاً. جرّب تسجيل الدخول.";
+  if (/Password should be at least/i.test(text)) return "كلمة المرور يجب أن تتكون من 8 أحرف على الأقل.";
+  if (/Email not confirmed/i.test(text)) return "تحقق من بريدك الإلكتروني أولاً ثم سجّل الدخول.";
+  return text || "حدث خطأ غير متوقع. حاول مرة أخرى.";
+}
+async function init() {
+  if (!configured) {
+    showMessage(message, "نظام الحسابات جاهز، لكنه يحتاج ربط مشروع Supabase أولاً. أضف Project URL و anon/public key في assets/js/supabase-config.js بعد إنشاء المشروع.", "error");
+    $("#submitButton").disabled = true;
+    return;
+  }
+  supabase = createClient(config.url, config.anonKey, {
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+  });
+  const { data: { session } } = await supabase.auth.getSession();
+  if (session?.user) showAccount(session.user);
+  supabase.auth.onAuthStateChange((_event, sessionNow) => {
+    if (sessionNow?.user) showAccount(sessionNow.user);
+    else showAuth();
+  });
+}
+document.querySelectorAll("[data-mode]").forEach(button =>
+  button.addEventListener("click", () => setMode(button.dataset.mode))
+);
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (!supabase) return;
+  const button = $("#submitButton");
+  button.disabled = true;
+  button.textContent = "يرجى الانتظار...";
+  message.className = "message";
+  const email = $("#email").value.trim();
+  const password = $("#password").value;
+  try {
+    if (mode === "signup") {
+      const displayName = $("#displayName").value.trim();
+      if (!displayName) throw new Error("اكتب الاسم الذي تريد ظهوره في ملفك.");
+      const { data, error } = await supabase.auth.signUp({
+        email, password,
+        options: { data: { display_name: displayName } }
+      });
+      if (error) throw error;
+      if (data.session) showAccount(data.user);
+      else showMessage(message, "تم إنشاء طلب الحساب. افتح رسالة التأكيد التي أرسلناها إلى بريدك الإلكتروني، ثم عد لتسجيل الدخول.", "success");
+    } else {
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      showAccount(data.user);
+    }
+  } catch (error) {
+    showMessage(message, readableError(error), "error");
+  } finally {
+    button.disabled = false;
+    button.textContent = mode === "signup" ? "إنشاء الحساب" : "تسجيل الدخول";
+  }
+});
+$("#signOut").addEventListener("click", async () => {
+  if (!supabase) return;
+  const { error } = await supabase.auth.signOut();
+  if (error) showMessage($("#accountMessage"), readableError(error), "error");
+});
+init().catch(error => showMessage(message, readableError(error), "error"));
