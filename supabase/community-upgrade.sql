@@ -56,7 +56,7 @@ drop policy if exists "Members can edit their own reviews" on public.user_review
 create policy "Members can edit their own reviews"
   on public.user_reviews for update to authenticated
   using (auth.uid() = user_id)
-  with check (auth.uid() = user_id);
+  with check (auth.uid() = user_id and status = 'pending');
 
 drop policy if exists "Admins can moderate all reviews" on public.user_reviews;
 create policy "Admins can moderate all reviews"
