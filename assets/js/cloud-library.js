@@ -243,9 +243,109 @@ async function moderateReview(reviewId,status) {
   return true;
 }
 
+
+async function getCatalog() {
+  await requireReady();
+  if(!client) return [];
+  const {data,error}=await client.from("catalog_items").select("id,data,updated_at").order("updated_at",{ascending:false});
+  if(error) throw error;
+  return (data||[]).map(row=>({...row.data,id:row.id}));
+}
+async function saveCatalogItem(item) {
+  await requireReady();
+  if(!(await isAdmin())) throw new Error("هذه العملية متاحة للمدير فقط.");
+  const id=String(item.id||"").trim().toLowerCase().replace(/[^a-z0-9-]/g,"-").replace(/-+/g,"-").slice(0,80);
+  if(id.length<2) throw new Error("معرّف العمل يجب أن يتكون من حرفين على الأقل.");
+  const type=String(item.type||"");
+  if(!["anime","manga","manhwa","cinema","gaming"].includes(type)) throw new Error("اختر تصنيفاً صحيحاً.");
+  const data={
+    title:String(item.title||"").trim().slice(0,140),
+    titleAr:String(item.titleAr||"").trim().slice(0,140),
+    type,typeLabel:({anime:"أنمي",manga:"مانغا",manhwa:"مانهوا",cinema:"مسلسل / فيلم",gaming:"لعبة"})[type],
+    genre:Array.isArray(item.genre)?item.genre.map(x=>String(x).trim()).filter(Boolean).slice(0,12):String(item.genre||"").split(",").map(x=>x.trim()).filter(Boolean).slice(0,12),
+    year:String(item.year||"").trim().slice(0,12),status:String(item.status||"مستمر").trim().slice(0,40),
+    image:String(item.image||"").trim().slice(0,1000),
+    synopsis:String(item.synopsis||"").trim().slice(0,700),
+    studio:String(item.studio||"").trim().slice(0,180),
+    description:String(item.description||item.synopsis||"").trim().slice(0,3000)
+  };
+  if(!data.title||!data.titleAr||!data.image||!/^https:\/\//i.test(data.image)||!data.synopsis) throw new Error("أكمل الاسمَين والصورة (رابط HTTPS) والنبذة.");
+  const {error}=await client.from("catalog_items").upsert({id,data,created_by:user.id,updated_at:new Date().toISOString()},{onConflict:"id"});
+  if(error) throw error;
+  return {...data,id};
+}
+async function deleteCatalogItem(id) {
+  await requireReady();
+  if(!(await isAdmin())) throw new Error("هذه العملية متاحة للمدير فقط.");
+  const {error}=await client.from("catalog_items").delete().eq("id",String(id));
+  if(error) throw error;
+  return true;
+}
+async function getProgress(workId) {
+  await requireReady();
+  if(!user) return readLocal("loanime-progress",{})[workId]||null;
+  const {data,error}=await client.from("work_progress").select("status,progress_value,progress_label,updated_at").eq("user_id",user.id).eq("work_id",workId).maybeSingle();
+  if(error) throw error;
+  return data;
+}
+async function saveProgress(workId,values) {
+  await requireReady();
+  if(!user) throw new Error("سجّل الدخول لمزامنة تقدمك بين أجهزتك.");
+  const value={user_id:user.id,work_id:workId,status:values.status,progress_value:Math.max(0,Math.min(100000,Number(values.progress_value)||0)),progress_label:String(values.progress_label||"").slice(0,80),updated_at:new Date().toISOString()};
+  if(!["watching","reading","completed","paused","planned"].includes(value.status)) throw new Error("حالة المتابعة غير صحيحة.");
+  const {data,error}=await client.from("work_progress").upsert(value,{onConflict:"user_id,work_id"}).select().single();
+  if(error) throw error;
+  return data;
+}
+async function followMember(profileId) {
+  await requireReady();if(!user) throw new Error("سجّل الدخول لمتابعة الأعضاء.");
+  if(profileId===user.id) throw new Error("لا يمكنك متابعة حسابك.");
+  const {error}=await client.from("user_follows").upsert({follower_id:user.id,following_id:profileId},{onConflict:"follower_id,following_id"});
+  if(error) throw error;return true;
+}
+async function unfollowMember(profileId) {
+  await requireReady();if(!user) throw new Error("سجّل الدخول أولاً.");
+  const {error}=await client.from("user_follows").delete().eq("follower_id",user.id).eq("following_id",profileId);
+  if(error) throw error;return true;
+}
+async function getFollowInfo(profileId) {
+  await requireReady();
+  const [{count:followers,error:e1},{count:following,error:e2}]=await Promise.all([
+    client.from("user_follows").select("*",{count:"exact",head:true}).eq("following_id",profileId),
+    client.from("user_follows").select("*",{count:"exact",head:true}).eq("follower_id",profileId)
+  ]);
+  if(e1) throw e1;if(e2) throw e2;
+  let isFollowing=false;
+  if(user){const {data,error}=await client.from("user_follows").select("following_id").eq("follower_id",user.id).eq("following_id",profileId).maybeSingle();if(error)throw error;isFollowing=!!data;}
+  return {followers:followers||0,following:following||0,isFollowing,isSelf:user?.id===profileId};
+}
+async function getComments(workId) {
+  await requireReady();
+  const {data,error}=await client.from("work_comments").select("id,user_id,comment_text,status,created_at,profiles(display_name,avatar_url)").eq("work_id",workId).order("created_at",{ascending:false}).limit(80);
+  if(error) throw error;return data||[];
+}
+async function submitComment(workId,commentText) {
+  await requireReady();if(!user)throw new Error("سجّل الدخول للمشاركة في النقاش.");
+  const body=String(commentText||"").trim();if(body.length<2||body.length>1000)throw new Error("التعليق يجب أن يكون بين حرفين و1000 حرف.");
+  const {data,error}=await client.from("work_comments").insert({user_id:user.id,work_id:workId,comment_text:body,status:"pending"}).select("id").single();
+  if(error)throw error;return data;
+}
+async function getCommentQueue() {
+  await requireReady();if(!(await isAdmin()))throw new Error("هذه الصفحة مخصصة للإدارة.");
+  const {data,error}=await client.from("work_comments").select("id,user_id,work_id,comment_text,status,created_at,profiles(display_name)").order("created_at",{ascending:false}).limit(200);
+  if(error)throw error;return data||[];
+}
+async function moderateComment(id,status) {
+  await requireReady();if(!(await isAdmin()))throw new Error("لا تملك صلاحية الإدارة.");
+  if(!["pending","visible","hidden"].includes(status))throw new Error("حالة غير صالحة.");
+  const {error}=await client.from("work_comments").update({status,updated_at:new Date().toISOString()}).eq("id",id);
+  if(error)throw error;return true;
+}
+
 window.LOANIME_CLOUD = {
   ready: initPromise,
   isSignedIn: async () => { await requireReady(); return !!user; },
   getSavedIds, getRatings, toggleSaved, removeSaved, setRating,
-  getProfile, updateProfile, isAdmin, getReviews, submitReview, getPublicProfile, getMemberReviews, getModerationQueue, moderateReview
+  getProfile, updateProfile, isAdmin, getReviews, submitReview, getPublicProfile, getMemberReviews, getModerationQueue, moderateReview,
+  getCatalog, saveCatalogItem, deleteCatalogItem, getProgress, saveProgress, followMember, unfollowMember, getFollowInfo, getComments, submitComment, getCommentQueue, moderateComment
 };
