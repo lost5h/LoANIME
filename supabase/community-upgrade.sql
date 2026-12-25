@@ -68,8 +68,9 @@ create policy "Admins can moderate all reviews"
 
 revoke all on public.user_reviews from anon, authenticated;
 grant select on public.user_reviews to anon, authenticated;
-grant insert (user_id, work_id, rating, review_text, contains_spoilers, status) on public.user_reviews to authenticated;
-grant update (rating, review_text, contains_spoilers, updated_at, status) on public.user_reviews to authenticated;
+-- PostgREST upsert checks table-level INSERT/UPDATE privileges for the conflict path.
+-- RLS policies above still restrict members to their own pending reviews.
+grant insert, update on public.user_reviews to authenticated;
 grant delete on public.user_reviews to authenticated;
 grant usage, select on sequence public.user_reviews_id_seq to authenticated;
 
