@@ -32,10 +32,6 @@ function renderRecent(){
  section.innerHTML='<div class="neo-recent-heading"><div><span>YOUR NEXT ADVENTURE</span><h2>'+(recent.length?'أكمل من حيث وصلت':'ابدأ رحلتك مع LOANIME')+'</h2><p>'+(recent.length?'آخر الأعمال التي فتحتها، جاهزة للعودة إليها.':'مجموعة مختارة لتبدأ استكشاف مكتبة الأعمال.')+'</p></div><a href="category.html">استكشف المكتبة ←</a></div><div class="neo-recent-track">'+chosen.map(w=>'<a class="neo-recent-card" href="work.html?id='+encodeURIComponent(w.id)+'"><img loading="lazy" src="'+esc(w.image)+'" alt="'+esc(w.titleAr)+'"><span><b>'+esc(w.titleAr)+'</b><small>'+esc(w.typeLabel)+' · '+esc(w.year)+'</small></span><i>←</i></a>').join('')+'</div>';
  const hero=$('main .hero');if(hero)hero.insertAdjacentElement('afterend',section);else main.prepend(section);
 }
-function addRandomDiscovery(){
- const target=$('.neo-top-actions');if(!target||$('.neo-surprise'))return;
- const btn=document.createElement('a');btn.className='neo-surprise';btn.href='discover.html';btn.textContent='✧ فاجئني';btn.title='اكتشف أعمالاً تناسب ذوقك';target.append(btn);
-}
-async function init(){rememberCurrent();await loadData();makeSearch();renderRecent();addRandomDiscovery()}
+async function init(){rememberCurrent();await loadData();makeSearch();renderRecent()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
