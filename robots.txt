@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://loanime.pages.dev/sitemap.xml
