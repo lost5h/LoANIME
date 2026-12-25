@@ -57,7 +57,23 @@ $('#app').innerHTML='<div class="crumb"><a href="index.html">الرئيسية</a
 (item.type==='anime'||item.type==='cinema'?'<div class="guide-card"><div><h3>المواسم والحلقات</h3><p>سيُعرض هنا ترتيب المواسم والحلقات ومددها بعد إدخال بيانات موثقة من الجهة المنتجة أو الموزع الرسمي.</p></div><span class="guide-status">قيد التوثيق</span></div>':'<div class="guide-card"><div><h3>الفصول والمجلدات</h3><p>سيُعرض هنا ترتيب الفصول والمجلدات وروابط الإصدارات المرخصة عند توفر بيانات مؤكدة.</p></div><span class="guide-status">قيد التوثيق</span></div>')+
 '<div class="guide-card"><div><h3>المصدر المعتمد</h3><p>'+(detail.readingLabel||detail.officialLabel||'لم تتم إضافة مصدر معتمد بعد')+'</p></div>'+(detail.reading||detail.official?'<a class="guide-status" target="_blank" rel="noopener noreferrer" href="'+(detail.reading||detail.official)+'">فتح المصدر ↗</a>':'<span class="guide-status">قريباً</span>')+'</div><div class="notice">لم نضع أرقام مواسم أو حلقات أو فصول تخمينية. ستظهر القوائم التفصيلية هنا عندما يتم التحقق من بياناتها.</div></section>';
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{const name=b.dataset.tab;document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!=='panel-'+name)}));
-$('#stars').addEventListener('click',async e=>{const b=e.target.closest('[data-rate]');if(!b)return;const v=Number(b.dataset.rate);try{await window.LOANIME_CLOUD.setRating(item.id,v);document.querySelectorAll('.star').forEach(x=>x.classList.toggle('active',Number(x.dataset.rate)<=v));$('#ratingResult').textContent='تقييمك الحالي: '+v+'/10';toast(await window.LOANIME_CLOUD.isSignedIn()?'تم حفظ تقييمك في حسابك':'تم حفظ تقييمك على هذا الجهاز')}catch(error){toast('تعذر حفظ التقييم: '+error.message)}});
-$('#saveWork').addEventListener('click',async()=>{try{const nowSaved=await window.LOANIME_CLOUD.toggleSaved(item.id);$('#saveWork').textContent=nowSaved?'♥ في قائمتي':'♡ أضف إلى قائمتي';toast(nowSaved?'أضيف العمل إلى قائمتك':'أزيل العمل من قائمتك')}catch(error){toast('تعذر تحديث القائمة: '+error.message)}});
+$('#stars').addEventListener('click',async e=>{const b=e.target.closest('[data-rate]');if(!b)return;const v=Number(b.dataset.rate);try{await window.LOANIME_CLOUD.setRating(item.id,v);document.querySelectorAll('.star').forEach(x=>x.classList.toggle('active',Number(x.dataset.rate)<=v));$('#ratingResult').textContent='تقييمك الحالي: '+v+'/10';toast(await window.LOANIME_CLOUD.isSignedIn()?'تم حفظ تقييمك في حسابك':'تم حفظ تقييمك على هذا الجهاز')}catch(error){
+  console.error('Rating sync failed:',error);
+  const localRatings=(()=>{try{return JSON.parse(localStorage.getItem('loanime-ratings')||'{}')}catch{return {}}})();
+  localRatings[item.id]=v;
+  localStorage.setItem('loanime-ratings',JSON.stringify(localRatings));
+  document.querySelectorAll('.star').forEach(x=>x.classList.toggle('active',Number(x.dataset.rate)<=v));
+  $('#ratingResult').textContent='تقييمك الحالي: '+v+'/10';
+  toast('حُفظ التقييم محلياً مؤقتاً');
+}});
+$('#saveWork').addEventListener('click',async()=>{try{const nowSaved=await window.LOANIME_CLOUD.toggleSaved(item.id);$('#saveWork').textContent=nowSaved?'♥ في قائمتي':'♡ أضف إلى قائمتي';toast(nowSaved?'أضيف العمل إلى قائمتك':'أزيل العمل من قائمتك')}catch(error){
+  console.error('Saved list sync failed:',error);
+  let localSaved=[];try{localSaved=JSON.parse(localStorage.getItem('loanime-work-saved')||'[]')}catch{}
+  const exists=localSaved.includes(item.id);
+  localSaved=exists?localSaved.filter(x=>x!==item.id):[...localSaved,item.id];
+  localStorage.setItem('loanime-work-saved',JSON.stringify(localSaved));
+  $('#saveWork').textContent=exists?'♡ أضف إلى قائمتي':'♥ في قائمتي';
+  toast('حُدّثت قائمتك محلياً مؤقتاً');
+}});
 })();}
 </script><script src="assets/js/enhancements.js"></script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));}</script></body></html>
