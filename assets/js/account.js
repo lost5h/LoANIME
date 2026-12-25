@@ -65,7 +65,7 @@ async function loadMemberProfile(user) {
   const fileInput = $("#profileAvatarFile");
   if (fileInput) fileInput.value = "";
   if (profile.avatar_url && /^https:\/\//i.test(profile.avatar_url)) {
-    $("#avatar").innerHTML = '<img src="' + String(profile.avatar_url).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;") + '" alt="" style="display:block;width:100%;height:100%;object-fit:cover;object-position:center;border-radius:50%">';
+    $("#avatar").innerHTML = '<img src="' + String(profile.avatar_url).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;") + '" alt="" style="display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:50% 50%!important;border-radius:50%!important;max-width:none!important;margin:0!important;padding:0!important;border:0!important">';
   } else {
     $("#avatar").textContent = [...($("#profileDisplayName").value || "L")][0].toUpperCase();
   }
@@ -245,7 +245,7 @@ $("#saveProfile").addEventListener("click", async () => {
     await supabase.auth.updateUser({ data: { display_name } });
     $("#profileName").textContent = display_name;
     if (avatar_url && /^https:\/\//i.test(avatar_url)) {
-      $("#avatar").innerHTML = '<img src="' + avatar_url.replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;") + '" alt="" style="width:100%;height:100%;object-fit:cover">';
+      $("#avatar").innerHTML = '<img src="' + avatar_url.replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;") + '" alt="" style="display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:50% 50%!important;border-radius:50%!important;max-width:none!important;margin:0!important;padding:0!important;border:0!important">';
     } else $("#avatar").textContent = [...display_name][0].toUpperCase();
     avatarFileInput.value = "";
     avatarPreviewWrap.hidden = true;
