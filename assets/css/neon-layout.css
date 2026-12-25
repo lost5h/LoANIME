@@ -248,3 +248,9 @@ footer{background:#081a2c!important;border-color:#214763!important;color:#91abc0
 .cms-form textarea{min-height:85px;resize:vertical}
 .cms-wide{grid-column:1/-1}
 @media(max-width:650px){.cms-form{grid-template-columns:1fr}.cms-wide{grid-column:auto}}
+
+/* Progress tracker on work details */
+.neo-progress-help{margin:8px 0 18px;color:#b9aecb;font-size:13px;line-height:1.9;max-width:760px}
+.neo-progress-note{display:block;margin-top:10px;color:#988da9;font-size:11px;line-height:1.8}
+#platformProgress{scroll-margin-top:24px}
+#platformProgress .cms-form{margin-top:12px}
