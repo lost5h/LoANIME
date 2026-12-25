@@ -1,0 +1,41 @@
+/* LOANIME platform UI: remote catalog, member follows and progress/discussion tools. */
+(()=>{'use strict';
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ready=async()=>{if(!window.LOANIME_CLOUD){await import('./cloud-library.js')}await window.LOANIME_CLOUD.ready;return window.LOANIME_CLOUD};
+async function catalog(){
+ const cloud=await ready(),remote=await cloud.getCatalog(),map=new Map((window.LOANIME_WORKS||[]).map(w=>[w.id,w]));
+ remote.forEach(w=>map.set(w.id,{...map.get(w.id),...w}));
+ window.LOANIME_WORKS=[...map.values()];
+ const seen=new Set([...document.querySelectorAll('[data-work-id]')].map(n=>n.dataset.workId));
+ ['#grid','#results','#featuredWorkGrid'].forEach(sel=>{const grid=$(sel);if(!grid)return;remote.filter(w=>!seen.has(w.id)).forEach(w=>{const a=document.createElement('a');a.className='card';a.href='work.html?id='+encodeURIComponent(w.id);a.dataset.workId=w.id;a.innerHTML='<div class="poster"><img loading="lazy" src="'+esc(w.image)+'" alt="'+esc(w.titleAr)+'"></div><div class="body"><div class="en">'+esc(w.title)+'</div><h2>'+esc(w.titleAr)+'</h2><div class="genres">'+(w.genre||[]).map(g=>'<span>'+esc(g)+'</span>').join('')+'</div><span class="more">عرض التفاصيل ←</span></div>';grid.append(a);seen.add(w.id)})});
+ const search=$('#search');if(search&&remote.length)search.placeholder='ابحث في الأعمال والتصنيفات...';
+}
+async function workTools(){
+ const id=new URLSearchParams(location.search).get('id');if(!id)return;
+ const cloud=await ready();let item=(window.LOANIME_WORKS||[]).find(w=>w.id===id);
+ if(!item){const remote=await cloud.getCatalog();item=remote.find(w=>w.id===id);if(!item)return;window.LOANIME_WORKS.push(item);
+ const app=$('#app');if(app){document.title=item.titleAr+' | LOANIME';app.innerHTML='<div class="crumb"><a href="index.html">الرئيسية</a> / '+esc(item.typeLabel||item.type)+'</div><section class="hero"><div class="poster"><img src="'+esc(item.image)+'" alt="'+esc(item.titleAr)+'"></div><div><div class="eyebrow">LOANIME / WORK PROFILE</div><div class="title-en">'+esc(item.title)+'</div><h1 class="h-title">'+esc(item.titleAr)+'</h1><div class="tags">'+(item.genre||[]).map(x=>'<span>'+esc(x)+'</span>').join('')+'</div><p class="synopsis">'+esc(item.synopsis)+'</p><div class="facts"><div class="fact">التصنيف<b>'+esc(item.typeLabel||item.type)+'</b></div><div class="fact">السنة<b>'+esc(item.year)+'</b></div><div class="fact">الحالة<b>'+esc(item.status)+'</b></div></div></div></section><section id="platformProgress"></section><section id="platformComments"></section>';}}
+ const app=$('#app');if(!app||!$('#platformProgress')){if(app){const sec=document.createElement('section');sec.id='platformProgress';sec.className='neo-community';sec.innerHTML='<h2>متابعة تقدّمك</h2><div id="progressArea">جارٍ التحميل...</div>';app.append(sec);const comments=document.createElement('section');comments.id='platformComments';comments.className='neo-community';comments.innerHTML='<h2>نقاش العمل</h2><form id="commentForm" class="neo-review-form"><textarea id="commentText" maxlength="1000" minlength="2" required placeholder="شارك رأيك في العمل..."></textarea><button type="submit">إرسال للمراجعة</button><div id="commentMessage" class="neo-review-message"></div></form><div id="commentList" class="neo-review-list"></div>';app.append(comments)}}
+ const progressArea=$('#progressArea'),commentList=$('#commentList');
+ if(progressArea){
+  let p=null;try{p=await cloud.getProgress(id)}catch(e){console.warn(e)}
+  progressArea.innerHTML='<form id="progressForm" class="cms-form"><label>حالة المتابعة<select id="progressStatus"><option value="watching">أتابع / أشاهد</option><option value="reading">أقرأ</option><option value="completed">مكتمل</option><option value="paused">متوقف مؤقتاً</option><option value="planned">في خطتي</option></select></label><label>رقم الحلقة أو الفصل<input id="progressValue" type="number" min="0" max="100000" value="'+(p?.progress_value||0)+'"></label><label class="cms-wide">ملاحظة (اختياري)<input id="progressLabel" maxlength="80" value="'+esc(p?.progress_label||'')+'" placeholder="مثال: الموسم الثاني، الحلقة 5"></label><button class="neo-admin-action" type="submit">حفظ تقدمي</button><span id="progressMessage" class="neo-review-message"></span></form>';
+  if(p)$('#progressStatus').value=p.status;
+  $('#progressForm').addEventListener('submit',async e=>{e.preventDefault();const msg=$('#progressMessage');try{await cloud.saveProgress(id,{status:$('#progressStatus').value,progress_value:$('#progressValue').value,progress_label:$('#progressLabel').value});msg.textContent='تم حفظ تقدمك ومزامنته مع حسابك.'}catch(err){msg.textContent=err.message||'تعذر حفظ التقدم.'}});
+ }
+ if(commentList){
+  const render=async()=>{const rows=await cloud.getComments(id);commentList.innerHTML=rows.length?rows.filter(r=>r.status==='visible'||r.status==='pending').map(r=>'<article class="neo-review-card"><b>'+esc(r.profiles?.display_name||'عضو LOANIME')+'</b><p>'+esc(r.comment_text)+'</p><small>'+ (r.status==='pending'?'بانتظار موافقة الإدارة':'')+'</small></article>').join(''):'<div class="neo-admin-empty">لا توجد تعليقات بعد.</div>'};
+  try{await render()}catch(e){commentList.textContent='تعذر تحميل النقاش.'}
+  $('#commentForm')?.addEventListener('submit',async e=>{e.preventDefault();const msg=$('#commentMessage');try{await cloud.submitComment(id,$('#commentText').value);$('#commentText').value='';msg.textContent='وصل تعليقك وينتظر موافقة الإدارة.';await render()}catch(err){msg.textContent=err.message||'تعذر إرسال التعليق.'}});
+ }
+}
+async function memberTools(){
+ const id=new URLSearchParams(location.search).get('id'),profile=$('#memberProfile');if(!id||!profile)return;
+ const cloud=await ready(),info=await cloud.getFollowInfo(id);if(info.isSelf)return;
+ const area=document.createElement('div');area.style.cssText='display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px';
+ area.innerHTML='<span class="member-meta" id="followCounts">'+info.followers+' متابع · يتابع '+info.following+'</span><button class="neo-admin-action" id="followToggle">'+(info.isFollowing?'إلغاء المتابعة':'متابعة العضو')+'</button>';profile.lastElementChild.append(area);
+ $('#followToggle').addEventListener('click',async()=>{const b=$('#followToggle');b.disabled=true;try{if(info.isFollowing){await cloud.unfollowMember(id);info.isFollowing=false;info.followers=Math.max(0,info.followers-1)}else{await cloud.followMember(id);info.isFollowing=true;info.followers++}b.textContent=info.isFollowing?'إلغاء المتابعة':'متابعة العضو';$('#followCounts').textContent=info.followers+' متابع · يتابع '+info.following}catch(e){alert(e.message)}finally{b.disabled=false}});
+}
+async function boot(){try{await ready();await catalog();if(location.pathname.endsWith('work.html'))await workTools();if(location.pathname.endsWith('member.html'))await memberTools()}catch(e){console.warn('LOANIME platform extras unavailable; existing experience retained.',e)}}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
