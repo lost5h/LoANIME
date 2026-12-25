@@ -1,4 +1,4 @@
-const CACHE='loanime-platform-v26';
+const CACHE='loanime-platform-v27';
 const CORE=['/','/index.html','/category.html','/work.html','/watchlist.html','/discover.html','/trending.html','/account.html','/admin.html','/progress.html','/member.html','/data.js','/assets/css/enhancements.css','/assets/css/neon-anime.css','/assets/css/neon-layout.css','/assets/js/neon-shell.js','/assets/js/experience.js','/assets/js/enhancements.js','/assets/js/account.js','/assets/js/supabase-config.js','/assets/js/cloud-library.js','/assets/js/platform-ui.js','/assets/js/catalog-sync.js','/manifest.webmanifest'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(CORE)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
