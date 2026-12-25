@@ -23,7 +23,7 @@ header{border-bottom:1px solid var(--line);background:#090909ed}.nav{height:70px
 <header><div class="wrap nav"><a class="logo" href="index.html"><b>LO</b>ANIME</a><div class="navlinks"><a href="index.html">الرئيسية</a><a href="category.html?type=anime">الأنمي</a><a href="category.html?type=manga">المانغا</a><a href="category.html?type=manhwa">المانهوا</a></div></div></header>
 <main class="wrap" id="app"><div class="missing">جارٍ تحميل تفاصيل العمل...</div></main>
 <footer><div class="wrap">© 2026 LOANIME — دليل الأعمال.</div></footer><div class="toast" id="toast"></div>
-<script src="data.js"></script><script>window.LOANIME_CLOUD_READY=import("./assets/js/cloud-library.js").then(()=>window.LOANIME_CLOUD.ready);</script><script>
+<script src="data.js"></script><script src="assets/js/supabase-config.js"></script><script>window.LOANIME_CLOUD_READY=import("./assets/js/cloud-library.js").then(()=>window.LOANIME_CLOUD.ready);</script><script>
 const id=new URLSearchParams(location.search).get('id'),item=window.LOANIME_WORKS.find(w=>w.id===id),detail=(window.LOANIME_DETAILS||{})[id]||{},$=s=>document.querySelector(s);
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),1800)}
 if(!item){$('#app').innerHTML='<div class="missing"><h1>لم نعثر على هذا العمل</h1><p>ربما الرابط غير صحيح أو أن العمل غير متاح حالياً.</p><a href="category.html">العودة إلى المكتبة ←</a></div>';}
