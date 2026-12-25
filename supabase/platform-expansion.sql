@@ -79,7 +79,9 @@ create index if not exists work_comments_work_idx on public.work_comments(work_i
 -- Explicit API privileges; row-level security above remains the authorization boundary.
 grant select on public.catalog_items to anon, authenticated;
 grant insert, update, delete on public.catalog_items to authenticated;
-grant select, insert, update, delete on public.user_follows to authenticated;
+grant select on public.user_follows to anon, authenticated;
+grant insert, update, delete on public.user_follows to authenticated;
 grant select, insert, update, delete on public.work_progress to authenticated;
-grant select, insert, update on public.work_comments to authenticated;
+grant select on public.work_comments to anon, authenticated;
+grant insert, update on public.work_comments to authenticated;
 grant usage, select on sequence public.work_comments_id_seq to authenticated;
