@@ -1,1 +1,13 @@
-{"name":"LOANIME","short_name":"LOANIME","description":"اكتشف عوالم الأنمي والمانغا والمانهوا والسينما والألعاب","lang":"ar","dir":"rtl","start_url":"/","scope":"/","display":"standalone","background_color":"#080711","theme_color":"#080711","icons":[]}
+{
+  "name": "LOANIME",
+  "short_name": "LOANIME",
+  "description": "اكتشف عوالم الأنمي والمانغا والمانهوا والسينما والألعاب",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#071525",
+  "theme_color": "#071525",
+  "icons": []
+}
