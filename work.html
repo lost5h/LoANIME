@@ -58,6 +58,38 @@ $('#app').innerHTML='<div class="crumb"><a href="index.html">الرئيسية</a
 '<section class="panel" id="panel-guide" hidden><div class="section-head"><div><h2>دليل المشاهدة والقراءة</h2><p>ترتيب المحتوى ومصادر الوصول الموثوقة.</p></div></div>'+
 (item.type==='anime'||item.type==='cinema'?'<div class="guide-card"><div><h3>المواسم والحلقات</h3><p>سيُعرض هنا ترتيب المواسم والحلقات ومددها بعد إدخال بيانات موثقة من الجهة المنتجة أو الموزع الرسمي.</p></div><span class="guide-status">قيد التوثيق</span></div>':'<div class="guide-card"><div><h3>الفصول والمجلدات</h3><p>سيُعرض هنا ترتيب الفصول والمجلدات وروابط الإصدارات المرخصة عند توفر بيانات مؤكدة.</p></div><span class="guide-status">قيد التوثيق</span></div>')+
 '<div class="guide-card"><div><h3>المصدر المعتمد</h3><p>'+(detail.readingLabel||detail.officialLabel||'لم تتم إضافة مصدر معتمد بعد')+'</p></div>'+(detail.reading||detail.official?'<a class="guide-status" target="_blank" rel="noopener noreferrer" href="'+(detail.reading||detail.official)+'">فتح المصدر ↗</a>':'<span class="guide-status">قريباً</span>')+'</div><div class="notice">لم نضع أرقام مواسم أو حلقات أو فصول تخمينية. ستظهر القوائم التفصيلية هنا عندما يتم التحقق من بياناتها.</div></section>';
+
+const safeText=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+$('#app').insertAdjacentHTML('beforeend',
+'<section class="neo-community" id="communityReviews"><div class="neo-community-head"><div><h2>آراء المجتمع</h2><p>شارك تجربتك مع هذا العمل واقرأ انطباعات بقية الأعضاء.</p></div><span class="neo-community-stats" id="communityStats">جارٍ تحميل المراجعات...</span></div>'+
+'<form class="neo-review-form" id="communityReviewForm"><label>تقييمك للعمل<select id="communityRating" required><option value="10">10 / 10 — استثنائي</option><option value="9">9 / 10 — رائع</option><option value="8">8 / 10 — ممتاز</option><option value="7">7 / 10 — جيد جداً</option><option value="6">6 / 10 — جيد</option><option value="5">5 / 10 — متوسط</option><option value="4">4 / 10</option><option value="3">3 / 10</option><option value="2">2 / 10</option><option value="1">1 / 10</option></select></label><label>اكتب مراجعتك<textarea id="communityReviewText" minlength="10" maxlength="1600" required placeholder="ما الذي أعجبك أو لم يعجبك في العمل؟ (10 إلى 1600 حرف)"></textarea></label><label class="spoiler"><input type="checkbox" id="communitySpoiler"> تحتوي المراجعة على حرق للأحداث</label><div class="neo-review-message" id="communityReviewMessage" aria-live="polite"></div><button type="submit">إرسال المراجعة للمراجعة الإدارية</button><small>تظهر المراجعة للآخرين بعد اعتمادها من الإدارة. يمكنك تحديث مراجعتك لاحقاً.</small></form>'+
+'<div class="neo-review-list" id="communityReviewList"><div class="neo-admin-empty">جارٍ تحميل المراجعات...</div></div></section>');
+const reviewForm=$('#communityReviewForm');
+const reviewMessage=$('#communityReviewMessage');
+async function renderCommunityReviews(){
+ try{
+  const reviews=await window.LOANIME_CLOUD.getReviews(item.id);
+  const count=reviews.length;
+  const average=count?(reviews.reduce((sum,r)=>sum+Number(r.rating),0)/count).toFixed(1):'—';
+  $('#communityStats').textContent=count+' مراجعة · متوسط '+average+'/10';
+  $('#communityReviewList').innerHTML=count?reviews.map(r=>{
+   const profile=r.profiles||{},name=profile.display_name||'عضو LOANIME';
+   const avatar=profile.avatar_url?'<img src="'+safeText(profile.avatar_url)+'" alt="">':safeText(Array.from(name)[0]||'L');
+   const date=new Date(r.created_at).toLocaleDateString('ar-IQ',{year:'numeric',month:'short',day:'numeric'});
+   return '<article class="neo-review-card"><div class="neo-review-card-head"><div class="neo-review-author"><div class="neo-review-avatar">'+avatar+'</div><div><b>'+safeText(name)+'</b><small>'+date+'</small></div></div><strong class="neo-review-score">'+Number(r.rating)+'/10</strong></div>'+(r.contains_spoilers?'<details class="neo-review-spoiler"><summary>تحتوي هذه المراجعة على حرق — اضغط للعرض</summary><p>'+safeText(r.review_text)+'</p></details>':'<p>'+safeText(r.review_text)+'</p>')+'</article>';
+  }).join(''):'<div class="neo-admin-empty">لا توجد مراجعات منشورة بعد. كن أول من يشارك رأيه!</div>';
+ }catch(error){$('#communityStats').textContent='تعذر تحميل المراجعات';$('#communityReviewList').innerHTML='<div class="neo-admin-empty">تأكد من تطبيق تحديث قاعدة البيانات في Supabase، ثم أعد المحاولة.</div>';console.error(error)}
+}
+reviewForm.addEventListener('submit',async event=>{
+ event.preventDefault();const button=reviewForm.querySelector('button[type="submit"]');button.disabled=true;button.textContent='جارٍ إرسال المراجعة...';reviewMessage.textContent='';
+ try{
+  await window.LOANIME_CLOUD.submitReview(item.id,Number($('#communityRating').value),$('#communityReviewText').value,$('#communitySpoiler').checked);
+  reviewMessage.textContent='وصلت مراجعتك! ستظهر بعد اعتمادها من الإدارة.';reviewForm.reset();
+ }catch(error){reviewMessage.textContent=error.message||'تعذر إرسال المراجعة.'}
+ finally{button.disabled=false;button.textContent='إرسال المراجعة للمراجعة الإدارية'}
+});
+renderCommunityReviews();
+
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{const name=b.dataset.tab;document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!=='panel-'+name)}));
 $('#stars').addEventListener('click',async e=>{const b=e.target.closest('[data-rate]');if(!b)return;const v=Number(b.dataset.rate);try{await window.LOANIME_CLOUD.setRating(item.id,v);document.querySelectorAll('.star').forEach(x=>x.classList.toggle('active',Number(x.dataset.rate)<=v));$('#ratingResult').textContent='تقييمك الحالي: '+v+'/10';toast(await window.LOANIME_CLOUD.isSignedIn()?'تم حفظ تقييمك في حسابك':'تم حفظ تقييمك على هذا الجهاز')}catch(error){
   console.error('Rating sync failed:',error);
