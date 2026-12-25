@@ -1,5 +1,5 @@
-const CACHE='loanime-neon-v2';
-const CORE=['/','/index.html','/category.html','/work.html','/watchlist.html','/discover.html','/trending.html','/data.js','/assets/css/enhancements.css','/assets/css/neon-anime.css','/assets/js/enhancements.js','/assets/js/supabase-config.js','/assets/js/cloud-library.js','/manifest.webmanifest'];
+const CACHE='loanime-neon-v3';
+const CORE=['/','/index.html','/category.html','/work.html','/watchlist.html','/discover.html','/trending.html','/account.html','/data.js','/assets/css/enhancements.css','/assets/css/neon-anime.css','/assets/js/enhancements.js','/assets/js/account.js','/assets/js/supabase-config.js','/assets/js/cloud-library.js','/manifest.webmanifest'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(CORE)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',event=>{
