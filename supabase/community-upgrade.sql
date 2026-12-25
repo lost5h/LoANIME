@@ -14,6 +14,8 @@ create policy "Profiles are publicly readable"
 
 -- Users may edit profile presentation, but cannot change their role.
 revoke update on public.profiles from authenticated;
+revoke insert on public.profiles from anon, authenticated;
+grant select on public.profiles to anon, authenticated;
 grant update (display_name, bio, avatar_url, updated_at) on public.profiles to authenticated;
 
 create table if not exists public.user_reviews (
