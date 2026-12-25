@@ -18,6 +18,13 @@ async function catalog(){
   visible=remote.filter(w=>(type==='all'||w.type===type)&&(!genres.length||(w.genre||[]).some(g=>genres.includes(g))));
  }else if(location.pathname.endsWith('index.html')||location.pathname==='/'){target=$('#featuredWorkGrid')}
  if(target)visible.filter(w=>!seen.has(w.id)).forEach(w=>{const a=document.createElement('a');a.className='card';a.href='work.html?id='+encodeURIComponent(w.id);a.dataset.workId=w.id;a.innerHTML='<div class="poster"><img loading="lazy" src="'+esc(w.image)+'" alt="'+esc(w.titleAr)+'"></div><div class="body"><div class="en">'+esc(w.title)+'</div><h2>'+esc(w.titleAr)+'</h2><div class="genres">'+(w.genre||[]).map(g=>'<span>'+esc(g)+'</span>').join('')+'</div><span class="more">عرض التفاصيل ←</span></div>';target.append(a);seen.add(w.id)});
+ if(location.pathname.endsWith('discover.html')&&$('#results')&&!$('#platformDiscoverSearch')){
+  const bar=document.createElement('div');bar.className='advanced-tools';bar.style.margin='18px 0';bar.innerHTML='<label style="width:100%">بحث سريع <input id="platformDiscoverSearch" type="search" placeholder="ابحث باسم العمل أو التصنيف..." style="flex:1;min-width:0;background:#121212;color:#f4f0e8;border:1px solid #383126;padding:10px 12px;font:inherit"></label>';
+  $('#results').before(bar);
+  const input=$('#platformDiscoverSearch'),apply=()=>{const q=input.value.trim().toLocaleLowerCase();$('#results').querySelectorAll('.card').forEach(card=>card.hidden=!!q&&!card.textContent.toLocaleLowerCase().includes(q))};
+  input.addEventListener('input',apply);
+  new MutationObserver(apply).observe($('#results'),{childList:true,subtree:true});
+ }
  const search=$('#search');if(search&&remote.length)search.placeholder='ابحث في الأعمال والتصنيفات...';
 }
 async function workTools(){
