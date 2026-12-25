@@ -4,6 +4,7 @@ const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>
 const ready=async()=>{if(!window.LOANIME_CLOUD){await import('./cloud-library.js')}await window.LOANIME_CLOUD.ready;return window.LOANIME_CLOUD};
 async function catalog(){
  const cloud=await ready(),remote=await cloud.getCatalog(),map=new Map((window.LOANIME_WORKS||[]).map(w=>[w.id,w]));
+ window.LOANIME_REMOTE_CATALOG_IDS=remote.map(w=>w.id);
  remote.forEach(w=>map.set(w.id,{...map.get(w.id),...w}));
  window.LOANIME_WORKS=[...map.values()];
  const seen=new Set([...document.querySelectorAll('[data-work-id]')].map(n=>n.dataset.workId));
@@ -13,7 +14,7 @@ async function catalog(){
 async function workTools(){
  const id=new URLSearchParams(location.search).get('id');if(!id)return;
  const cloud=await ready();let item=(window.LOANIME_WORKS||[]).find(w=>w.id===id);
- if(!item){const remote=await cloud.getCatalog();item=remote.find(w=>w.id===id);if(!item)return;window.LOANIME_WORKS.push(item);
+ if(!item||((window.LOANIME_REMOTE_CATALOG_IDS||[]).includes(id)&&$('#app .missing'))){const remote=await cloud.getCatalog();item=remote.find(w=>w.id===id)||item;if(!item)return;if(!(window.LOANIME_WORKS||[]).some(w=>w.id===id))window.LOANIME_WORKS.push(item);
  const app=$('#app');if(app){document.title=item.titleAr+' | LOANIME';app.innerHTML='<div class="crumb"><a href="index.html">الرئيسية</a> / '+esc(item.typeLabel||item.type)+'</div><section class="hero"><div class="poster"><img src="'+esc(item.image)+'" alt="'+esc(item.titleAr)+'"></div><div><div class="eyebrow">LOANIME / WORK PROFILE</div><div class="title-en">'+esc(item.title)+'</div><h1 class="h-title">'+esc(item.titleAr)+'</h1><div class="tags">'+(item.genre||[]).map(x=>'<span>'+esc(x)+'</span>').join('')+'</div><p class="synopsis">'+esc(item.synopsis)+'</p><div class="facts"><div class="fact">التصنيف<b>'+esc(item.typeLabel||item.type)+'</b></div><div class="fact">السنة<b>'+esc(item.year)+'</b></div><div class="fact">الحالة<b>'+esc(item.status)+'</b></div></div></div></section><section id="platformProgress"></section><section id="platformComments"></section>';}}
  const app=$('#app');if(!app||!$('#platformProgress')){if(app){const sec=document.createElement('section');sec.id='platformProgress';sec.className='neo-community';sec.innerHTML='<h2>متابعة تقدّمك</h2><div id="progressArea">جارٍ التحميل...</div>';app.append(sec);const comments=document.createElement('section');comments.id='platformComments';comments.className='neo-community';comments.innerHTML='<h2>نقاش العمل</h2><form id="commentForm" class="neo-review-form"><textarea id="commentText" maxlength="1000" minlength="2" required placeholder="شارك رأيك في العمل..."></textarea><button type="submit">إرسال للمراجعة</button><div id="commentMessage" class="neo-review-message"></div></form><div id="commentList" class="neo-review-list"></div>';app.append(comments)}}
  if($('#platformProgress')&&!$('#progressArea'))$('#platformProgress').innerHTML='<h2>متابعة تقدّمك</h2><div id="progressArea">جارٍ التحميل...</div>';
