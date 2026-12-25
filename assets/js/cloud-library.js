@@ -239,8 +239,17 @@ async function moderateReview(reviewId,status) {
   await requireReady();
   if (!(await isAdmin())) throw new Error("لا تملك صلاحية الإدارة.");
   if(!["visible","hidden","pending"].includes(status)) throw new Error("حالة مراجعة غير صالحة.");
-  const {error}=await client.from("user_reviews").update({status,updated_at:new Date().toISOString()}).eq("id",reviewId);
+  const {data,error}=await client.from("user_reviews").update({status,updated_at:new Date().toISOString()}).eq("id",reviewId).select("id,status").maybeSingle();
   if(error) throw error;
+  if(!data) throw new Error("لم يتم تحديث المراجعة. تحقق من صلاحيات Supabase.");
+  return data;
+}
+async function deleteReview(reviewId) {
+  await requireReady();
+  if (!(await isAdmin())) throw new Error("لا تملك صلاحية الإدارة.");
+  const {data,error}=await client.from("user_reviews").delete().eq("id",reviewId).select("id").maybeSingle();
+  if(error) throw error;
+  if(!data) throw new Error("لم يتم حذف المراجعة. تحقق من صلاحيات Supabase.");
   return true;
 }
 
@@ -386,6 +395,6 @@ window.LOANIME_CLOUD = {
   ready: initPromise,
   isSignedIn: async () => { await requireReady(); return !!user; },
   getSavedIds, getRatings, toggleSaved, removeSaved, setRating,
-  getProfile, updateProfile, isAdmin, getReviews, submitReview, getPublicProfile, getMemberReviews, getModerationQueue, moderateReview,
+  getProfile, updateProfile, isAdmin, getReviews, submitReview, getPublicProfile, getMemberReviews, getModerationQueue, moderateReview, deleteReview,
   getCatalog, saveCatalogItem, deleteCatalogItem, getProgress, getAllProgress, saveProgress, followMember, unfollowMember, getFollowInfo, getComments, submitComment, getCommentQueue, moderateComment, deleteComment
 };
