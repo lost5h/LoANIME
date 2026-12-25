@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#071525">
+<title>ملف العضو | LOANIME</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/neon-anime.css"><link rel="stylesheet" href="assets/css/neon-layout.css">
+<style>
+.member-profile{display:flex;align-items:center;gap:20px;padding:28px;border:1px solid #28506c;border-radius:20px;background:linear-gradient(130deg,#12334f,#081a2c);margin-bottom:24px}
+.member-avatar{width:90px;height:90px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#0b3854;border:2px solid #70ddff;color:#a8efff;font:800 30px Outfit;flex:none}
+.member-avatar img{width:100%;height:100%;object-fit:cover}
+.member-profile h1{margin:0 0 5px;font-size:26px}.member-profile p{margin:0;color:#a8c1d3;font-size:12px;white-space:pre-wrap}
+.member-meta{color:#79dfff;font-size:10px;margin-top:8px}
+.member-activity{display:grid;gap:12px}
+.member-review{padding:17px;border:1px solid #214763;background:#0c2036;border-radius:14px}
+.member-review a{color:#8ce5ff;font-size:13px}.member-review p{color:#c1d5e4;font-size:12px;line-height:1.9;white-space:pre-wrap}
+@media(max-width:600px){.member-profile{align-items:flex-start;padding:18px;gap:13px}.member-avatar{width:65px;height:65px}.member-profile h1{font-size:20px}}
+</style></head><body>
+<header><div class="wrap nav"><a class="logo" href="index.html"><b>LO</b>ANIME</a></div></header>
+<main class="wrap"><section class="neo-page-hero"><div class="eyebrow">LOANIME / COMMUNITY MEMBER</div><h1>ملف العضو</h1><p>تعرف إلى أعضاء مجتمع LOANIME ومراجعاتهم للأعمال.</p></section>
+<div id="memberProfile" class="member-profile" hidden></div><section class="neo-admin-section"><h2>مراجعات العضو المنشورة</h2><div id="memberActivity" class="member-activity"><div class="neo-admin-empty">جارٍ تحميل الملف الشخصي...</div></div></section></main>
+<script src="data.js"></script><script src="assets/js/supabase-config.js"></script>
+<script type="module">
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function boot(){
+ try{
+  await import('./assets/js/cloud-library.js');await window.LOANIME_CLOUD.ready;
+  const id=new URLSearchParams(location.search).get('id');if(!id)throw new Error('رابط الملف الشخصي غير مكتمل.');
+  const [profile,reviews]=await Promise.all([window.LOANIME_CLOUD.getPublicProfile(id),window.LOANIME_CLOUD.getMemberReviews(id)]);
+  if(!profile)throw new Error('لم نعثر على هذا العضو.');
+  const name=profile.display_name||'عضو LOANIME';
+  $('#memberProfile').hidden=false;
+  $('#memberProfile').innerHTML='<div class="member-avatar">'+(profile.avatar_url?'<img src="'+esc(profile.avatar_url)+'" alt="">':esc(Array.from(name)[0]||'L'))+'</div><div><h1>'+esc(name)+'</h1><p>'+esc(profile.bio||'هذا العضو لم يضف نبذة شخصية بعد.')+'</p><div class="member-meta">عضو منذ '+new Date(profile.created_at).toLocaleDateString('ar-IQ',{year:'numeric',month:'long'})+' · '+reviews.length+' مراجعة منشورة</div></div>';
+  const works=new Map((window.LOANIME_WORKS||[]).map(w=>[w.id,w]));
+  $('#memberActivity').innerHTML=reviews.length?reviews.map(r=>{const w=works.get(r.work_id);return '<article class="member-review"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><a href="work.html?id='+encodeURIComponent(r.work_id)+'">'+esc(w?.titleAr||r.work_id)+'</a><b style="color:#8ce5ff">'+r.rating+'/10</b></div>'+(r.contains_spoilers?'<details class="neo-review-spoiler"><summary>تحتوي على حرق — اضغط للعرض</summary><p>'+esc(r.review_text)+'</p></details>':'<p>'+esc(r.review_text)+'</p>')+'</article>'}).join(''):'<div class="neo-admin-empty">لا توجد مراجعات منشورة لهذا العضو بعد.</div>';
+  document.title=name+' | LOANIME';
+ }catch(error){$('#memberActivity').innerHTML='<div class="neo-admin-empty">'+esc(error.message||'تعذر تحميل الملف الشخصي.')+'</div>'}
+}
+boot();
+</script><script src="assets/js/experience.js"></script><script src="assets/js/neon-shell.js"></script>
+</body></html>
