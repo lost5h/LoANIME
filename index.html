@@ -89,5 +89,5 @@ $('#search').addEventListener('input',applyFilter);$('#close').addEventListener(
 $('#menu').addEventListener('click',()=>$('#nav').classList.toggle('open'));document.querySelectorAll('nav a').forEach(a=>a.addEventListener('click',()=>$('#nav').classList.remove('open')));$('#savedShortcut').addEventListener('click',()=>$('#saved').scrollIntoView({behavior:'smooth'}));
 document.querySelectorAll('.story-image').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();openStory(a.closest('.story').dataset.id)}));
 applyFilter();renderSaved();
-</script><script src="assets/js/enhancements.js"></script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));}</script><script src="assets/js/neon-shell.js"></script>
+</script><script src="assets/js/enhancements.js"></script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));}</script><script src="assets/js/experience.js"></script><script src="assets/js/neon-shell.js"></script>
 </body></html>
