@@ -230,7 +230,7 @@ async function getModerationQueue() {
   await requireReady();
   if (!(await isAdmin())) throw new Error("هذه الصفحة مخصصة للإدارة.");
   const {data,error}=await client.from("user_reviews")
-    .select("id,user_id,work_id,rating,review_text,contains_spoilers,status,created_at,profiles(display_name)")
+    .select("id,user_id,work_id,rating,review_text,contains_spoilers,status,created_at,reviewed_at,profiles(display_name)")
     .order("created_at",{ascending:false}).limit(200);
   if(error) throw error;
   return data||[];
@@ -239,7 +239,8 @@ async function moderateReview(reviewId,status) {
   await requireReady();
   if (!(await isAdmin())) throw new Error("لا تملك صلاحية الإدارة.");
   if(!["visible","hidden","pending"].includes(status)) throw new Error("حالة مراجعة غير صالحة.");
-  const {data,error}=await client.from("user_reviews").update({status,updated_at:new Date().toISOString()}).eq("id",reviewId).select("id,status").maybeSingle();
+  const now=new Date().toISOString();
+  const {data,error}=await client.from("user_reviews").update({status,reviewed_at:now,updated_at:now}).eq("id",reviewId).select("id,status,reviewed_at").maybeSingle();
   if(error) throw error;
   if(!data) throw new Error("لم يتم تحديث المراجعة. تحقق من صلاحيات Supabase.");
   return data;
