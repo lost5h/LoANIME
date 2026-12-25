@@ -36,8 +36,13 @@ async function refresh(){
   const comments=await cloud.getCommentQueue();
   const filtered=comments.filter(r=>commentFilter==='all'||r.status===commentFilter);
   $('#commentFilters').querySelectorAll('[data-filter]').forEach(btn=>btn.classList.toggle('active',btn.dataset.filter===commentFilter));
-  $('#commentModerationList').innerHTML=filtered.length?filtered.map(r=>'<article class="comment-slide" data-comment="'+r.id+'"><div class="comment-slide-top"><b>'+esc(r.work_id)+'</b><span class="comment-state '+esc(r.status)+'">'+({visible:'منشور',hidden:'مخفي',pending:'بانتظار المراجعة'}[r.status]||r.status)+'</span></div><small>'+esc(r.profiles?.display_name||'عضو')+' · '+new Date(r.created_at).toLocaleString('ar-IQ')+'</small><p>'+esc(r.comment_text)+'</p><div class="comment-slide-actions">'+['visible','hidden','pending'].filter(status=>status!==r.status).map(status=>'<button type="button" class="neo-admin-action" data-comment-status="'+status+'">'+({visible:'نشر',hidden:'إخفاء',pending:'إعادة للانتظار'}[status])+'</button>').join('')+(r.status==='visible'?'<button type="button" class="neo-admin-action danger" data-comment-delete>حذف التعليق</button>':'')+'</div><small class="cms-status" data-action-message></small></article>').join(''):'<div class="neo-admin-empty">لا توجد تعليقات في هذا التبويب.</div>';
+  $('#commentModerationList').innerHTML=filtered.length?filtered.map(r=>'<article class="comment-slide" data-comment="'+r.id+'"><div class="comment-slide-top"><b>'+esc(r.work_id)+'</b><span class="comment-state '+esc(r.status)+'">'+({visible:'منشور',hidden:'مخفي',pending:'بانتظار المراجعة'}[r.status]||r.status)+'</span></div><small>'+esc(r.profiles?.display_name||'عضو')+' · '+new Date(r.created_at).toLocaleString('ar-IQ')+'</small><p>'+esc(r.comment_text)+'</p><div class="comment-slide-actions">'+['visible','hidden','pending'].map(status=>'<button type="button" class="neo-admin-action" data-comment-status="'+status+'">'+({visible:'نشر',hidden:'إخفاء',pending:'إعادة للانتظار'}[status])+'</button>').join('')+'<button type="button" class="neo-admin-action danger" data-comment-delete>حذف التعليق</button>'+'</div><small class="cms-status" data-action-message></small></article>').join(''):'<div class="neo-admin-empty">لا توجد تعليقات في هذا التبويب.</div>';
  }catch(error){$('#commentModerationList').innerHTML='<div class="neo-admin-empty">تعذر تحميل التعليقات: '+esc(error.message||'خطأ في الاتصال')+'</div>';console.error('Comment queue load failed:',error)}
+}
+async function updateCommentStats(){
+ const rows=await cloud.getCommentQueue();
+ $('#statPending').textContent=rows.filter(x=>x.status==='pending').length;
+ $('#statVisible').textContent=rows.filter(x=>x.status==='visible').length;
 }
 async function boot(){try{await import('./assets/js/cloud-library.js');cloud=window.LOANIME_CLOUD;await cloud.ready;if(!(await cloud.isAdmin()))throw new Error('هذه الصفحة مخصصة لحسابات الإدارة فقط.');$('#adminNotice').hidden=true;$('#adminContent').hidden=false;$('#statWorks').textContent=(window.LOANIME_WORKS||[]).length;await Promise.all([loadCatalog(),refresh()])}catch(e){$('#adminNotice').textContent=e.message||'تعذر فتح لوحة الإدارة. تأكد من تطبيق تحديث Supabase.'}}
 $('#catalogForm').addEventListener('submit',async e=>{e.preventDefault();const button=$('#saveCatalog');button.disabled=true;$('#catalogMessage').textContent='جارٍ الحفظ...';const item={};for(const [key,id] of Object.entries(fields))item[key]=$('#'+id).value;try{await cloud.saveCatalogItem(item);$('#catalogMessage').textContent='تم حفظ العمل في قاعدة البيانات.';reset();await loadCatalog()}catch(err){$('#catalogMessage').textContent=err.message||'تعذر الحفظ.'}finally{button.disabled=false}});
@@ -54,14 +59,16 @@ $('#commentModerationList').addEventListener('click',async e=>{
   if(button.hasAttribute('data-comment-delete')){
    if(!confirm('هل تريد حذف هذا التعليق المنشور نهائياً؟')){card.querySelectorAll('button').forEach(item=>item.disabled=false);return}
    await cloud.deleteComment(card.dataset.comment);
-   commentFilter='visible';
-   await refresh();
+   card.remove();
+   await updateCommentStats();
    return;
   }
   const nextStatus=button.dataset.commentStatus;
   await cloud.moderateComment(card.dataset.comment,nextStatus);
-  commentFilter=nextStatus;
-  await refresh();
+  // Remove the processed item from the current moderation view immediately,
+  // including the "all" tab, so it cannot look as if the action did nothing.
+  card.remove();
+  await updateCommentStats();
  }catch(error){
   if(message)message.textContent='لم تنجح العملية: '+(error?.message||'خطأ غير معروف');
   card.querySelectorAll('button').forEach(item=>item.disabled=false);
