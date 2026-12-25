@@ -62,7 +62,8 @@ async function loadMemberProfile(user) {
   const profile = data || {};
   $("#profileDisplayName").value = profile.display_name || user.user_metadata?.display_name || "";
   $("#profileBio").value = profile.bio || "";
-  $("#profileAvatarUrl").value = profile.avatar_url || "";
+  const fileInput = $("#profileAvatarFile");
+  if (fileInput) fileInput.value = "";
   if (profile.avatar_url && /^https:\/\//i.test(profile.avatar_url)) {
     $("#avatar").innerHTML = '<img src="' + String(profile.avatar_url).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;") + '" alt="" style="width:100%;height:100%;object-fit:cover">';
   } else {
@@ -189,27 +190,72 @@ $("#recoveryForm").addEventListener("submit", async (event) => {
   }
 });
 
+const avatarFileInput = $("#profileAvatarFile");
+const avatarPreviewWrap = $("#avatarPreviewWrap");
+const avatarPreview = $("#avatarPreview");
+let selectedAvatarPreviewUrl = "";
+avatarFileInput?.addEventListener("change", () => {
+  const file = avatarFileInput.files?.[0];
+  if (selectedAvatarPreviewUrl) URL.revokeObjectURL(selectedAvatarPreviewUrl);
+  selectedAvatarPreviewUrl = "";
+  if (!file) { avatarPreviewWrap.hidden = true; return; }
+  if (!["image/png","image/jpeg","image/webp","image/gif"].includes(file.type) || file.size > 5 * 1024 * 1024) {
+    avatarFileInput.value = "";
+    avatarPreviewWrap.hidden = true;
+    $("#profileSaveMessage").textContent = "اختر صورة PNG أو JPG أو WEBP أو GIF بحجم لا يتجاوز 5 ميغابايت.";
+    return;
+  }
+  selectedAvatarPreviewUrl = URL.createObjectURL(file);
+  avatarPreview.src = selectedAvatarPreviewUrl;
+  avatarPreviewWrap.hidden = false;
+});
 $("#saveProfile").addEventListener("click", async () => {
   if (!supabase) return;
   const button = $("#saveProfile"), target = $("#profileSaveMessage");
   const display_name = $("#profileDisplayName").value.trim();
   const bio = $("#profileBio").value.trim();
-  const avatar_url = $("#profileAvatarUrl").value.trim();
+  const file = avatarFileInput?.files?.[0] || null;
   if (!display_name) { target.textContent = "اكتب اسماً ظاهراً أولاً."; return; }
-  if (avatar_url && !/^https:\/\//i.test(avatar_url)) { target.textContent = "رابط الصورة يجب أن يبدأ بـ https://"; return; }
+  if (file && (!["image/png","image/jpeg","image/webp","image/gif"].includes(file.type) || file.size > 5 * 1024 * 1024)) {
+    target.textContent = "اختر صورة PNG أو JPG أو WEBP أو GIF بحجم لا يتجاوز 5 ميغابايت."; return;
+  }
   button.disabled = true; button.textContent = "جارٍ الحفظ..."; target.textContent = "";
   try {
+    const { data: { user }, error: userError } = await supabase.auth.getUser();
+    if (userError || !user) throw userError || new Error("انتهت جلسة الدخول. سجّل الدخول مجدداً.");
+    let avatar_url = "";
+    const { data: currentProfile, error: profileReadError } = await supabase.from("profiles")
+      .select("avatar_url").eq("id", user.id).maybeSingle();
+    if (profileReadError) throw profileReadError;
+    avatar_url = currentProfile?.avatar_url || "";
+    if (file) {
+      const extension = ({ "image/png":"png", "image/jpeg":"jpg", "image/webp":"webp", "image/gif":"gif" })[file.type];
+      const path = user.id + "/avatar-" + Date.now() + "." + extension;
+      const { error: uploadError } = await supabase.storage.from("avatars").upload(path, file, {
+        cacheControl: "3600", upsert: true, contentType: file.type
+      });
+      if (uploadError) throw uploadError;
+      const { data: publicUrlData } = supabase.storage.from("avatars").getPublicUrl(path);
+      avatar_url = publicUrlData.publicUrl;
+    }
     const { error } = await supabase.from("profiles").update({
       display_name, bio, avatar_url, updated_at: new Date().toISOString()
-    }).eq("id", (await supabase.auth.getUser()).data.user.id);
+    }).eq("id", user.id);
     if (error) throw error;
     await supabase.auth.updateUser({ data: { display_name } });
     $("#profileName").textContent = display_name;
-    if (avatar_url) $("#avatar").innerHTML = '<img src="' + avatar_url.replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;") + '" alt="" style="width:100%;height:100%;object-fit:cover">';
-    else $("#avatar").textContent = [...display_name][0].toUpperCase();
-    target.textContent = "تم تحديث ملفك الشخصي.";
-  } catch (error) { target.textContent = error.message || "تعذر حفظ الملف الشخصي."; }
-  finally { button.disabled = false; button.textContent = "حفظ الملف الشخصي"; }
+    if (avatar_url && /^https:\/\//i.test(avatar_url)) {
+      $("#avatar").innerHTML = '<img src="' + avatar_url.replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;") + '" alt="" style="width:100%;height:100%;object-fit:cover">';
+    } else $("#avatar").textContent = [...display_name][0].toUpperCase();
+    avatarFileInput.value = "";
+    avatarPreviewWrap.hidden = true;
+    if (selectedAvatarPreviewUrl) URL.revokeObjectURL(selectedAvatarPreviewUrl);
+    selectedAvatarPreviewUrl = "";
+    target.textContent = "تم تحديث ملفك الشخصي وحفظ الصورة.";
+  } catch (error) {
+    console.error("LOANIME profile update failed:", error);
+    target.textContent = error.message || "تعذر حفظ الملف الشخصي.";
+  } finally { button.disabled = false; button.textContent = "حفظ الملف الشخصي"; }
 });
 $("#signOut").addEventListener("click", async () => {
   if (!supabase) return;
