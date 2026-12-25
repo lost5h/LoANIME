@@ -286,7 +286,7 @@ async function getProgress(workId) {
   const local=readLocal("loanime-progress",{});
   if(!user) return local[workId]||null;
   const {data,error}=await client.from("work_progress").select("status,progress_value,progress_label,updated_at").eq("user_id",user.id).eq("work_id",workId).maybeSingle();
-  if(error) throw error;
+  if(error){console.warn("LOANIME progress sync unavailable; using this device's copy:",error);return local[workId]||null;}
   if(data){local[workId]=data;localStorage.setItem("loanime-progress",JSON.stringify(local));}
   return data||local[workId]||null;
 }
@@ -297,7 +297,7 @@ async function saveProgress(workId,values) {
   const local=readLocal("loanime-progress",{});
   if(!user){local[workId]=value;localStorage.setItem("loanime-progress",JSON.stringify(local));emit();return {...value,local_only:true};}
   const {data,error}=await client.from("work_progress").upsert(value,{onConflict:"user_id,work_id"}).select().single();
-  if(error) throw error;
+  if(error){local[workId]=value;localStorage.setItem("loanime-progress",JSON.stringify(local));console.warn("LOANIME progress saved locally; cloud sync failed:",error);emit();return {...value,local_only:true,sync_failed:true};}
   local[workId]=data;localStorage.setItem("loanime-progress",JSON.stringify(local));emit();
   return data;
 }
