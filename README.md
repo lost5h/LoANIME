@@ -1,15 +1,22 @@
 # LOANIME
 
-A modern Arabic-first entertainment and pop-culture magazine covering anime, manga, manhwa, movies, TV and gaming.
+موقع عربي لاستكشاف محتوى الأنمي والمانغا والمانهوا والأفلام والمسلسلات والألعاب.
 
-## Current build
-- Responsive dark media layout with electric-blue and cyan accents.
-- Arabic-first interface with an Arabic/English language toggle.
-- Featured editorial hero and latest-story cards.
-- Category filters and client-side story search.
-- Trending picks, upcoming-release calendar teaser and newsletter UI.
+## النسخة الحالية
+- واجهة عربية مبسطة ومتجاوبة مع الهاتف والحاسوب.
+- شريط تنقل مختصر وقسم رئيسي واضح.
+- بحث فوري داخل المحتوى.
+- تصفية حسب التصنيف: أنمي، مانغا ومانهوا، أفلام ومسلسلات، وألعاب.
+- نافذة لقراءة تفاصيل المقالات التجريبية.
+- قائمة محفوظات تعمل عبر التخزين المحلي للمتصفح.
+- تصميم موحد للبطاقات وحالات عدم وجود نتائج.
 
-## Preview
-Enable GitHub Pages from **Settings → Pages**, choose **Deploy from a branch**, select `main` and `/(root)`, then save.
+## تشغيل الموقع
+يمكن نشر الموقع عبر GitHub Pages:
+1. افتح **Settings → Pages**.
+2. اختر **Deploy from a branch**.
+3. اختر الفرع `main` والمجلد `/(root)`.
+4. اضغط **Save**.
 
-The current stories and newsletter form are starter/demo content. Connect a CMS or content API before treating them as live news or collecting subscriptions.
+## ملاحظات
+المقالات الحالية تجريبية وليست أخباراً مباشرة. البحث والتصفية والمحفوظات تعمل محلياً في المتصفح، ولا يوجد حتى الآن نظام إدارة محتوى أو مصدر أخبار آلي أو اشتراكات بريدية.
