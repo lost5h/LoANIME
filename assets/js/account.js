@@ -343,7 +343,7 @@ $("#saveProfile").addEventListener("click", async () => {
       const { data: publicUrlData } = supabase.storage.from("avatars").getPublicUrl(path);
       avatar_url = publicUrlData.publicUrl;
     }
-    if(coverFile){
+    if(coverFile&&profileSchemaReady){
       if(!["image/png","image/jpeg","image/webp"].includes(coverFile.type)||coverFile.size>5*1024*1024)throw new Error("اختر غلاف PNG أو JPG أو WEBP بحجم لا يتجاوز 5 ميغابايت.");
       const ext=({"image/png":"png","image/jpeg":"jpg","image/webp":"webp"})[coverFile.type],path=user.id+"/cover-"+Date.now()+"."+ext;
       const {error:coverError}=await supabase.storage.from("avatars").upload(path,coverFile,{cacheControl:"3600",upsert:true,contentType:coverFile.type});
