@@ -1,6 +1,6 @@
 (()=>{'use strict';
 const grid=document.getElementById('grid'),search=document.getElementById('search'),filters=document.getElementById('filters');if(!grid||!search||!filters)return;
-const API='https://graphql.anilist.co',PAGE_SIZE=50,CACHE_KEY='loanime_anilist_titles_v3',TTL=30*24*60*60*1000,CATALOG_CACHE='loanime_catalog_page_v2',CATALOG_TTL=6*60*60*1000;
+const API='https://graphql.anilist.co',PAGE_SIZE=50,CACHE_KEY='loanime_anilist_titles_v3',TTL=30*24*60*60*1000,CATALOG_CACHE='loanime_catalog_page_v3',CATALOG_TTL=6*60*60*1000;
 const style=document.createElement('style');style.textContent='.live-catalog-tools{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:0 0 18px;padding:10px 0}.live-catalog-tools label{display:flex;gap:7px;align-items:center;color:#b9ad99;font-size:11px}.live-catalog-tools select{background:#121212;color:#e9dfca;border:1px solid #51442d;padding:9px 12px;font:inherit;font-size:11px}.live-catalog-tools .live-status{color:#d8b56d;font-size:11px;flex:1;min-width:180px}.live-catalog-card .poster{position:relative}.live-score{position:absolute;left:9px;top:9px;background:#090909e8;border:1px solid #b89658;color:#f0d69c;padding:3px 7px;font-size:10px}.live-source{font-size:9px;color:#a99b80;margin-top:7px}.live-catalog-card .body h2{direction:rtl}.live-catalog-card .body .en{direction:ltr}.catalog-sentinel{height:2px;grid-column:1/-1}';document.head.append(style);
 const tools=document.createElement('div');tools.className='live-catalog-tools';tools.innerHTML='<label>ترتيب الأنمي <select id="liveAnimeMode"><option value="popular">الأكثر شعبية</option><option value="trending">الأكثر رواجاً</option><option value="score">الأعلى تقييماً</option><option value="airing">يعرض حالياً</option><option value="upcoming">قادم قريباً</option></select></label><span class="live-status" id="liveAnimeStatus" hidden></span>';grid.before(tools);
 const status=tools.querySelector('#liveAnimeStatus'),mode=tools.querySelector('#liveAnimeMode'),sentinel=document.createElement('div');sentinel.className='catalog-sentinel';sentinel.setAttribute('aria-hidden','true');grid.after(sentinel);
@@ -66,7 +66,7 @@ async function refreshFirstPage(){
 function start(){if(active)return;active=true;if(seen.size===0){
   const cached=!query?readCatalogCache()[mode.value]:null;
   if(cached&&Date.now()-cached.time<CATALOG_TTL&&Array.isArray(cached.media)&&cached.media.length){
-   const fresh=cached.media;fresh.forEach(a=>seen.add(a.id));grid.insertAdjacentHTML('beforeend',fresh.map(card).join(''));page=2;hasNext=!!cached.hasNext;status.hidden=false;status.textContent=seen.size.toLocaleString('ar')+' أنمي في المكتبة';translateVisible(fresh,requestNo);
+   const fresh=cached.media.filter(a=>!a.relations?.edges?.some(edge=>edge.relationType==='PREQUEL'&&edge.node?.type==='ANIME'));fresh.forEach(a=>seen.add(a.id));grid.insertAdjacentHTML('beforeend',fresh.map(card).join(''));page=2;hasNext=!!cached.hasNext;status.hidden=false;status.textContent=seen.size.toLocaleString('ar')+' أنمي في المكتبة';translateVisible(fresh,requestNo);
    if(hasNext)load();refreshFirstPage();
   }else load(true);
  }else if(hasNext&&!busy)load()}
