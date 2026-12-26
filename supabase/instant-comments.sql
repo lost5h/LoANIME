@@ -58,6 +58,7 @@ grant usage, select on sequence public.work_comments_id_seq to authenticated;
 -- The anime.html community form writes to user_reviews (not work_comments).
 -- Publish reviews immediately and make administration delete-only.
 alter table public.user_reviews
+  add column if not exists reviewed_at timestamptz,
   alter column status set default 'visible';
 
 update public.user_reviews
