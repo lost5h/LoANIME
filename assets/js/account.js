@@ -5,6 +5,7 @@ const configured = config.url && config.anonKey &&
   !config.url.includes("YOUR_SUPABASE") &&
   !config.anonKey.includes("YOUR_SUPABASE");
 const $ = (selector) => document.querySelector(selector);
+const escapeHTML = value => String(value ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/\x27/g,"&#39;");
 const form = $("#authForm");
 const message = $("#formMessage");
 const authLayout = $("#authLayout");
@@ -45,7 +46,6 @@ function showAccount(user) {
   authLayout.style.display = "none";
   accountState.classList.add("show");
   const displayName = user.user_metadata?.display_name || user.email?.split("@")[0] || "عضو LOANIME";
-  $("#publicProfileLink").href = "member.html?id=" + encodeURIComponent(user.id);
   $("#profileName").textContent = displayName;
   $("#profileEmail").textContent = user.email || "";
   $("#avatar").textContent = [...displayName][0]?.toUpperCase() || "L";
@@ -54,6 +54,78 @@ function showAccount(user) {
     console.error("LOANIME profile load failed:", error);
     $("#profileSaveMessage").textContent = "تعذر تحميل الملف الشخصي. تحقق من تحديث قاعدة البيانات.";
   });
+  loadAccountPublicProfile(user).catch(error => {
+    console.error("LOANIME public profile load failed:", error);
+    $("#accountPublicHero").innerHTML = '<div class="account-public-empty">تعذر تحميل ملفك العام. حاول تحديث الصفحة.</div>';
+  });
+}
+async function loadAccountPublicProfile(user) {
+  await import("./cloud-library.js");
+  const cloud = window.LOANIME_CLOUD;
+  await cloud.ready;
+  const [profile, activity, catalog, reviews] = await Promise.all([
+    cloud.getPublicProfile(user.id), cloud.getMemberActivity(user.id),
+    cloud.getCatalog(), cloud.getMemberReviews(user.id).catch(() => [])
+  ]);
+  if (!profile) throw new Error("لم نعثر على بيانات الملف الشخصي.");
+  const works = new Map((window.LOANIME_WORKS || []).map(work => [work.id, work]));
+  (catalog || []).forEach(work => works.set(work.id, { ...(works.get(work.id) || {}), ...work }));
+  const localMeta = (() => { try { return JSON.parse(localStorage.getItem("loanime-anime-meta") || "{}"); } catch { return {}; } })();
+  const allIds = [...(activity.library || []), ...(activity.progress || []), ...(reviews || [])].map(row => row.work_id);
+  const aniIds = [...new Set(allIds.map(id => String(id).startsWith("anilist-") ? Number(String(id).slice(7)) : 0).filter(Boolean))];
+  const aniMeta = {};
+  if (aniIds.length) {
+    try {
+      const query = "query($ids:[Int]){Page(perPage:50){media(id_in:$ids){id type episodes chapters title{romaji english} coverImage{large}}}}";
+      const response = await fetch("https://graphql.anilist.co", { method:"POST", headers:{"Content-Type":"application/json","Accept":"application/json"}, body:JSON.stringify({query,variables:{ids:aniIds}}) });
+      if (response.ok) {
+        const result = await response.json();
+        for (const item of result.data?.Page?.media || []) aniMeta["anilist-"+item.id] = {
+          id:"anilist-"+item.id, titleAr:item.title?.english || item.title?.romaji || "عمل من AniList",
+          title:item.title?.romaji || item.title?.english || "", image:item.coverImage?.large || "",
+          type:item.type === "MANGA" ? "manga" : "anime", episodes:item.episodes, chapters:item.chapters
+        };
+      }
+    } catch (error) { console.warn("Account profile AniList metadata unavailable:", error); }
+  }
+  const info = id => works.get(id) || aniMeta[id] || localMeta[id] || {
+    id, titleAr:String(id).startsWith("anilist-") ? "عمل من AniList" : "عمل من المكتبة",
+    title:String(id), image:"", type:String(id).startsWith("anilist-") ? "anime" : "other"
+  };
+  const name = profile.display_name || user.user_metadata?.display_name || "عضو LOANIME";
+  const avatar = profile.avatar_url && /^https:\/\//i.test(profile.avatar_url)
+    ? '<img src="'+escapeHTML(profile.avatar_url)+'" alt="">'
+    : escapeHTML(Array.from(name)[0] || "L");
+  $("#accountPublicHero").innerHTML = '<div class="account-public-avatar">'+avatar+'</div><div class="account-public-identity"><h3>'+escapeHTML(name)+'</h3><p>'+escapeHTML(profile.bio || "لم يضف نبذة شخصية بعد.")+'</p><small>عضو منذ '+new Date(profile.created_at || user.created_at || Date.now()).toLocaleDateString("ar-IQ",{year:"numeric",month:"long"})+'</small></div>';
+  const progress = activity.progress || [];
+  const anime = progress.filter(row => info(row.work_id).type === "anime");
+  const manga = progress.filter(row => ["manga","MANGA"].includes(info(row.work_id).type));
+  const completedAnime = anime.filter(row => row.status === "completed").length;
+  const completedManga = manga.filter(row => row.status === "completed").length;
+  const episodes = anime.reduce((sum,row) => sum + Math.max(0,Number(row.progress_value)||0),0);
+  const chapters = manga.reduce((sum,row) => sum + Math.max(0,Number(row.progress_value)||0),0);
+  const stats = [[activity.library?.length || 0,"عمل في مكتبتي"],[completedAnime,"أنمي مكتمل"],[episodes,"حلقة مسجلة"],[completedManga,"مانغا/مانهوا مكتملة"],[chapters,"فصل قراءة مسجل"]];
+  $("#accountPublicStats").innerHTML = stats.map(([value,label]) => '<div class="account-public-stat"><strong>'+value+'</strong><span>'+label+'</span></div>').join("");
+  const library = activity.library || [];
+  $("#accountPublicLibraryCount").textContent = library.length+" عمل";
+  $("#accountPublicLibrary").innerHTML = library.length ? library.map(row => {
+    const work = info(row.work_id), url = String(row.work_id).startsWith("anilist-") ? "anime.html?anilist="+encodeURIComponent(String(row.work_id).slice(7)) : "work.html?id="+encodeURIComponent(row.work_id);
+    return '<a class="account-public-work" href="'+url+'">'+(work.image?'<img loading="lazy" src="'+escapeHTML(work.image)+'" alt="">':'<div class="account-public-placeholder">LO</div>')+'<span>'+escapeHTML(work.titleAr || work.title || row.work_id)+'</span></a>';
+  }).join("") : '<p class="account-public-empty">لم تضف أعمالاً إلى مكتبتك بعد.</p>';
+  const labels = {watching:"يشاهده حالياً",reading:"يقرأه حالياً",completed:"مكتمل",paused:"متوقف مؤقتاً",planned:"ضمن خطته"};
+  $("#accountPublicProgressCount").textContent = progress.length+" عمل";
+  $("#accountPublicProgress").innerHTML = progress.length ? progress.map(row => {
+    const work=info(row.work_id), value=Number(row.progress_value)||0, total=Number(work.episodes||work.chapters)||0;
+    const percent=total?Math.min(100,Math.round(value/total*100)):(row.status==="completed"?100:0);
+    const unit=["manga","MANGA"].includes(work.type)?"فصل":"حلقة";
+    const url=String(row.work_id).startsWith("anilist-")?"anime.html?anilist="+encodeURIComponent(String(row.work_id).slice(7)):"work.html?id="+encodeURIComponent(row.work_id);
+    return '<article class="account-public-progress-row">'+(work.image?'<img src="'+escapeHTML(work.image)+'" alt="">':'<div class="account-public-placeholder">LO</div>')+'<div><b><a href="'+url+'">'+escapeHTML(work.titleAr||work.title||row.work_id)+'</a></b><small>'+escapeHTML(labels[row.status]||row.status)+' · '+value+' '+unit+(total?' من '+total:'')+'</small><div class="account-public-meter"><i style="width:'+percent+'%"></i></div></div></article>';
+  }).join("") : '<p class="account-public-empty">لم تسجل تقدماً في المشاهدة أو القراءة بعد.</p>';
+  $("#accountPublicReviewCount").textContent=(reviews||[]).length+" مراجعة";
+  $("#accountPublicReviews").innerHTML=(reviews||[]).length ? reviews.map(review => {
+    const work=info(review.work_id), url=String(review.work_id).startsWith("anilist-")?"anime.html?anilist="+encodeURIComponent(String(review.work_id).slice(7)):"work.html?id="+encodeURIComponent(review.work_id);
+    return '<article class="account-public-review"><div><b><a href="'+url+'">'+escapeHTML(work.titleAr||work.title||review.work_id)+'</a></b><strong>'+Number(review.rating||0)+'/10</strong></div><p>'+escapeHTML(review.review_text||"")+'</p></article>';
+  }).join("") : '<p class="account-public-empty">لم تنشر مراجعات بعد.</p>';
 }
 async function loadMemberProfile(user) {
   if (!supabase || !user) return;
