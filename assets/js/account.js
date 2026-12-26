@@ -101,10 +101,10 @@ async function loadAccountPublicProfile(user) {
   const anime = progress.filter(row => info(row.work_id).type === "anime");
   const manga = progress.filter(row => ["manga","MANGA"].includes(info(row.work_id).type));
   const completedAnime = anime.filter(row => row.status === "completed").length;
-  const completedManga = manga.filter(row => row.status === "completed").length;
   const episodes = anime.reduce((sum,row) => sum + Math.max(0,Number(row.progress_value)||0),0);
-  const chapters = manga.reduce((sum,row) => sum + Math.max(0,Number(row.progress_value)||0),0);
-  const stats = [[activity.library?.length || 0,"عمل في مكتبتي"],[completedAnime,"أنمي مكتمل"],[episodes,"حلقة مسجلة"],[completedManga,"مانغا/مانهوا مكتملة"],[chapters,"فصل قراءة مسجل"]];
+  const activeWorks = progress.filter(row => ["watching","reading"].includes(row.status)).length;
+  const plannedWorks = progress.filter(row => ["planned","paused"].includes(row.status)).length;
+  const stats = [[activity.library?.length || 0,"عمل في مكتبتي"],[completedAnime,"أنمي مكتمل"],[episodes,"حلقة مسجلة"],[activeWorks,"أعمال قيد المتابعة"],[plannedWorks,"أعمال في خطتك"]];
   $("#accountPublicStats").innerHTML = stats.map(([value,label]) => '<div class="account-public-stat"><strong>'+value+'</strong><span>'+label+'</span></div>').join("");
   const library = activity.library || [];
   $("#accountPublicLibraryCount").textContent = library.length+" عمل";
@@ -265,16 +265,16 @@ avatarFileInput?.addEventListener("change", () => {
   const file = avatarFileInput.files?.[0];
   if (selectedAvatarPreviewUrl) URL.revokeObjectURL(selectedAvatarPreviewUrl);
   selectedAvatarPreviewUrl = "";
-  if (!file) { avatarPreviewWrap.hidden = true; return; }
+  if (!file) { avatarPreview.hidden = true; $("#avatarPickerFallback").hidden = false; return; }
   if (!["image/png","image/jpeg","image/webp","image/gif"].includes(file.type) || file.size > 5 * 1024 * 1024) {
     avatarFileInput.value = "";
-    avatarPreviewWrap.hidden = true;
+    avatarPreview.hidden = true; $("#avatarPickerFallback").hidden = false;
     $("#profileSaveMessage").textContent = "اختر صورة PNG أو JPG أو WEBP أو GIF بحجم لا يتجاوز 5 ميغابايت.";
     return;
   }
   selectedAvatarPreviewUrl = URL.createObjectURL(file);
   avatarPreview.src = selectedAvatarPreviewUrl;
-  avatarPreviewWrap.hidden = false;
+  avatarPreview.hidden = false; $("#avatarPickerFallback").hidden = true;
 });
 $("#saveProfile").addEventListener("click", async () => {
   if (!supabase) return;
@@ -313,18 +313,22 @@ $("#saveProfile").addEventListener("click", async () => {
     $("#profileName").textContent = display_name;
     loadAccountPublicProfile(user).catch(error => console.warn("Public profile refresh failed:", error));
     if (avatar_url && /^https:\/\//i.test(avatar_url)) {
-      $("#avatar").innerHTML = '<img src="' + avatar_url.replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;") + '" alt="" style="display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:50% 50%!important;border-radius:50%!important;max-width:none!important;margin:0!important;padding:0!important;border:0!important">';
+      const safeAvatarUrl = escapeHTML(avatar_url);
+      $("#avatar").innerHTML = '<img src="' + safeAvatarUrl + '" alt="">';
     } else $("#avatar").textContent = [...display_name][0].toUpperCase();
     avatarFileInput.value = "";
-    avatarPreviewWrap.hidden = true;
+    avatarPreview.hidden = true; $("#avatarPickerFallback").hidden = false;
     if (selectedAvatarPreviewUrl) URL.revokeObjectURL(selectedAvatarPreviewUrl);
     selectedAvatarPreviewUrl = "";
     target.textContent = "تم تحديث ملفك الشخصي وحفظ الصورة.";
+    $("#avatarPickerFallback").textContent = [...display_name][0].toUpperCase();
   } catch (error) {
     console.error("LOANIME profile update failed:", error);
     target.textContent = error.message || "تعذر حفظ الملف الشخصي.";
   } finally { button.disabled = false; button.textContent = "حفظ التغييرات"; }
 });
+$("#librarySlidePrev")?.addEventListener("click", () => $("#accountPublicLibrary")?.scrollBy({left: -300, behavior:"smooth"}));
+$("#librarySlideNext")?.addEventListener("click", () => $("#accountPublicLibrary")?.scrollBy({left: 300, behavior:"smooth"}));
 $("#signOut").addEventListener("click", async () => {
   if (!supabase) return;
   const { error } = await supabase.auth.signOut();
