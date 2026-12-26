@@ -52,7 +52,7 @@ async function workTools(){
  if(commentList){
   const render=async()=>{
    const rows=await cloud.getComments(id);
-   const visible=rows.filter(row=>row.status==='visible');
+   const visible=rows;
    commentList.innerHTML=visible.length?visible.map(row=>'<article class="neo-review-card" data-comment-id="'+row.id+'"><div class="neo-review-author"><b>'+esc(row.profiles?.display_name||'عضو LOANIME')+'</b></div><p>'+esc(row.comment_text)+'</p><small>نُشر مباشرة</small></article>').join(''):'<div class="neo-admin-empty">لا توجد تعليقات منشورة بعد.</div>';
   };
   try{await render()}catch(error){commentList.innerHTML='<div class="neo-admin-empty">تعذر تحميل النقاش: '+esc(error.message||'خطأ في الاتصال')+'</div>';console.error(error)}
