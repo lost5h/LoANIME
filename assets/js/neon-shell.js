@@ -1,7 +1,12 @@
 (()=>{'use strict';
-const path=location.pathname.split('/').pop()||'index.html';
+const rawPath=location.pathname.replace(/\\/+$/,'').split('/').pop()||'index.html';
+const normalizePath=value=>String(value||'').toLowerCase().replace(/\\.html?$/,'').replace(/\\/$/,'');
+const path=normalizePath(rawPath);
 const links=[['index.html','⌂','الرئيسية'],['category.html','▦','استكشاف الأعمال'],['anime-news.html','▤','أخبار الأنمي'],['watchlist.html','♡','مكتبتي'],['progress.html','◷','تقدمي'],['account.html','◎','حسابي']];
-const active=path==='category.html'?'category.html':path;
+const aliases={'home':'index','discover':'category','anime-news':'anime-news','news':'anime-news','library':'watchlist','my-library':'watchlist','mylist':'watchlist','my-progress':'progress','profile':'account','my-account':'account'};
+const normalizedPath=aliases[path]||path;
+const activeLink=links.find(([href])=>normalizePath(href)===normalizedPath)||null;
+const active=activeLink?activeLink[0]:'';
 const sidebar=document.createElement('aside');sidebar.className='neo-sidebar';sidebar.innerHTML='<a class="neo-brand" href="index.html"><span class="neo-mark">L</span><span>LOANIME<small>ENTER YOUR NEXT WORLD</small></span></a><div class="neo-nav-label">اكتشف</div><nav>'+links.map(([href,icon,label])=>'<a class="'+(active===href?'active':'')+'" href="'+href+'"'+(active===href?' aria-current="page"':'')+'><i>'+icon+'</i><span>'+label+'</span></a>').join('')+'</nav><div class="neo-side-bottom"><span class="neo-live"></span> عوالم جديدة بانتظارك <small>© LOANIME 2026</small></div>';
 const main=document.querySelector('main');if(!main)return;
 const top=document.createElement('div');top.className='neo-topbar';top.innerHTML='<button class="neo-menu" aria-label="فتح القائمة">☰</button><div class="neo-crumb">LOANIME <span>/</span> '+(document.querySelector('h1')?.textContent||'BEYOND THE SCREEN')+'</div><div class="neo-top-actions"><div class="neo-account-wrap"><button class="neo-account-trigger" type="button" aria-label="قائمة حسابك" aria-expanded="false"><span class="neo-account-avatar">L</span><span class="neo-account-label">حسابي</span><span class="neo-account-chevron">⌄</span></button><div class="neo-account-menu" hidden><div class="neo-account-summary"><span class="neo-account-avatar neo-account-avatar-large">L</span><span><b class="neo-account-name">حساب LOANIME</b><small class="neo-account-email">سجّل الدخول لمزامنة حسابك</small></span></div><a href="account.html">إدارة الحساب <span>↗</span></a></div></div></div>';
