@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090711">
+<title>تقويم الإصدارات | LOANIME</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/neon-anime.css"><link rel="stylesheet" href="assets/css/neon-layout.css"><link rel="stylesheet" href="assets/css/library-dashboard.css"><link rel="stylesheet" href="assets/css/release-calendar.css">
+</head>
+<body class="neo-app">
+<header><div class="wrap nav"><a class="logo" href="index.html"><b>LO</b>ANIME</a></div></header>
+<main class="wrap release-page">
+<section class="release-hero"><div><span class="library-kicker">YOUR RELEASE RADAR</span><h1>تقويم الإصدارات</h1><p>تابع مواعيد حلقات الأنمي والإصدارات السينمائية القادمة في مكان واحد.</p></div><div class="release-date-chip" id="todayLabel">هذا الأسبوع</div></section>
+<section class="release-toolbar"><div class="release-tabs" role="group" aria-label="نوع الإصدارات"><button class="active" data-kind="all">الكل</button><button data-kind="anime">حلقات الأنمي</button><button data-kind="movie">الأفلام</button><button data-kind="tv">المسلسلات</button></div><button id="refreshReleases" class="release-refresh" type="button">↻ تحديث المواعيد</button></section>
+<div class="release-legend"><span><i class="anime-dot"></i> حلقات الأنمي</span><span><i class="movie-dot"></i> أفلام</span><span><i class="tv-dot"></i> مسلسلات</span><small id="releaseStatus">جارٍ جلب المواعيد…</small></div>
+<div id="releaseCalendar" class="release-calendar"><div class="release-loading">جارٍ تجهيز تقويم الإصدارات…</div></div>
+<p class="release-note">مواعيد الأنمي حسب جدول AniList، ومواعيد الأفلام والمسلسلات حسب بيانات TMDB. قد تختلف مواعيد العرض حسب المنطقة الزمنية ومزود الخدمة.</p>
+</main>
+<script src="assets/js/supabase-config.js"></script><script src="assets/js/release-calendar.js"></script><script src="assets/js/experience.js"></script><script src="assets/js/neon-shell.js"></script>
+</body></html>
