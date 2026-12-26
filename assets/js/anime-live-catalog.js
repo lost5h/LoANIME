@@ -13,7 +13,7 @@ const titleCache=readCache();function saveCache(){try{localStorage.setItem(CACHE
 function queryFor(kind){
  const sort={popular:'POPULARITY_DESC',trending:'TRENDING_DESC',score:'SCORE_DESC',airing:'POPULARITY_DESC',upcoming:'START_DATE'}[kind]||'POPULARITY_DESC';
  const state=kind==='airing'?', status: RELEASING':kind==='upcoming'?', status: NOT_YET_RELEASED':'';
- return 'query ($page: Int, $search: String) { Page(page: $page, perPage: '+PAGE_SIZE+') { pageInfo { currentPage hasNextPage total } media(type: ANIME, isAdult: false, search: $search, sort: '+sort+state+') { id idMal title { romaji english native } coverImage { extraLarge large } averageScore popularity episodes format status seasonYear genres } } }';
+ return 'query ($page: Int, $search: String) { Page(page: $page, perPage: '+PAGE_SIZE+') { pageInfo { currentPage hasNextPage total } media(type: ANIME, isAdult: false, search: $search, sort: '+sort+state+') { id idMal title { romaji english native } coverImage { extraLarge large } averageScore popularity episodes format status seasonYear genres relations { edges { relationType node { id type } } } } } }';
 }
 function card(a){
  const key=(a.title.romaji||a.title.english||'').toLowerCase(),cached=titleCache[key],arabic=cached&&Date.now()-cached.time<TTL?cached.value:(a.title.english||a.title.romaji||a.title.native||''),title=a.title.english||a.title.romaji||'Anime',genres=(a.genres||[]).slice(0,3);
