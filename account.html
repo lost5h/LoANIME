@@ -27,7 +27,8 @@ footer{border-top:1px solid var(--line);padding:20px 0;color:#77736b;font-size:1
 @media(max-width:420px){.nav{height:62px}.logo{font-size:24px}.links a:nth-child(2){display:none}.side{grid-template-columns:1fr}.benefit{border:0;border-bottom:1px solid #ffffff12}.panel{padding:20px}}
 </style>
 <link rel="stylesheet" href="assets/css/neon-anime.css?v=1">
-<link rel="stylesheet" href="assets/css/neon-layout.css?v=1">\n<link rel="stylesheet" href="assets/css/account.css?v=1">
+<link rel="stylesheet" href="assets/css/neon-layout.css?v=1">
+<link rel="stylesheet" href="assets/css/account.css?v=1">
 </head>
 <body>
 <header><div class="wrap nav"><a class="logo" href="index.html"><b>LO</b>ANIME</a><nav class="links"><a href="index.html">الرئيسية</a><a href="category.html">المكتبة</a><a href="watchlist.html">قائمتي</a></nav></div></header>
@@ -76,6 +77,16 @@ footer{border-top:1px solid var(--line);padding:20px 0;color:#77736b;font-size:1
       <button class="account-signout" id="signOut" type="button"><span>↪</span> تسجيل الخروج</button><div class="message" id="accountMessage" role="status"></div>
     </aside>
   </div>
+</section>
+<section class="panel recovery-state" id="recoveryState" hidden>
+  <div class="account-kicker">ACCOUNT SECURITY / LOANIME</div>
+  <h2>تعيين كلمة مرور جديدة</h2>
+  <p class="sub">اختر كلمة مرور قوية لا تقل عن 8 أحرف.</p>
+  <form id="recoveryForm">
+    <label class="field"><span>كلمة المرور الجديدة</span><input id="newPassword" type="password" minlength="8" required autocomplete="new-password" dir="ltr" placeholder="8 أحرف على الأقل"></label>
+    <button class="submit" type="submit" id="recoverySubmit">حفظ كلمة المرور</button>
+    <div class="message" id="recoveryMessage" role="status" aria-live="polite"></div>
+  </form>
 </section>
 </main>
 <footer><div class="wrap">© 2026 LOANIME — مساحتك لاكتشاف عوالم جديدة.</div></footer>
