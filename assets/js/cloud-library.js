@@ -220,7 +220,7 @@ async function getMemberActivity(profileId) {
   await requireReady();
   if(!profileId)throw new Error("معرّف العضو غير صحيح.");
   const [{data:library,error:libraryError},{data:progress,error:progressError}]=await Promise.all([
-    client.from("user_library").select("work_id,status,created_at,updated_at").eq("user_id",profileId).eq("status","saved").order("created_at",{ascending:false}).limit(500),
+    client.from("user_library").select("work_id,status,created_at").eq("user_id",profileId).order("created_at",{ascending:false}).limit(500),
     client.from("work_progress").select("work_id,status,progress_value,progress_label,updated_at").eq("user_id",profileId).order("updated_at",{ascending:false}).limit(500)
   ]);
   if(libraryError)throw libraryError;
