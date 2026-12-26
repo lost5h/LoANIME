@@ -4,7 +4,9 @@ drop policy if exists "Public can view member profile" on public.profiles;
 create policy "Public can view member profile"
 on public.profiles for select to anon, authenticated
 using (true);
-grant select on public.profiles to anon, authenticated;
+revoke select on public.profiles from anon, authenticated;
+grant select (id, display_name, bio, avatar_url, created_at) on public.profiles to anon;
+grant select (id, display_name, bio, avatar_url, created_at, role) on public.profiles to authenticated;
 
 -- Public member profiles: expose member library entries and public progress rows.
 -- No emails, authentication tokens, or private account fields are exposed.
