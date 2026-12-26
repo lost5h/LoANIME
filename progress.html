@@ -39,11 +39,11 @@ async function load(){
 }
 function render(){
  const filter=$('#progressFilter').value;
- const works=window.LOANIME_WORKS||[];
+ const works=window.LOANIME_WORKS||[],meta=(()=>{try{return JSON.parse(localStorage.getItem('loanime-anime-meta')||'{}')}catch{return {}}})();
  const visible=rows.filter(x=>filter==='all'||x.status===filter);
  $('#progressCount').textContent=visible.length+' عمل';
  $('#progressCards').innerHTML=visible.length?visible.map(p=>{
-  const w=works.find(x=>x.id===p.work_id);
+  const w=works.find(x=>x.id===p.work_id)||meta[p.work_id];
   const title=w?.titleAr||p.work_id,image=w?.image||'';
   const kind=['reading'].includes(p.status)||['manga','manhwa'].includes(w?.type)?'الفصل':'الحلقة';
   const val=Number(p.progress_value)||0;const totalMatch=String(p.progress_label||'').match(/من\s*(\d+)/);const total=totalMatch?Number(totalMatch[1]):0;const percent=total?Math.min(100,Math.round(val/total*100)):(p.status==='completed'?100:0);
