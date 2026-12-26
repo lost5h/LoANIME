@@ -6,37 +6,87 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/neon-anime.css"><link rel="stylesheet" href="assets/css/neon-layout.css">
 <style>
-.member-profile{display:flex;align-items:center;gap:20px;padding:28px;border:1px solid #28506c;border-radius:20px;background:linear-gradient(130deg,#12334f,#081a2c);margin-bottom:24px}
-.member-avatar{width:90px;height:90px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#0b3854;border:2px solid #70ddff;color:#a8efff;font:800 30px Outfit;flex:none}
+.member-profile{display:flex;align-items:center;gap:20px;padding:26px;border:1px solid #28506c;border-radius:20px;background:linear-gradient(130deg,#12334f,#081a2c);margin-bottom:18px}
+.member-avatar{width:88px;height:88px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#0b3854;border:2px solid #70ddff;color:#a8efff;font:800 30px Outfit;flex:none}
 .member-avatar img{width:100%;height:100%;object-fit:cover}
-.member-profile h1{margin:0 0 5px;font-size:26px}.member-profile p{margin:0;color:#a8c1d3;font-size:12px;white-space:pre-wrap}
+.member-profile h1{margin:0 0 5px;font-size:25px}.member-profile p{margin:0;color:#a8c1d3;font-size:12px;white-space:pre-wrap}
 .member-meta{color:#79dfff;font-size:10px;margin-top:8px}
-.member-activity{display:grid;gap:12px}
-.member-review{padding:17px;border:1px solid #214763;background:#0c2036;border-radius:14px}
-.member-review a{color:#8ce5ff;font-size:13px}.member-review p{color:#c1d5e4;font-size:12px;line-height:1.9;white-space:pre-wrap}
-@media(max-width:600px){.member-profile{align-items:flex-start;padding:18px;gap:13px}.member-avatar{width:65px;height:65px}.member-profile h1{font-size:20px}}
+.member-actions{display:flex;align-items:center;gap:9px;margin-top:12px;flex-wrap:wrap}
+.member-follow{border:1px solid #4aaed2;background:linear-gradient(110deg,#087eae,#15517d);color:white;border-radius:10px;padding:8px 15px;font:inherit;font-size:11px;cursor:pointer}
+.member-follow.following{background:#102c40;border-color:#3a627c;color:#b8d6e8}
+.member-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin:18px 0 25px}
+.member-stat{padding:16px;border:1px solid #214763;border-radius:14px;background:#0b2035}
+.member-stat strong{display:block;color:#8ce5ff;font:800 25px Outfit}.member-stat span{color:#a8c1d3;font-size:10px}
+.member-section{margin:22px 0}.member-section-head{display:flex;justify-content:space-between;align-items:end;gap:10px;margin-bottom:13px}
+.member-section-head h2{margin:0;font-size:19px}.member-section-head p{margin:3px 0 0;color:#91aec3;font-size:11px}
+.member-works{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:13px}
+.member-work{overflow:hidden;border:1px solid #214763;background:#0b2035;border-radius:13px;min-width:0}
+.member-work img{display:block;width:100%;height:190px;object-fit:cover;background:#102b42}
+.member-work-body{padding:10px}.member-work h3{font-size:12px;margin:0 0 5px;line-height:1.6}.member-work small{font-size:10px;color:#90aec3}
+.member-progress{padding:13px;border:1px solid #214763;background:#0b2035;border-radius:13px;display:grid;grid-template-columns:55px 1fr;gap:12px;align-items:center}
+.member-progress img{width:55px;height:76px;object-fit:cover;border-radius:7px;background:#102b42}
+.member-progress h3{font-size:12px;margin:0 0 4px}.member-progress p{font-size:10px;color:#a8c1d3;margin:3px 0}
+.member-progress-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:10px}
+.member-progress-meter{height:5px;background:#102b42;border-radius:9px;overflow:hidden;margin-top:7px}.member-progress-meter i{display:block;height:100%;background:linear-gradient(90deg,#087eae,#83e2ff)}
+.member-empty{padding:25px;text-align:center;border:1px dashed #31536a;border-radius:13px;color:#9bb7c9;font-size:12px;grid-column:1/-1}
+@media(max-width:650px){.member-profile{align-items:flex-start;padding:17px;gap:12px}.member-avatar{width:65px;height:65px}.member-profile h1{font-size:20px}.member-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.member-works{grid-template-columns:repeat(2,minmax(0,1fr))}.member-work img{height:180px}}
 </style></head><body>
 <header><div class="wrap nav"><a class="logo" href="index.html"><b>LO</b>ANIME</a></div></header>
-<main class="wrap"><section class="neo-page-hero"><div class="eyebrow">LOANIME / COMMUNITY MEMBER</div><h1>ملف العضو</h1><p>تعرف إلى أعضاء مجتمع LOANIME ومراجعاتهم للأعمال.</p></section>
-<div id="memberProfile" class="member-profile" hidden></div><section class="neo-admin-section"><h2>مراجعات العضو المنشورة</h2><div id="memberActivity" class="member-activity"><div class="neo-admin-empty">جارٍ تحميل الملف الشخصي...</div></div></section></main>
+<main class="wrap">
+<section class="neo-page-hero"><div class="eyebrow">LOANIME / COMMUNITY MEMBER</div><h1>ملف العضو</h1><p>تعرّف على مكتبة العضو وسجل المشاهدة والقراءة.</p></section>
+<div id="memberProfile" class="member-profile" hidden></div>
+<div id="memberStats" class="member-stats" hidden></div>
+<section class="member-section"><div class="member-section-head"><div><h2>قائمة الأعمال المضافة</h2><p>الأعمال التي احتفظ بها العضو في مكتبته.</p></div><span id="memberLibraryCount" class="neo-community-stats"></span></div><div id="memberLibrary" class="member-works"><div class="member-empty">جارٍ تحميل المكتبة...</div></div></section>
+<section class="member-section"><div class="member-section-head"><div><h2>سجل المشاهدة والقراءة</h2><p>تقدم العضو في الأنمي والمانغا والمانهوا.</p></div><span id="memberProgressCount" class="neo-community-stats"></span></div><div id="memberProgress" class="member-progress-list"><div class="member-empty">جارٍ تحميل سجل التقدم...</div></div></section>
+</main>
 <script src="data.js"></script><script src="assets/js/supabase-config.js"></script>
 <script type="module">
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-async function boot(){
+const statusLabels={watching:'يشاهده حالياً',reading:'يقرأه حالياً',completed:'مكتمل',paused:'متوقف مؤقتاً',planned:'ضمن خطته'};
+const workUrl=id=>String(id).startsWith('anilist-')?'anime.html?anilist='+encodeURIComponent(String(id).slice(7)):'work.html?id='+encodeURIComponent(id);
+async function anilistMeta(ids){
+ const unique=[...new Set(ids.map(id=>String(id).startsWith('anilist-')?Number(String(id).slice(7)):0).filter(Boolean))];
+ if(!unique.length)return {};
  try{
-  await import('./assets/js/cloud-library.js');await window.LOANIME_CLOUD.ready;
+  const query='query($ids:[Int]){Page(perPage:50){media(id_in:$ids){id type format episodes chapters title{romaji english} coverImage{large}}}}';
+  const response=await fetch('https://graphql.anilist.co',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({query,variables:{ids:unique}})});
+  if(!response.ok)throw new Error('AniList unavailable');
+  const data=await response.json(),out={};
+  for(const m of data.data?.Page?.media||[])out['anilist-'+m.id]={titleAr:m.title?.english||m.title?.romaji||'عمل من AniList',title:m.title?.romaji||m.title?.english||'',image:m.coverImage?.large||'',type:m.type==='MANGA'?'manga':'anime',format:m.format,episodes:m.episodes,chapters:m.chapters};
+  return out;
+ }catch(error){console.warn('Member AniList metadata unavailable:',error);return {}}
+}
+async function boot(){
+ const libraryBox=$('#memberLibrary'),progressBox=$('#memberProgress');
+ try{
+  await import('./assets/js/cloud-library.js');const cloud=window.LOANIME_CLOUD;await cloud.ready;
   const id=new URLSearchParams(location.search).get('id');if(!id)throw new Error('رابط الملف الشخصي غير مكتمل.');
-  const [profile,reviews]=await Promise.all([window.LOANIME_CLOUD.getPublicProfile(id),window.LOANIME_CLOUD.getMemberReviews(id)]);
+  const [profile,activity,follow,catalog]=await Promise.all([cloud.getPublicProfile(id),cloud.getMemberActivity(id),cloud.getFollowInfo(id),cloud.getCatalog()]);
   if(!profile)throw new Error('لم نعثر على هذا العضو.');
+  const works=new Map((window.LOANIME_WORKS||[]).map(w=>[w.id,w]));
+  catalog.forEach(w=>works.set(w.id,{...works.get(w.id),...w}));
+  let localMeta={};try{localMeta=JSON.parse(localStorage.getItem('loanime-anime-meta')||'{}')}catch{}
+  const ids=[...activity.library,...activity.progress].map(x=>x.work_id);
+  const aniMeta=await anilistMeta(ids);
+  const info=id=>works.get(id)||aniMeta[id]||localMeta[id]||{id,titleAr:String(id).startsWith('anilist-')?'أنمي من AniList':'عمل من المكتبة',title:String(id),image:'',type:String(id).startsWith('anilist-')?'anime':'other'};
+  const allProgress=activity.progress;
+  const animeRows=allProgress.filter(row=>info(row.work_id).type==='anime');
+  const mangaRows=allProgress.filter(row=>info(row.work_id).type==='manga'||info(row.work_id).type==='MANGA');
+  const completedAnime=animeRows.filter(row=>row.status==='completed').length;
+  const watchedEpisodes=animeRows.reduce((sum,row)=>sum+Math.max(0,Number(row.progress_value)||0),0);
   const name=profile.display_name||'عضو LOANIME';
   $('#memberProfile').hidden=false;
-  $('#memberProfile').innerHTML='<div class="member-avatar">'+(profile.avatar_url&&/^https:\/\//i.test(profile.avatar_url)?'<img src="'+esc(profile.avatar_url)+'" alt="">':esc(Array.from(name)[0]||'L'))+'</div><div><h1>'+esc(name)+'</h1><p>'+esc(profile.bio||'هذا العضو لم يضف نبذة شخصية بعد.')+'</p><div class="member-meta">عضو منذ '+new Date(profile.created_at).toLocaleDateString('ar-IQ',{year:'numeric',month:'long'})+' · '+reviews.length+' مراجعة منشورة</div></div>';
-  const works=new Map((window.LOANIME_WORKS||[]).map(w=>[w.id,w]));
-  $('#memberActivity').innerHTML=reviews.length?reviews.map(r=>{const w=works.get(r.work_id);return '<article class="member-review"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><a href="work.html?id='+encodeURIComponent(r.work_id)+'">'+esc(w?.titleAr||r.work_id)+'</a><b style="color:#8ce5ff">'+r.rating+'/10</b></div>'+(r.contains_spoilers?'<details class="neo-review-spoiler"><summary>تحتوي على حرق — اضغط للعرض</summary><p>'+esc(r.review_text)+'</p></details>':'<p>'+esc(r.review_text)+'</p>')+'</article>'}).join(''):'<div class="neo-admin-empty">لا توجد مراجعات منشورة لهذا العضو بعد.</div>';
+  $('#memberProfile').innerHTML='<div class="member-avatar">'+(profile.avatar_url&&/^https:\/\//i.test(profile.avatar_url)?'<img src="'+esc(profile.avatar_url)+'" alt="">':esc(Array.from(name)[0]||'L'))+'</div><div style="min-width:0;flex:1"><h1>'+esc(name)+'</h1><p>'+esc(profile.bio||'هذا العضو لم يضف نبذة شخصية بعد.')+'</p><div class="member-meta">عضو منذ '+new Date(profile.created_at).toLocaleDateString('ar-IQ',{year:'numeric',month:'long'})+' · '+follow.followers+' متابع · يتابع '+follow.following+'</div><div class="member-actions">'+(!follow.isSelf?'<button class="member-follow '+(follow.isFollowing?'following':'')+'" id="memberFollow">'+(follow.isFollowing?'✓ تتابعه':'＋ متابعة')+'</button>':'<span class="member-meta">هذا ملفك الشخصي</span>')+'</div></div>';
+  $('#memberStats').hidden=false;
+  $('#memberStats').innerHTML='<div class="member-stat"><strong>'+activity.library.length+'</strong><span>عمل في قائمته</span></div><div class="member-stat"><strong>'+completedAnime+'</strong><span>أنمي مكتمل</span></div><div class="member-stat"><strong>'+watchedEpisodes+'</strong><span>حلقة مسجلة</span></div><div class="member-stat"><strong>'+mangaRows.length+'</strong><span>مانغا/مانهوا يتابعها</span></div>';
+  $('#memberLibraryCount').textContent=activity.library.length+' عمل';
+  libraryBox.innerHTML=activity.library.length?activity.library.map(row=>{const w=info(row.work_id);return '<a class="member-work" href="'+workUrl(row.work_id)+'">'+(w.image?'<img loading="lazy" src="'+esc(w.image)+'" alt="">':'<div class="member-work-placeholder"></div>')+'<div class="member-work-body"><h3>'+esc(w.titleAr||w.title||row.work_id)+'</h3><small>أضيف إلى القائمة</small></div></a>'}).join(''):'<div class="member-empty">لم يضف هذا العضو أعمالاً إلى قائمته بعد.</div>';
+  $('#memberProgressCount').textContent=allProgress.length+' عمل';
+  progressBox.innerHTML=allProgress.length?allProgress.map(row=>{const w=info(row.work_id),value=Number(row.progress_value)||0,total=Number(w.episodes||w.chapters)||0,pct=total?Math.min(100,Math.round(value/total*100)):(row.status==='completed'?100:0),unit=(w.type==='manga'||w.type==='MANGA')?'فصل':'حلقة';return '<article class="member-progress">'+(w.image?'<img loading="lazy" src="'+esc(w.image)+'" alt="">':'<div class="member-avatar" style="width:55px;height:76px;border-radius:7px;font-size:16px">L</div>')+'<div><h3><a href="'+workUrl(row.work_id)+'">'+esc(w.titleAr||w.title||row.work_id)+'</a></h3><p>'+esc(statusLabels[row.status]||row.status)+' · '+value+' '+unit+(total?' من '+total:'')+'</p><div class="member-progress-meter"><i style="width:'+pct+'%"></i></div><p>'+pct+'% · آخر تحديث '+new Date(row.updated_at||Date.now()).toLocaleDateString('ar-IQ')+'</p></div></article>'}).join(''):'<div class="member-empty">لم يسجل هذا العضو تقدماً في المشاهدة أو القراءة بعد.</div>';
+  $('#memberFollow')?.addEventListener('click',async event=>{const button=event.currentTarget;button.disabled=true;try{if(follow.isFollowing){await cloud.unfollowMember(id);follow.isFollowing=false;follow.followers=Math.max(0,follow.followers-1)}else{await cloud.followMember(id);follow.isFollowing=true;follow.followers++}button.textContent=follow.isFollowing?'✓ تتابعه':'＋ متابعة';button.classList.toggle('following',follow.isFollowing);$('#memberProfile .member-meta').textContent='عضو منذ '+new Date(profile.created_at).toLocaleDateString('ar-IQ',{year:'numeric',month:'long'})+' · '+follow.followers+' متابع · يتابع '+follow.following}catch(error){alert(error.message||'تعذر تحديث المتابعة')}finally{button.disabled=false}});
   document.title=name+' | LOANIME';
- }catch(error){$('#memberActivity').innerHTML='<div class="neo-admin-empty">'+esc(error.message||'تعذر تحميل الملف الشخصي.')+'</div>'}
+ }catch(error){libraryBox.innerHTML='<div class="member-empty">'+esc(error.message||'تعذر تحميل ملف العضو.')+'</div>';progressBox.innerHTML=''}
 }
 boot();
-</script><script src="assets/js/experience.js"></script><script src="assets/js/neon-shell.js"></script>
-<script src="assets/js/platform-ui.js"></script>
+</script><script src="assets/js/experience.js"></script><script src="assets/js/neon-shell.js"></script><script src="assets/js/platform-ui.js"></script>
 </body></html>
