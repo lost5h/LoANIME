@@ -118,31 +118,32 @@ async function toggleSaved(workId) {
     return !exists;
   }
 
-  // Read the cloud state first, rather than relying on a possibly stale local cache.
-  const { data, error: readError } = await client.from("user_library")
-    .select("work_id").eq("user_id", user.id).eq("work_id", id).eq("status", "saved").maybeSingle();
+  // Read this work's row first. Update an existing row or insert a new one;
+  // this avoids relying on an ON CONFLICT constraint that may be absent in older databases.
+  const { data: existing, error: readError } = await client.from("user_library")
+    .select("work_id,status").eq("user_id", user.id).eq("work_id", id).maybeSingle();
   if (readError) throw readError;
 
-  if (data) {
+  if (existing?.status === "saved") {
     const { error } = await client.from("user_library").delete()
-      .eq("user_id", user.id).eq("work_id", id).eq("status", "saved");
+      .eq("user_id", user.id).eq("work_id", id);
+    if (error) throw error;
+  } else if (existing) {
+    const { error } = await client.from("user_library").update({ status: "saved", updated_at: new Date().toISOString() })
+      .eq("user_id", user.id).eq("work_id", id);
     if (error) throw error;
   } else {
-    // Insert a separate (user_id, work_id) row; never overwrite another saved work.
-    const { error } = await client.from("user_library").upsert(
-      { user_id: user.id, work_id: id, status: "saved" },
-      { onConflict: "user_id,work_id", ignoreDuplicates: true }
-    );
+    const { error } = await client.from("user_library").insert({ user_id: user.id, work_id: id, status: "saved" });
     if (error) throw error;
   }
 
   const { data: rows, error: listError } = await client.from("user_library")
-    .select("work_id").eq("user_id", user.id).eq("status", "saved").limit(1000);
+    .select("work_id").eq("user_id", user.id).eq("status", "saved").order("created_at", { ascending: false }).limit(1000);
   if (listError) throw listError;
   localStorage.setItem("loanime-work-saved", JSON.stringify([...new Set((rows || []).map(x => x.work_id))]));
   window.LOANIME_CLOUD.lastSyncError = null;
   emit();
-  return !data;
+  return existing?.status !== "saved";
 }
 async function removeSaved(workId) {
   await requireReady();
