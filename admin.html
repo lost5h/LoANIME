@@ -17,7 +17,7 @@
 <label class="cms-wide">وصف تفصيلي<textarea id="cDescription" maxlength="3000"></textarea></label>
 <div class="cms-actions cms-wide"><button class="cms-btn" id="saveCatalog" type="submit">حفظ العمل</button><button class="cms-btn secondary" id="resetCatalog" type="button">تفريغ النموذج</button></div><div class="cms-status cms-wide" id="catalogMessage" aria-live="polite"></div></form></section>
 <section class="neo-admin-section"><h2>كتالوج الأعمال المدار من الموقع</h2><p style="color:#91b0c6;font-size:11px">هذه الأعمال تحفظ في Supabase ولا تتطلب تعديل ملفات GitHub. تظهر في صفحات الكتالوج بعد تطبيق التحديث وربط مزامنة الكتالوج.</p><div id="catalogItems" class="cms-list"></div></section>
-<section class="neo-admin-section"><h2>مراجعات الأعضاء</h2><div id="moderationList"></div></section>
+<section class="neo-admin-section"><h2>مراجعات الأعضاء (الحذف فقط)</h2><div id="moderationList"></div></section>
 <section class="neo-admin-section"><h2>إدارة تعليقات الأعمال</h2><p class="cms-status">التعليقات تُنشر تلقائياً عند إرسالها. صلاحية الإدارة هنا تقتصر على حذف التعليقات نهائياً.</p><div class="comment-filter" id="commentFilters"><button type="button" data-filter="visible" class="active">المنشورة</button><button type="button" data-filter="hidden">المخفية</button><button type="button" data-filter="all">الكل</button></div><div id="commentModerationList" class="comment-slider" aria-live="polite"></div></section>
 </div></div></main>
 <script src="data.js"></script><script src="assets/js/supabase-config.js"></script><script type="module">
@@ -31,8 +31,7 @@ async function refresh(){
  const all=await cloud.getModerationQueue();
  $('#statPending').textContent=all.filter(x=>x.status==='pending').length;
  $('#statVisible').textContent=all.filter(x=>x.status==='visible').length;
- const queue=all.filter(r=>!r.reviewed_at);
- $('#moderationList').innerHTML=queue.length?queue.map(r=>'<article class="neo-admin-review" data-review="'+r.id+'"><b>'+esc(r.work_id)+' · '+r.rating+'/10 · '+esc(r.profiles?.display_name||'عضو')+'</b><p>'+esc(r.review_text)+'</p><div class="neo-admin-review-actions">'+['visible','hidden','pending'].map(s=>'<button type="button" class="neo-admin-action" data-status="'+s+'">'+({visible:'نشر',hidden:'إخفاء',pending:'انتظار'}[s])+'</button>').join('')+'</div></article>').join(''):'<div class="neo-admin-empty">لا توجد مراجعات جديدة بانتظار المراجعة.</div>';
+ $('#moderationList').innerHTML=all.length?all.map(r=>'<article class="neo-admin-review" data-review="'+r.id+'"><b>'+esc(r.work_id)+' · '+r.rating+'/10 · '+esc(r.profiles?.display_name||'عضو')+'</b><p>'+esc(r.review_text)+'</p><div class="neo-admin-review-actions"><button type="button" class="neo-admin-action danger" data-review-delete>حذف المراجعة نهائياً</button></div></article>').join(''):'<div class="neo-admin-empty">لا توجد مراجعات منشورة.</div>';
  try{
   const comments=await cloud.getCommentQueue();
   const filtered=comments.filter(r=>commentFilter==='all'||r.status===commentFilter);
@@ -55,23 +54,15 @@ async function updateReviewStats(){
  $('#statVisible').textContent=rows.filter(x=>x.status==='visible').length;
 }
 $('#moderationList').addEventListener('click',async e=>{
- const button=e.target.closest('button[data-status]');
- const card=e.target.closest('[data-review]');
+ const button=e.target.closest('button[data-review-delete]'),card=e.target.closest('[data-review]');
  if(!button||!card)return;
- e.preventDefault();
- card.querySelectorAll('button').forEach(item=>item.disabled=true);
+ if(!confirm('هل تريد حذف هذه المراجعة نهائياً؟'))return;
+ button.disabled=true;
  try{
-  await cloud.moderateReview(card.dataset.review,button.dataset.status);
+  await cloud.deleteReview(card.dataset.review);
   card.remove();
-  if(!$('#moderationList').querySelector('[data-review]')){
-   $('#moderationList').innerHTML='<div class="neo-admin-empty">لا توجد مراجعات في قائمة الإدارة.</div>';
-  }
-  updateReviewStats().catch(error=>console.warn('Review counters refresh failed:',error));
- }catch(error){
-  alert(error?.message||'تعذر تنفيذ العملية.');
-  card.querySelectorAll('button').forEach(item=>item.disabled=false);
-  console.error('Review moderation failed:',error);
- }
+  if(!$('#moderationList').querySelector('[data-review]'))$('#moderationList').innerHTML='<div class="neo-admin-empty">لا توجد مراجعات منشورة.</div>';
+ }catch(error){alert(error?.message||'تعذر حذف المراجعة.');button.disabled=false;console.error('Review delete failed:',error)}
 });
 $('#commentFilters').addEventListener('click',async e=>{const button=e.target.closest('[data-filter]');if(!button)return;commentFilter=button.dataset.filter;await refresh()});
 $('#commentModerationList').addEventListener('click',async e=>{
