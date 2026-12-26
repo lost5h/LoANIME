@@ -51,7 +51,7 @@ create table if not exists public.work_comments (
   user_id uuid not null references public.profiles(id) on delete cascade,
   work_id text not null,
   comment_text text not null check(char_length(comment_text) between 2 and 1000),
-  status text not null default 'pending' check(status in ('pending','visible','hidden')),
+  status text not null default 'visible' check(status in ('pending','visible','hidden')),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -61,10 +61,8 @@ create policy "Public read approved comments" on public.work_comments for select
 using(status='visible' or user_id=auth.uid() or exists(select 1 from public.profiles p where p.id=auth.uid() and p.role='admin'));
 drop policy if exists "Members submit comments" on public.work_comments;
 create policy "Members submit comments" on public.work_comments for insert to authenticated
-with check(auth.uid()=user_id and status='pending');
+with check(auth.uid()=user_id and status='visible');
 drop policy if exists "Members edit pending comments" on public.work_comments;
-create policy "Members edit pending comments" on public.work_comments for update to authenticated
-using(auth.uid()=user_id and status='pending') with check(auth.uid()=user_id and status='pending');
 drop policy if exists "Admins moderate comments" on public.work_comments;
 create policy "Admins moderate comments" on public.work_comments for update to authenticated
 using(exists(select 1 from public.profiles p where p.id=auth.uid() and p.role='admin'))
@@ -83,5 +81,5 @@ grant select on public.user_follows to anon, authenticated;
 grant insert, update, delete on public.user_follows to authenticated;
 grant select, insert, update, delete on public.work_progress to authenticated;
 grant select on public.work_comments to anon, authenticated;
-grant insert, update on public.work_comments to authenticated;
+grant insert, update, delete on public.work_comments to authenticated;
 grant usage, select on sequence public.work_comments_id_seq to authenticated;
