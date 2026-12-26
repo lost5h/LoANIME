@@ -28,8 +28,9 @@ async function translateVisible(items,current){
  items.forEach(x=>{const key=(x.title.romaji||x.title.english||'').toLowerCase(),value=titleCache[key]?.value,el=grid.querySelector('[data-anilist-id="'+x.id+'"] .live-ar-title');if(value&&el)el.textContent=value});
 }
 async function load(reset=false){
- if(!active||busy||(!hasNext&&!reset))return;
- if(reset){if(controller)controller.abort();busy=false;requestNo++;page=1;seen.clear();hasNext=true;grid.querySelectorAll('.live-catalog-card').forEach(n=>n.remove());}
+ if(!active)return;
+ if(reset){if(controller)controller.abort();busy=false;requestNo++;page=1;seen.clear();hasNext=true;grid.querySelectorAll('.live-catalog-card,.catalog-empty').forEach(n=>n.remove());}
+ if(busy||!hasNext)return;
  busy=true;const current=++requestNo;controller=new AbortController();clearTimeout(retryTimer);
  try{
   const response=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({query:queryFor(mode.value),variables:{page,search:query||null}}),signal:controller.signal});
@@ -41,10 +42,10 @@ async function load(reset=false){
   if(fresh.length)grid.insertAdjacentHTML('beforeend',fresh.map(card).join(''));
   hasNext=!!result.pageInfo?.hasNextPage;page++;
   if(page===2&&!query)writeCatalogCache(mode.value,{time:Date.now(),media:result.media||[],hasNext});
-  status.hidden=false;status.textContent=seen.size.toLocaleString('ar')+' أنمي في المكتبة';
+  status.hidden=false;status.textContent=query?(seen.size?seen.size.toLocaleString('ar')+' نتيجة بحث':'جارٍ البحث في AniList…'):seen.size.toLocaleString('ar')+' أنمي في المكتبة';
   if(fresh.length)translateVisible(fresh,current);
   if(!fresh.length&&hasNext)retryTimer=setTimeout(()=>load(),500);
-  if(!hasNext)status.textContent=seen.size.toLocaleString('ar')+' أنمي متاح';
+  if(!hasNext){status.textContent=query?(seen.size?seen.size.toLocaleString('ar')+' نتيجة بحث':'لا توجد نتائج مطابقة في AniList. جرّب اسماً آخر.') :seen.size.toLocaleString('ar')+' أنمي متاح';if(query&&!seen.size)grid.insertAdjacentHTML('beforeend','<div class="empty catalog-empty">لم نعثر على هذا الأنمي في AniList. جرّب الاسم الإنجليزي أو الياباني.</div>');}
  }catch(e){
   if(e.name==='AbortError')return;
   console.warn('LOANIME AniList catalog error:',e);status.hidden=false;status.textContent='تعذر تحديث المكتبة مؤقتاً؛ ستتم إعادة المحاولة تلقائياً.';retryTimer=setTimeout(()=>{if(active)load()},4000);
@@ -73,6 +74,6 @@ function start(){if(active)return;active=true;if(seen.size===0){
 const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)&&active&&hasNext&&!busy)load()},{rootMargin:'1200px 0px'});observer.observe(sentinel);
 filters.addEventListener('click',e=>{const b=e.target.closest('[data-type]');if(!b)return;const showLive=b.dataset.type==='all'||b.dataset.type==='anime';grid.querySelectorAll('.live-catalog-card').forEach(n=>{n.hidden=!showLive});if(showLive){start();status.hidden=false}else{active=false;if(controller)controller.abort();clearTimeout(retryTimer);status.hidden=true}});
 mode.addEventListener('change',()=>{if(active){query='';search.value='';load(true)}});
-search.addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(()=>{if(active){query=search.value.trim();load(true)}},450)});
+search.addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(()=>{query=search.value.trim();if(!active){active=true;}load(true)},350)});
 const initialType=new URLSearchParams(location.search).get('type')||'all';if(initialType==='anime'||initialType==='all')start();
 })();
