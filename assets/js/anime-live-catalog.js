@@ -58,9 +58,9 @@ async function load(reset=false){
  }finally{busy=false}
 }
 const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)&&active&&hasNext&&!busy)load()},{rootMargin:'1200px 0px'});observer.observe(sentinel);
-function start(){if(active)return;active=true;load(true)}
-filters.addEventListener('click',e=>{const b=e.target.closest('[data-type]');if(!b)return;if(b.dataset.type==='anime'){start()}else{active=false;requestNo++;clearTimeout(retryTimer);hasNext=false;grid.querySelectorAll('.live-catalog-card').forEach(n=>n.remove());status.hidden=true}});
+function start(){if(active)return;active=true;if(seen.size===0)load(true);else if(hasNext&&!busy)load()}
+filters.addEventListener('click',e=>{const b=e.target.closest('[data-type]');if(!b)return;const showLive=b.dataset.type==='all'||b.dataset.type==='anime';grid.querySelectorAll('.live-catalog-card').forEach(n=>{n.hidden=!showLive});if(showLive){start();status.hidden=false}else{active=false;clearTimeout(retryTimer);status.hidden=true}});
 mode.addEventListener('change',()=>{if(active){query='';search.value='';load(true)}});
 search.addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(()=>{if(active){query=search.value.trim();load(true)}},450)});
-if(new URLSearchParams(location.search).get('type')==='anime')start();
+const initialType=new URLSearchParams(location.search).get('type')||'all';if(initialType==='anime'||initialType==='all')start();
 })();
