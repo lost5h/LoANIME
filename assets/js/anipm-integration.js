@@ -33,12 +33,7 @@
     panel.id = 'panel-watch';
     panel.hidden = true;
     panel.innerHTML = `
-      <div class="section-head"><div><h2>مشاهدة الحلقات</h2><p>كتالوج ومشغّل ani.pm — قد يختلف توفر الحلقات والترجمة حسب المصدر.</p></div><span class="guide-status">ani.pm</span></div>
-      <div class="anipm-search">
-        <label for="anipm-query">ابحث عن الأنمي</label>
-        <div class="anipm-search-row"><input id="anipm-query" type="search" maxlength="120" autocomplete="off" placeholder="اكتب الاسم بالإنجليزية أو اليابانية"><button id="anipm-search-btn" type="button">بحث</button></div>
-        <small>سيتم البحث باسم العمل الحالي أولاً، ويمكنك تغييره إذا لم تظهر نتيجة مطابقة.</small>
-      </div>
+      <div class="anipm-hero"><div><span class="anipm-kicker">LOANIME WATCH</span><h2 id="anipm-work-title">مشاهدة العمل</h2><p>اختر الحلقة لتبدأ المشاهدة مباشرة.</p></div><span class="anipm-provider">ANI.PM PLAYER</span></div>
       <div id="anipm-status" class="anipm-status" aria-live="polite">جارٍ تجهيز مشغّل المشاهدة...</div>
       <div id="anipm-results" class="anipm-results"></div>
       <div id="anipm-episodes" class="anipm-episodes" hidden></div>
@@ -53,24 +48,26 @@
       document.querySelectorAll('.panel').forEach(item => item.hidden = item.id !== 'panel-' + button.dataset.tab);
     });
 
-    const input = panel.querySelector('#anipm-query');
     const status = panel.querySelector('#anipm-status');
     const results = panel.querySelector('#anipm-results');
     const episodes = panel.querySelector('#anipm-episodes');
     const playerWrap = panel.querySelector('#anipm-player-wrap');
     const current = window.LOANIME_WORKS?.find(work => work.id === new URLSearchParams(location.search).get('id'));
-    input.value = current?.title || '';
+    panel.querySelector('#anipm-work-title').textContent = current?.titleAr || current?.title || 'مشاهدة العمل';
 
     async function search() {
-      const query = input.value.trim();
-      if (query.length < 2) { status.textContent = 'اكتب حرفين على الأقل للبحث.'; return; }
+      const query = current?.title || current?.titleAr || '';
+      if (query.length < 2) { status.textContent = 'اسم هذا العمل غير متوفر للبحث لدى المزوّد.'; return; }
       status.textContent = 'جارٍ البحث عن العمل...';
       results.innerHTML = ''; episodes.hidden = true; playerWrap.hidden = true; playerWrap.innerHTML = '';
       try {
         const payload = await json(API + '/titles?q=' + encodeURIComponent(query) + '&limit=12&adult=0');
         const list = Array.isArray(payload) ? payload : (payload.results || payload.titles || []);
         if (!list.length) { status.textContent = 'لم نعثر على نتائج. جرّب الاسم الإنجليزي أو الياباني.'; return; }
-        status.textContent = 'اختر العمل المطابق من النتائج:';
+        const normalize = value => String(value || '').toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]/g, '');
+        const wanted = normalize(current?.title || current?.titleAr);
+        const chosen = list.find(item => [item.title, item.titleEnglish, item.titleRomaji, item.name].some(title => normalize(title) === wanted)) || list[0];
+        status.textContent = 'تم العثور على العمل. جارٍ تجهيز الحلقات...';
         results.innerHTML = list.map((item, index) => {
           const id = item.anilistId || item.id || item.malId;
           const poster = item.poster || item.cover || '';
@@ -80,6 +77,7 @@
             + '<span><b>' + esc(title) + '</b><small>' + esc([item.year, item.format, item.status].filter(Boolean).join(' · ')) + '</small></span></button>';
         }).join('');
         results._items = list;
+        await loadTitle(chosen);
       } catch (error) { status.textContent = error.message || 'تعذر البحث حالياً.'; }
     }
 
@@ -92,17 +90,14 @@
         const data = await json(API + '/series/' + encodeURIComponent(id));
         const list = data.episodeList || data.episodesList || data.episodes?.list || [];
         if (!Array.isArray(list) || !list.length) { status.textContent = 'لم يوفّر المزوّد قائمة حلقات لهذا العمل.'; return; }
-        status.textContent = 'اختر الحلقة وطريقة الصوت:';
+        status.textContent = 'الحلقات المتاحة — اضغط على أي حلقة لبدء التشغيل.';
         episodes.hidden = false;
         episodes.innerHTML = list.map((ep, index) => {
           const number = ep.number ?? ep.episode ?? ep.episodeNumber ?? index + 1;
           const available = ep.available || {};
-          const sub = available.sub !== false && (available.sub || ep.embed?.sub || ep.sub);
-          const dub = available.dub === true || !!ep.embed?.dub || !!ep.dub;
-          return '<article class="anipm-episode"><b>الحلقة ' + esc(number) + '</b><div>'
-            + (sub ? '<button type="button" data-episode="' + index + '" data-lang="sub">ترجمة</button>' : '')
-            + (dub ? '<button type="button" data-episode="' + index + '" data-lang="dub">دبلجة</button>' : '')
-            + '</div></article>';
+          const hasDub = available.dub === true || !!ep.embed?.dub || !!ep.dub;
+          const lang = hasDub ? 'dub' : 'sub';
+          return '<button type="button" class="anipm-episode" data-episode="' + index + '" data-lang="' + lang + '"><span class="anipm-episode-number">' + esc(String(number).padStart(2,'0')) + '</span><span class="anipm-episode-copy"><b>الحلقة ' + esc(number) + '</b><small>' + (lang === 'dub' ? 'دبلجة' : 'ترجمة') + ' · تشغيل مباشر</small></span><span class="anipm-play">▶</span></button>';
         }).join('');
         episodes._items = list;
         episodes._animeId = id;
@@ -117,7 +112,7 @@
       const button = event.target.closest('[data-episode]');
       if (!button || !episodes._items) return;
       const ep = episodes._items[Number(button.dataset.episode)];
-      const lang = button.dataset.lang;
+      const lang = button.dataset.lang || 'sub';
       let embed = ep?.embed?.[lang];
       if (!embed && typeof ep?.embed === 'string') embed = ep.embed;
       if (!embed && typeof ep?.[lang] === 'string') embed = ep[lang];
@@ -131,8 +126,6 @@
       playerWrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
       status.textContent = 'يتم فتح الحلقة ' + number + ' (' + (lang === 'dub' ? 'دبلجة' : 'ترجمة') + '). إذا لم تعمل، جرّب نسخة الصوت الأخرى أو حلقة أخرى.';
     });
-    panel.querySelector('#anipm-search-btn').addEventListener('click', search);
-    input.addEventListener('keydown', event => { if (event.key === 'Enter') search(); });
     search();
     return true;
   }
