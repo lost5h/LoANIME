@@ -1,4 +1,4 @@
--- LOANIME: immediate public comments. Members publish directly; admins can delete only.
+-- LOANIME: members publish directly and may delete their own comments and reviews; admins may delete any.
 -- This migration replaces every legacy RLS policy on work_comments to avoid
 -- conflicting policies left behind by earlier setup scripts.
 
