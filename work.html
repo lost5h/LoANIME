@@ -203,15 +203,26 @@ $('#stars').addEventListener('click',async e=>{const b=e.target.closest('[data-r
   $('#ratingResult').textContent='تقييمك الحالي: '+v+'/10';
   toast('حُفظ التقييم محلياً مؤقتاً');
 }});
-$('#saveWork').addEventListener('click',async()=>{try{const nowSaved=await window.LOANIME_CLOUD.toggleSaved(item.id);$('#saveWork').textContent=nowSaved?'♥ في قائمتي':'♡ أضف إلى قائمتي';toast(nowSaved?'أضيف العمل إلى قائمتك':'أزيل العمل من قائمتك')}catch(error){
-  console.error('Saved list sync failed:',error);
-  let localSaved=[];try{localSaved=JSON.parse(localStorage.getItem('loanime-work-saved')||'[]')}catch{}
-  const exists=localSaved.includes(item.id);
-  localSaved=exists?localSaved.filter(x=>x!==item.id):[...localSaved,item.id];
-  localStorage.setItem('loanime-work-saved',JSON.stringify(localSaved));
-  $('#saveWork').textContent=exists?'♡ أضف إلى قائمتي':'♥ في قائمتي';
-  toast('حُدّثت قائمتك محلياً مؤقتاً');
-}});
+$('#saveWork').addEventListener('click',async()=>{
+ const button=$('#saveWork');
+ if(button.disabled)return;
+ button.disabled=true;
+ const originalText=button.textContent;
+ button.textContent='جارٍ التحديث...';
+ try{
+  await window.LOANIME_CLOUD_READY;
+  const nowSaved=await window.LOANIME_CLOUD.toggleSaved(item.id);
+  button.textContent=nowSaved?'♥ في قائمتي':'♡ أضف إلى قائمتي';
+  toast(nowSaved?'أضيف العمل إلى مكتبتك بنجاح':'أزيل العمل من مكتبتك');
+ }catch(error){
+  console.error('Saved list update failed:',error);
+  button.textContent=originalText;
+  const message=String(error?.message||'تعذر تحديث المكتبة');
+  toast(message.length>90?'تعذر تحديث المكتبة: '+message.slice(0,90)+'…':'تعذر تحديث المكتبة: '+message);
+ }finally{
+  button.disabled=false;
+ }
+});
 })();}
 </script><script src="assets/js/anipm-integration.js"></script><script src="assets/js/enhancements.js"></script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));}</script><script src="assets/js/experience.js"></script><script src="assets/js/neon-shell.js"></script>
 <script src="assets/js/platform-ui.js"></script><script src="assets/js/external-work-details.js?v=1"></script>
