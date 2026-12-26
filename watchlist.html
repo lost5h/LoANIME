@@ -2,28 +2,34 @@
 <link rel="stylesheet" href="assets/css/neon-layout.css?v=1">
 </head><body><header class="top"><div class="wrap nav"><a class="logo" href="index.html"><b>LO</b>ANIME</a><nav class="links"><a href="index.html">الرئيسية</a><a href="category.html">المكتبة</a><a href="watchlist.html">قائمتي</a><a href="progress.html">تقدمي</a></nav></div></header><main class="wrap"><section class="hero"><div class="eyebrow">YOUR PERSONAL COLLECTION / LOANIME</div><h1>قائمة أعمالي</h1><p>كل الأعمال التي تحفظها في مكان واحد، لتعود إليها متى شئت.</p></section><div class="tools"><input id="search" type="search" placeholder="ابحث في قائمتك..." aria-label="ابحث في قائمتك"><select id="sort" aria-label="ترتيب القائمة"><option value="saved">ترتيب الحفظ</option><option value="title">الاسم</option><option value="year">سنة الإصدار</option></select><span class="count" id="count">0 أعمال محفوظة</span></div><div class="grid" id="grid"></div></main><footer><div class="wrap">© 2026 LOANIME — قائمتك تتزامن مع حسابك عند تسجيل الدخول.</div></footer><script src="data.js"></script><script src="assets/js/supabase-config.js"></script><script>window.LOANIME_CLOUD_READY=import("./assets/js/cloud-library.js").then(()=>window.LOANIME_CLOUD.ready);</script><script src="assets/js/enhancements.js"></script><script>const $=s=>document.querySelector(s);async function get(){await window.LOANIME_CLOUD_READY;return window.LOANIME_CLOUD.getSavedIds()}
 async function resolveSavedWorks(ids,meta){
+ const unique=[...new Set((ids||[]).map(id=>String(id||'').trim()).filter(Boolean))];
  const known=new Map();
- (window.LOANIME_WORKS||[]).forEach(w=>known.set(String(w.id),w));
- Object.entries(meta||{}).forEach(([id,w])=>known.set(String(id),w));
- const missing=ids.filter(id=>!known.has(String(id))&&String(id).startsWith('anilist-'));
- if(missing.length){
-  const anilistIds=missing.map(id=>Number(String(id).slice(7))).filter(Number.isInteger);
-  if(anilistIds.length){
-   const query='query ($ids:[Int]){Page(perPage:50){media(id_in:$ids,type:ANIME){id title{romaji english native} coverImage{extraLarge large} genres seasonYear format status episodes averageScore description(asHtml:false)}}}';
-   const response=await fetch('https://graphql.anilist.co',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({query,variables:{ids:anilistIds}})});
-   if(!response.ok)throw new Error('تعذر جلب تفاصيل الأعمال المحفوظة من AniList ('+response.status+').');
-   const payload=await response.json();if(payload.errors?.length)throw new Error(payload.errors[0].message||'تعذر جلب بيانات AniList.');
-   (payload.data?.Page?.media||[]).forEach(m=>{
-    const id='anilist-'+m.id;
-    const title=m.title?.english||m.title?.romaji||m.title?.native||'Anime';
-    const work={id,title,titleAr:m.title?.native||m.title?.romaji||title,genre:m.genres||[],typeLabel:'أنمي',year:m.seasonYear||'—',status:({RELEASING:'مستمر',FINISHED:'مكتمل',NOT_YET_RELEASED:'لم يصدر',CANCELLED:'ملغي',HIATUS:'متوقف'})[m.status]||'—',image:m.coverImage?.extraLarge||m.coverImage?.large||'',synopsis:m.description||''};
-    known.set(id,work);meta[id]=work;
-   });
-   localStorage.setItem('loanime-anime-meta',JSON.stringify(meta));
+ (window.LOANIME_WORKS||[]).forEach(w=>{if(w?.id)known.set(String(w.id),w)});
+ Object.entries(meta||{}).forEach(([id,w])=>{if(w&&typeof w==='object')known.set(String(id),w)});
+ const missing=unique.filter(id=>!known.has(id));
+ await Promise.all(missing.map(async id=>{
+  const match=id.match(/^anilist-(\\d+)$/);
+  if(!match){known.set(id,{id,title:id,titleAr:id,genre:[],typeLabel:'عمل',year:'—',status:'—',image:''});return;}
+  const mediaId=Number(match[1]);
+  const query='query ($id:Int){Media(id:$id,type:ANIME){id title{romaji english native} coverImage{extraLarge large} genres seasonYear format status description(asHtml:false)}}';
+  try{
+   const response=await fetch('https://graphql.anilist.co',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({query,variables:{id:mediaId}})});
+   if(!response.ok)throw new Error('AniList HTTP '+response.status);
+   const payload=await response.json();
+   const m=payload.data?.Media;
+   if(!m)throw new Error(payload.errors?.[0]?.message||'No AniList media returned');
+   const title=m.title?.english||m.title?.romaji||m.title?.native||('Anime '+mediaId);
+   const work={id,title,titleAr:m.title?.native||m.title?.romaji||title,genre:Array.isArray(m.genres)?m.genres:[],typeLabel:'أنمي',year:m.seasonYear||'—',status:({RELEASING:'مستمر',FINISHED:'مكتمل',NOT_YET_RELEASED:'لم يصدر',CANCELLED:'ملغي',HIATUS:'متوقف'})[m.status]||'—',image:m.coverImage?.extraLarge||m.coverImage?.large||'',synopsis:m.description||''};
+   known.set(id,work);meta[id]=work;
+  }catch(error){
+   console.warn('LOANIME could not resolve saved work',id,error);
+   // Keep the saved entry visible even if the metadata provider is temporarily unavailable.
+   known.set(id,{id,title:'عمل محفوظ',titleAr:'عمل محفوظ',genre:[],typeLabel:'أنمي',year:'—',status:'تعذر تحميل التفاصيل',image:'',synopsis:''});
   }
- }
- return ids.map(id=>known.get(String(id))).filter(Boolean);
+ }));
+ try{localStorage.setItem('loanime-anime-meta',JSON.stringify(meta));}catch(error){console.warn('Could not cache AniList metadata:',error)}
+ return unique.map(id=>known.get(id)||{id,title:'عمل محفوظ',titleAr:'عمل محفوظ',genre:[],typeLabel:'عمل',year:'—',status:'—',image:''});
 }
-async function render(){const q=$('#search').value.trim().toLocaleLowerCase();const meta=(()=>{try{return JSON.parse(localStorage.getItem('loanime-anime-meta')||'{}')}catch{return {}}})();let list=await resolveSavedWorks(await get(),meta);if(q)list=list.filter(w=>(w.title+' '+w.titleAr+' '+w.genre.join(' ')).toLocaleLowerCase().includes(q));const sort=$('#sort').value;if(sort==='title')list.sort((a,b)=>a.titleAr.localeCompare(b.titleAr,'ar'));if(sort==='year')list.sort((a,b)=>Number(b.year)-Number(a.year));$('#count').textContent=list.length+' أعمال محفوظة';$('#grid').innerHTML=list.length?list.map(w=>'<article class="item" data-work-id="'+w.id+'" tabindex="0" role="link" aria-label="تفاصيل '+w.titleAr+'"><div class="poster"><img loading="lazy" src="'+w.image+'" alt="'+w.titleAr+'"></div><div class="copy"><div class="en">'+w.title+'</div><h2>'+w.titleAr+'</h2><p>'+w.typeLabel+' · '+w.year+' · '+w.status+'</p><div class="actions"><a href="'+(String(w.id).startsWith('anilist-')?'anime.html?anilist='+encodeURIComponent(String(w.id).slice(7)):'work.html?id='+encodeURIComponent(w.id))+'">التفاصيل ←</a><button data-remove="'+w.id+'">إزالة من القائمة</button></div></div></article>').join(''):'<div class="empty"><strong>قائمتك فارغة حالياً</strong>تصفّح المكتبة واحفظ الأعمال التي تهمك.<p><a href="category.html">اكتشف الأعمال ←</a></p></div>'}$('#grid').addEventListener('click',async e=>{const b=e.target.closest('[data-remove]');if(b){try{await window.LOANIME_CLOUD.removeSaved(b.dataset.remove);await render()}catch(error){alert('تعذر تحديث قائمتك: '+error.message)}return;}const card=e.target.closest('.item[data-work-id]');if(card&&!e.target.closest('a,button'))location.href=card.dataset.workId.startsWith('anilist-')?'anime.html?anilist='+encodeURIComponent(card.dataset.workId.slice(7)):'work.html?id='+encodeURIComponent(card.dataset.workId)});$('#grid').addEventListener('keydown',e=>{const card=e.target.closest('.item[data-work-id]');if(card&&(e.key==='Enter'||e.key===' ')){e.preventDefault();location.href='work.html?id='+encodeURIComponent(card.dataset.workId)}});$('#search').addEventListener('input',render);$('#sort').addEventListener('change',render);render();</script><script src="assets/js/experience.js"></script><script src="assets/js/neon-shell.js"></script>
+async function render(){const q=$('#search').value.trim().toLocaleLowerCase();const meta=(()=>{try{return JSON.parse(localStorage.getItem('loanime-anime-meta')||'{}')}catch{return {}}})();let savedIds=await get();let list=await resolveSavedWorks(savedIds,meta);if(q)list=list.filter(w=>(String(w.title||'')+' '+String(w.titleAr||'')+' '+(Array.isArray(w.genre)?w.genre.join(' '):'')).toLocaleLowerCase().includes(q));const sort=$('#sort').value;if(sort==='title')list.sort((a,b)=>String(a.titleAr||a.title||'').localeCompare(String(b.titleAr||b.title||''),'ar'));if(sort==='year')list.sort((a,b)=>Number(b.year)-Number(a.year));$('#count').textContent=list.length+' أعمال محفوظة';$('#grid').innerHTML=list.length?list.map(w=>'<article class="item" data-work-id="'+w.id+'" tabindex="0" role="link" aria-label="تفاصيل '+w.titleAr+'"><div class="poster"><img loading="lazy" src="'+w.image+'" alt="'+w.titleAr+'"></div><div class="copy"><div class="en">'+w.title+'</div><h2>'+w.titleAr+'</h2><p>'+w.typeLabel+' · '+w.year+' · '+w.status+'</p><div class="actions"><a href="'+(String(w.id).startsWith('anilist-')?'anime.html?anilist='+encodeURIComponent(String(w.id).slice(7)):'work.html?id='+encodeURIComponent(w.id))+'">التفاصيل ←</a><button data-remove="'+w.id+'">إزالة من القائمة</button></div></div></article>').join(''):'<div class="empty"><strong>قائمتك فارغة حالياً</strong>تصفّح المكتبة واحفظ الأعمال التي تهمك.<p><a href="category.html">اكتشف الأعمال ←</a></p></div>'}$('#grid').addEventListener('click',async e=>{const b=e.target.closest('[data-remove]');if(b){try{await window.LOANIME_CLOUD.removeSaved(b.dataset.remove);await render()}catch(error){alert('تعذر تحديث قائمتك: '+error.message)}return;}const card=e.target.closest('.item[data-work-id]');if(card&&!e.target.closest('a,button'))location.href=card.dataset.workId.startsWith('anilist-')?'anime.html?anilist='+encodeURIComponent(card.dataset.workId.slice(7)):'work.html?id='+encodeURIComponent(card.dataset.workId)});$('#grid').addEventListener('keydown',e=>{const card=e.target.closest('.item[data-work-id]');if(card&&(e.key==='Enter'||e.key===' ')){e.preventDefault();location.href='work.html?id='+encodeURIComponent(card.dataset.workId)}});$('#search').addEventListener('input',render);$('#sort').addEventListener('change',render);render();</script><script src="assets/js/experience.js"></script><script src="assets/js/neon-shell.js"></script>
 <script src="assets/js/platform-ui.js"></script>
 </body></html>
