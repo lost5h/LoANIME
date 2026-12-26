@@ -118,7 +118,8 @@ const reviewMessage=$('#communityReviewMessage');
 async function renderCommunityReviews(){
  try{
   const reviews=await window.LOANIME_CLOUD.getReviews(item.id);
-  const currentProfile=await window.LOANIME_CLOUD.getProfile().catch(()=>null);\n  const canDeleteReviews=await window.LOANIME_CLOUD.isAdmin().catch(()=>false);
+  const currentProfile=await window.LOANIME_CLOUD.getProfile().catch(()=>null);
+  const canDeleteReviews=await window.LOANIME_CLOUD.isAdmin().catch(()=>false);
   const count=reviews.length;
   const average=count?(reviews.reduce((sum,r)=>sum+Number(r.rating),0)/count).toFixed(1):'—';
   $('#communityStats').textContent=count+' مراجعة · متوسط '+average+'/10';
