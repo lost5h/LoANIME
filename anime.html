@@ -11,7 +11,7 @@ async function get(url){const r=await fetch(url,{headers:{Accept:'application/js
 function safeEmbed(value){try{const u=new URL(value,ORIGIN);return u.origin===ORIGIN&&u.pathname.startsWith('/embed/')?u.href:null}catch{return null}}
 const ANILIST_API='https://graphql.anilist.co';
 async function getSeasonRelations(id){
- const query='query ($id:Int){Media(id:$id,type:ANIME){id title{romaji english} format seasonYear relations{edges{relationType node{id type format seasonYear title{romaji english} relations{edges{relationType node{id type format seasonYear title{romaji english}}}}}}}}}}';
+ const query='query ($id:Int){Media(id:$id,type:ANIME){id title{romaji english} format seasonYear relations{edges{relationType node{id type format seasonYear title{romaji english} relations{edges{relationType node{id type format seasonYear title{romaji english}}}}}}}}}';
  const response=await fetch(ANILIST_API,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({query,variables:{id:Number(id)}})});
  if(!response.ok)throw Error('AniList relations '+response.status);
  const json=await response.json();if(json.errors?.length)throw Error(json.errors[0].message);
