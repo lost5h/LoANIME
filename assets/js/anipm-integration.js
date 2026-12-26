@@ -94,7 +94,6 @@
         episodes.hidden = false;
         episodes.innerHTML = list.map((ep, index) => {
           const number = ep.number ?? ep.episode ?? ep.episodeNumber ?? index + 1;
-          const available = ep.available || {};
           const lang = 'sub';
           return '<button type="button" class="anipm-episode" data-episode="' + index + '" data-lang="' + lang + '"><span class="anipm-episode-number">' + esc(String(number).padStart(2,'0')) + '</span><span class="anipm-episode-copy"><b>الحلقة ' + esc(number) + '</b><small>' + (lang === 'dub' ? 'دبلجة' : 'ترجمة') + ' · تشغيل مباشر</small></span><span class="anipm-play">▶</span></button>';
         }).join('');
