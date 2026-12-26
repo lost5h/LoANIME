@@ -115,8 +115,6 @@ async function loadAccountPublicProfile(user) {
   $("#accountPublicFavorites").innerHTML = favorites.length ? favorites.map(id=>{const w=info(id),url=workUrl(id,w);return '<a class="account-public-work" href="'+url+'">'+(w.image?'<img loading="lazy" src="'+escapeHTML(w.image)+'" alt="">':'<div class="account-public-placeholder">LO</div>')+'<span>'+escapeHTML(w.titleAr||w.title||id)+'</span></a>'}).join("") : '<p class="account-public-empty">اختر أعمالك المفضلة من محرر الملف الشخصي.</p>';
   const badges = window.LOANIME_ACHIEVEMENTS?.evaluate({library:activity.library||[],progress,works:[...works.values()]})||[];
   $("#accountPublicBadges").innerHTML = badges.filter(x=>x.unlocked).map(x=>'<div class="profile-badge-card"><span>'+x.icon+'</span><b>'+escapeHTML(x.title)+'</b><small>'+escapeHTML(x.description)+'</small></div>').join("")||'<p class="account-public-empty">ابدأ بإضافة الأعمال وتسجيل تقدمك لفتح أول شارة.</p>';
-  const favoritePicker=$("#profileFavoritesPicker");
-  if(favoritePicker)favoritePicker.innerHTML=(activity.library||[]).length?(activity.library||[]).map(row=>{const w=info(row.work_id),checked=favorites.includes(row.work_id);return '<label class="favorite-choice"><input type="checkbox" value="'+escapeHTML(row.work_id)+'" '+(checked?'checked':'')+'><span>'+(w.image?'<img src="'+escapeHTML(w.image)+'" alt="">':'')+'<b>'+escapeHTML(w.titleAr||w.title||row.work_id)+'</b></span></label>'}).join(""):'<small>أضف أعمالاً إلى مكتبتك أولاً.</small>';
   const library = activity.library || [];
   $("#accountPublicLibraryCount").textContent = library.length+" عمل";
   $("#accountPublicLibrary").innerHTML = library.length ? library.map(row => {
@@ -286,7 +284,20 @@ $("#recoveryForm").addEventListener("submit", async (event) => {
 
 const avatarFileInput = $("#profileAvatarFile");
 const coverFileInput = $("#profileCoverFile");
-coverFileInput?.addEventListener("change",()=>{$("#coverFileName").textContent=coverFileInput.files?.[0]?.name||"لم يتم اختيار غلاف جديد"});
+coverFileInput?.addEventListener("change",()=>{
+  const file=coverFileInput.files?.[0];
+  const name=$("#coverFileName");
+  if(selectedCoverPreviewUrl){URL.revokeObjectURL(selectedCoverPreviewUrl);selectedCoverPreviewUrl="";}
+  if(!file){name.textContent="لم يتم اختيار غلاف جديد";return;}
+  if(!["image/png","image/jpeg","image/webp"].includes(file.type)||file.size>5*1024*1024){
+    coverFileInput.value="";name.textContent="صيغة أو حجم الصورة غير مدعوم";
+    $("#profileSaveMessage").textContent="اختر غلاف PNG أو JPG أو WEBP بحجم لا يتجاوز 5 ميغابايت.";return;
+  }
+  selectedCoverPreviewUrl=URL.createObjectURL(file);
+  $("#accountCover").style.backgroundImage='linear-gradient(90deg,#08071155,#08071111),url("'+selectedCoverPreviewUrl+'")';
+  name.textContent=file.name+" · معاينة الغلاف";
+});
+let selectedCoverPreviewUrl="";
 const avatarPreviewWrap = $("#avatarPreviewWrap");
 const avatarPreview = $("#avatarPreview");
 let selectedAvatarPreviewUrl = "";
@@ -312,8 +323,6 @@ $("#saveProfile").addEventListener("click", async () => {
   const bio = $("#profileBio").value.trim();
   const file = avatarFileInput?.files?.[0] || null;
   const coverFile = coverFileInput?.files?.[0] || null;
-  const favorite_work_ids = [...document.querySelectorAll("#profileFavoritesPicker input:checked")].map(x=>x.value).slice(0,6);
-  if(document.querySelectorAll("#profileFavoritesPicker input:checked").length>6){target.textContent="يمكنك اختيار 6 أعمال مفضلة كحد أقصى.";return;}
   if (!display_name) { target.textContent = "اكتب اسماً ظاهراً أولاً."; return; }
   if (file && (!["image/png","image/jpeg","image/webp","image/gif"].includes(file.type) || file.size > 5 * 1024 * 1024)) {
     target.textContent = "اختر صورة PNG أو JPG أو WEBP أو GIF بحجم لا يتجاوز 5 ميغابايت."; return;
@@ -324,7 +333,7 @@ $("#saveProfile").addEventListener("click", async () => {
     if (userError || !user) throw userError || new Error("انتهت جلسة الدخول. سجّل الدخول مجدداً.");
     let avatar_url = "";
     let { data: currentProfile, error: profileReadError } = await supabase.from("profiles")
-      .select("avatar_url,cover_url").eq("id", user.id).maybeSingle();
+      .select("avatar_url,cover_url,favorite_work_ids").eq("id", user.id).maybeSingle();
     let profileSchemaReady=true;
     if(profileReadError&&profileReadError.code==="42703"){
       const legacy=await supabase.from("profiles").select("avatar_url").eq("id",user.id).maybeSingle();
@@ -333,6 +342,7 @@ $("#saveProfile").addEventListener("click", async () => {
     if (profileReadError) throw profileReadError;
     avatar_url = currentProfile?.avatar_url || "";
     let cover_url = currentProfile?.cover_url || "";
+    const favorite_work_ids = Array.isArray(currentProfile?.favorite_work_ids) ? currentProfile.favorite_work_ids : [];
     if (file) {
       const extension = ({ "image/png":"png", "image/jpeg":"jpg", "image/webp":"webp", "image/gif":"gif" })[file.type];
       const path = user.id + "/avatar-" + Date.now() + "." + extension;
@@ -359,6 +369,7 @@ $("#saveProfile").addEventListener("click", async () => {
     $("#accountCover").style.backgroundImage = cover_url ? 'linear-gradient(90deg,#08071188,#08071122),url("'+escapeHTML(cover_url)+'")' : "";
     if(coverFileInput)coverFileInput.value="";
     $("#coverFileName").textContent=cover_url?"تم حفظ الغلاف":"لم يتم اختيار غلاف جديد";
+    if(selectedCoverPreviewUrl){URL.revokeObjectURL(selectedCoverPreviewUrl);selectedCoverPreviewUrl="";}
     loadAccountPublicProfile(user).catch(error => console.warn("Public profile refresh failed:", error));
     if (avatar_url && /^https:\/\//i.test(avatar_url)) {
       const safeAvatarUrl = escapeHTML(avatar_url);
