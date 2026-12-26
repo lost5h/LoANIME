@@ -34,11 +34,11 @@ async function workTools(){
  const app=$('#app');if(app){document.title=item.titleAr+' | LOANIME';app.innerHTML='<div class="crumb"><a href="index.html">الرئيسية</a> / '+esc(item.typeLabel||item.type)+'</div><section class="hero"><div class="poster"><img src="'+esc(item.image)+'" alt="'+esc(item.titleAr)+'"></div><div><div class="eyebrow">LOANIME / WORK PROFILE</div><div class="title-en">'+esc(item.title)+'</div><h1 class="h-title">'+esc(item.titleAr)+'</h1><div class="tags">'+(item.genre||[]).map(x=>'<span>'+esc(x)+'</span>').join('')+'</div><p class="synopsis">'+esc(item.synopsis)+'</p><div class="facts"><div class="fact">التصنيف<b>'+esc(item.typeLabel||item.type)+'</b></div><div class="fact">السنة<b>'+esc(item.year)+'</b></div><div class="fact">الحالة<b>'+esc(item.status)+'</b></div></div></div></section><section id="platformProgress"></section><section id="platformComments"></section>';}}
  const app=$('#app');
  if(item && app && !app.querySelector('.hero')) await waitFor(()=>app.querySelector('.hero'),10000);
- if(!app||!$('#platformProgress')){if(app){const sec=document.createElement('section');sec.id='platformProgress';sec.className='neo-community';app.append(sec);const comments=document.createElement('section');comments.id='platformComments';comments.className='neo-community';comments.innerHTML='<h2>نقاش العمل</h2><form id="commentForm" class="neo-review-form"><textarea id="commentText" maxlength="1000" minlength="2" required placeholder="شارك رأيك في العمل..."></textarea><button type="submit">إرسال للمراجعة</button><div id="commentMessage" class="neo-review-message"></div></form><div id="commentList" class="neo-review-list"></div>';app.append(comments)}}
+ if(!app||!$('#platformProgress')){if(app){const sec=document.createElement('section');sec.id='platformProgress';sec.className='neo-community';app.append(sec);const comments=document.createElement('section');comments.id='platformComments';comments.className='neo-community';comments.innerHTML='<h2>نقاش العمل</h2><form id="commentForm" class="neo-review-form"><textarea id="commentText" maxlength="1000" minlength="2" required placeholder="شارك رأيك في العمل..."></textarea><button type="submit">نشر التعليق</button><div id="commentMessage" class="neo-review-message"></div></form><div id="commentList" class="neo-review-list"></div>';app.append(comments)}}
  if($('#platformProgress'))$('#platformProgress').innerHTML='<h2>تقدّم المشاهدة والقراءة</h2><p class="neo-progress-help">سجّل أين وصلت في هذا العمل: اختر حالته، ثم اكتب رقم آخر حلقة أو فصل قرأته. سيظهر هذا السجل لك عند فتح العمل مجدداً.</p><div id="progressArea">جارٍ تحميل سجلّك...</div>';
  const hero=app?.querySelector('.hero'),progressSection=$('#platformProgress');
  if(hero&&progressSection&&hero.nextElementSibling!==progressSection)hero.insertAdjacentElement('afterend',progressSection);
- if($('#platformComments')&&!$('#commentList'))$('#platformComments').innerHTML='<h2>نقاش العمل</h2><form id="commentForm" class="neo-review-form"><textarea id="commentText" maxlength="1000" minlength="2" required placeholder="شارك رأيك في العمل..."></textarea><button type="submit">إرسال للمراجعة</button><div id="commentMessage" class="neo-review-message"></div></form><div id="commentList" class="neo-review-list"></div>';
+ if($('#platformComments')&&!$('#commentList'))$('#platformComments').innerHTML='<h2>نقاش العمل</h2><form id="commentForm" class="neo-review-form"><textarea id="commentText" maxlength="1000" minlength="2" required placeholder="شارك رأيك في العمل..."></textarea><button type="submit">نشر التعليق</button><div id="commentMessage" class="neo-review-message"></div></form><div id="commentList" class="neo-review-list"></div>';
  if($('#app')&&!$('#platformSimilar')){const similar=document.createElement('section');similar.id='platformSimilar';similar.className='neo-community';similar.innerHTML='<h2>أعمال مشابهة قد تعجبك</h2><div class="neo-recent-track" id="similarWorks"></div>';$('#app').append(similar)}
  const similar=(window.LOANIME_WORKS||[]).filter(w=>w.id!==id&&(w.type===item?.type||(w.genre||[]).some(g=>(item?.genre||[]).includes(g)))).slice(0,6);
  if($('#similarWorks'))$('#similarWorks').innerHTML=similar.map(w=>'<a class="neo-recent-card" href="work.html?id='+encodeURIComponent(w.id)+'"><img loading="lazy" src="'+esc(w.image)+'" alt=""><span><b>'+esc(w.titleAr)+'</b><small>'+esc(w.typeLabel||w.type)+' · '+esc(w.year)+'</small></span></a>').join('')||'<p>ستضاف اقتراحات مشابهة قريباً.</p>';
@@ -52,8 +52,8 @@ async function workTools(){
  if(commentList){
   const render=async()=>{
    const rows=await cloud.getComments(id);
-   const visible=rows.filter(row=>row.status==='visible'||row.status==='pending');
-   commentList.innerHTML=visible.length?visible.map(row=>'<article class="neo-review-card" data-comment-id="'+row.id+'"><div class="neo-review-author"><b>'+esc(row.profiles?.display_name||'عضو LOANIME')+'</b></div><p>'+esc(row.comment_text)+'</p><small>'+ (row.status==='pending'?'تعليقك بانتظار موافقة الإدارة':'')+'</small></article>').join(''):'<div class="neo-admin-empty">لا توجد تعليقات منشورة بعد.</div>';
+   const visible=rows.filter(row=>row.status==='visible');
+   commentList.innerHTML=visible.length?visible.map(row=>'<article class="neo-review-card" data-comment-id="'+row.id+'"><div class="neo-review-author"><b>'+esc(row.profiles?.display_name||'عضو LOANIME')+'</b></div><p>'+esc(row.comment_text)+'</p><small>نُشر مباشرة</small></article>').join(''):'<div class="neo-admin-empty">لا توجد تعليقات منشورة بعد.</div>';
   };
   try{await render()}catch(error){commentList.innerHTML='<div class="neo-admin-empty">تعذر تحميل النقاش: '+esc(error.message||'خطأ في الاتصال')+'</div>';console.error(error)}
   $('#commentForm')?.addEventListener('submit',async event=>{
@@ -63,7 +63,7 @@ async function workTools(){
    button.disabled=true;msg.textContent='جارٍ إرسال تعليقك...';
    try{
     await cloud.submitComment(id,input.value);
-    input.value='';msg.textContent='تم إرسال تعليقك، وسيظهر بعد موافقة الإدارة.';
+    input.value='';msg.textContent='تم نشر تعليقك بنجاح.';
     await render();
    }catch(error){msg.textContent=error.message||'تعذر إرسال التعليق.';console.error('Comment submission failed:',error)}
    finally{button.disabled=false}
