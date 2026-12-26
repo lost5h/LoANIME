@@ -76,14 +76,14 @@ async function loadAccountPublicProfile(user) {
   const aniMeta = {};
   if (aniIds.length) {
     try {
-      const query = "query($ids:[Int]){Page(perPage:50){media(id_in:$ids){id type episodes chapters title{romaji english} coverImage{large}}}}";
+      const query = "query($ids:[Int]){Page(perPage:50){media(id_in:$ids){id type format episodes chapters title{romaji english} coverImage{large}}}}";
       const response = await fetch("https://graphql.anilist.co", { method:"POST", headers:{"Content-Type":"application/json","Accept":"application/json"}, body:JSON.stringify({query,variables:{ids:aniIds}}) });
       if (response.ok) {
         const result = await response.json();
         for (const item of result.data?.Page?.media || []) aniMeta["anilist-"+item.id] = {
           id:"anilist-"+item.id, titleAr:item.title?.english || item.title?.romaji || "عمل من AniList",
           title:item.title?.romaji || item.title?.english || "", image:item.coverImage?.large || "",
-          type:item.type === "MANGA" ? "manga" : "anime", episodes:item.episodes, chapters:item.chapters
+          type:item.type === "MANGA" ? "manga" : "anime", format:item.format, episodes:item.episodes, chapters:item.chapters
         };
       }
     } catch (error) { console.warn("Account profile AniList metadata unavailable:", error); }
