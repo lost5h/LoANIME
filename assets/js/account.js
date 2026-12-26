@@ -135,8 +135,12 @@ async function loadAccountPublicProfile(user) {
 }
 async function loadMemberProfile(user) {
   if (!supabase || !user) return;
-  const { data, error } = await supabase.from("profiles")
+  let { data, error } = await supabase.from("profiles")
     .select("display_name,bio,avatar_url,cover_url,favorite_work_ids,library_public,progress_public,role").eq("id", user.id).maybeSingle();
+  if(error&&error.code==="42703"){
+    const legacy=await supabase.from("profiles").select("display_name,bio,avatar_url,role").eq("id",user.id).maybeSingle();
+    data=legacy.data;error=legacy.error;
+  }
   if (error) throw error;
   const profile = data || {};
   $("#profileDisplayName").value = profile.display_name || user.user_metadata?.display_name || "";
@@ -319,8 +323,13 @@ $("#saveProfile").addEventListener("click", async () => {
     const { data: { user }, error: userError } = await supabase.auth.getUser();
     if (userError || !user) throw userError || new Error("انتهت جلسة الدخول. سجّل الدخول مجدداً.");
     let avatar_url = "";
-    const { data: currentProfile, error: profileReadError } = await supabase.from("profiles")
+    let { data: currentProfile, error: profileReadError } = await supabase.from("profiles")
       .select("avatar_url,cover_url").eq("id", user.id).maybeSingle();
+    let profileSchemaReady=true;
+    if(profileReadError&&profileReadError.code==="42703"){
+      const legacy=await supabase.from("profiles").select("avatar_url").eq("id",user.id).maybeSingle();
+      currentProfile=legacy.data;profileReadError=legacy.error;profileSchemaReady=false;
+    }
     if (profileReadError) throw profileReadError;
     avatar_url = currentProfile?.avatar_url || "";
     let cover_url = currentProfile?.cover_url || "";
@@ -341,12 +350,9 @@ $("#saveProfile").addEventListener("click", async () => {
       if(coverError)throw coverError;
       cover_url=supabase.storage.from("avatars").getPublicUrl(path).data.publicUrl;
     }
-    const { error } = await supabase.from("profiles").update({
-      display_name,bio,avatar_url,cover_url,favorite_work_ids,
-      library_public:$("#libraryPublicToggle").checked,
-      progress_public:$("#progressPublicToggle").checked,
-      updated_at:new Date().toISOString()
-    }).eq("id", user.id);
+    const profilePayload={display_name,bio,avatar_url,updated_at:new Date().toISOString()};
+    if(profileSchemaReady)Object.assign(profilePayload,{cover_url,favorite_work_ids,library_public:$("#libraryPublicToggle").checked,progress_public:$("#progressPublicToggle").checked});
+    const { error } = await supabase.from("profiles").update(profilePayload).eq("id", user.id);
     if (error) throw error;
     await supabase.auth.updateUser({ data: { display_name } });
     $("#profileName").textContent = display_name;
@@ -369,7 +375,7 @@ $("#saveProfile").addEventListener("click", async () => {
     }
     if (selectedAvatarPreviewUrl) URL.revokeObjectURL(selectedAvatarPreviewUrl);
     selectedAvatarPreviewUrl = "";
-    target.textContent = "تم تحديث ملفك الشخصي وحفظ الصورة.";
+    target.textContent = profileSchemaReady ? "تم تحديث ملفك الشخصي وحفظ الصورة." : "حُفظت بياناتك الأساسية. شغّل ملف profile-expansion.sql لتفعيل الغلاف والمفضلة والخصوصية.";
     $("#avatarPickerFallback").textContent = [...display_name][0].toUpperCase();
   } catch (error) {
     console.error("LOANIME profile update failed:", error);
