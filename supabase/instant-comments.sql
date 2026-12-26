@@ -53,4 +53,59 @@ grant select on public.work_comments to anon, authenticated;
 grant insert, delete on public.work_comments to authenticated;
 grant usage, select on sequence public.work_comments_id_seq to authenticated;
 
+
+
+-- The anime.html community form writes to user_reviews (not work_comments).
+-- Publish reviews immediately and make administration delete-only.
+alter table public.user_reviews
+  alter column status set default 'visible';
+
+update public.user_reviews
+set status = 'visible', updated_at = now()
+where status = 'pending';
+
+alter table public.user_reviews enable row level security;
+
+do $
+declare policy_row record;
+begin
+  for policy_row in
+    select policyname
+    from pg_policies
+    where schemaname = 'public' and tablename = 'user_reviews'
+  loop
+    execute format('drop policy if exists %I on public.user_reviews', policy_row.policyname);
+  end loop;
+end
+$;
+
+create policy "Public read visible reviews"
+on public.user_reviews for select to anon, authenticated
+using (
+  status = 'visible'
+  or user_id = auth.uid()
+  or exists (
+    select 1 from public.profiles p
+    where p.id = auth.uid() and p.role = 'admin'
+  )
+);
+
+create policy "Members publish reviews"
+on public.user_reviews for insert to authenticated
+with check (auth.uid() = user_id and status = 'visible');
+
+create policy "Admins delete reviews"
+on public.user_reviews for delete to authenticated
+using (
+  exists (
+    select 1 from public.profiles p
+    where p.id = auth.uid() and p.role = 'admin'
+  )
+);
+
+revoke update on public.user_reviews from anon, authenticated;
+grant select on public.user_reviews to anon, authenticated;
+grant insert, delete on public.user_reviews to authenticated;
+grant usage, select on sequence public.user_reviews_id_seq to authenticated;
+
 notify pgrst, 'reload schema';
