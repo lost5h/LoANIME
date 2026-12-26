@@ -121,3 +121,47 @@ body:has(#accountState) .account-editor{margin-bottom:16px}
 .account-public-empty{margin:0;padding:15px;border:1px dashed #45345d;border-radius:11px;color:#9488a6;text-align:center;font-size:10px}
 @media(max-width:760px){.account-public-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.account-public-works{grid-template-columns:repeat(auto-fill,minmax(105px,1fr))}.account-public-work img,.account-public-placeholder{height:145px}}
 @media(max-width:520px){.account-actions{align-items:stretch;flex-direction:column}.account-actions .account-signout{width:100%}.account-public-hero{align-items:flex-start;padding:13px;gap:12px}.account-public-avatar{width:62px;height:62px;flex-basis:62px}.account-public-identity h3{font-size:16px}.account-public-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.account-public-works{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.account-public-work img,.account-public-placeholder{height:125px}.account-public-work span{padding:6px;font-size:9px}}
+
+
+/* Account refresh: integrated editor + public profile */
+body:has(#accountState) main.wrap{width:min(1380px,calc(100% - 48px));padding:30px 0 70px}
+body:has(#accountState) .intro{display:none}
+.account-welcome{padding:0 2px 20px;margin-bottom:18px;border-bottom:1px solid #ffffff12}
+.account-welcome h1{font-size:clamp(27px,3vw,38px)}
+.account-welcome-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.account-signout-top{width:auto!important;min-width:150px;margin:0!important;padding:9px 17px!important;border:1px solid #a34c70!important;border-radius:12px!important;background:linear-gradient(135deg,#3a172c,#211323)!important;color:#ffc5d8!important;box-shadow:0 8px 24px #d34e8518}
+.account-signout-top:hover{background:linear-gradient(135deg,#57203d,#2a1730)!important;border-color:#e17ba0!important;transform:translateY(-1px)}
+.account-welcome-actions .message{margin:0}
+.account-content-grid{display:grid!important;grid-template-columns:minmax(310px,.78fr) minmax(0,1.35fr)!important;gap:18px!important;align-items:start!important;margin-top:0!important}
+.account-editor,.account-public-profile{margin:0!important;min-width:0;border-radius:20px;background:linear-gradient(155deg,#19152a,#0d0b17 72%);border-color:#3b2d55}
+.account-editor{position:sticky;top:18px}
+.account-editor .account-section-heading,.account-public-profile .account-section-heading{padding-bottom:14px;border-bottom:1px solid #ffffff12}
+.account-editor .neo-profile-editor{grid-template-columns:1fr!important;gap:13px}
+.account-editor .neo-profile-editor .wide{grid-column:auto}
+.account-save-row{padding-top:4px}
+.account-public-profile{padding:clamp(17px,2vw,25px)}
+.account-public-hero{border-radius:16px;background:radial-gradient(ellipse at 88% 0%,#8e55d52b,transparent 54%),linear-gradient(120deg,#151126,#10101f)}
+.account-public-stats{grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.account-public-stat{min-height:72px;border-radius:12px}
+.account-public-works{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}
+.account-public-work img,.account-public-placeholder{height:150px}
+.account-public-progress-row{transition:border-color .2s,transform .2s}
+.account-public-progress-row:hover{border-color:#8c62bd;transform:translateY(-1px)}
+@media(max-width:900px){
+ body:has(#accountState) main.wrap{width:calc(100% - 30px)}
+ .account-content-grid{grid-template-columns:1fr!important}
+ .account-editor{position:static}
+ .account-editor .neo-profile-editor{grid-template-columns:1fr 1fr!important}
+ .account-editor .neo-profile-editor .wide{grid-column:1/-1}
+}
+@media(max-width:560px){
+ body:has(#accountState) main.wrap{width:calc(100% - 22px);padding-top:20px}
+ .account-welcome{align-items:flex-start;flex-direction:column}
+ .account-welcome-actions{width:100%;justify-content:space-between}
+ .account-signout-top{min-width:0!important}
+ .account-editor .neo-profile-editor{grid-template-columns:1fr!important}
+ .account-editor .neo-profile-editor .wide{grid-column:auto}
+ .account-public-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .account-public-works{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .account-public-work img,.account-public-placeholder{height:125px}
+}
