@@ -18,7 +18,7 @@
 <div class="cms-actions cms-wide"><button class="cms-btn" id="saveCatalog" type="submit">حفظ العمل</button><button class="cms-btn secondary" id="resetCatalog" type="button">تفريغ النموذج</button></div><div class="cms-status cms-wide" id="catalogMessage" aria-live="polite"></div></form></section>
 <section class="neo-admin-section"><h2>كتالوج الأعمال المدار من الموقع</h2><p style="color:#91b0c6;font-size:11px">هذه الأعمال تحفظ في Supabase ولا تتطلب تعديل ملفات GitHub. تظهر في صفحات الكتالوج بعد تطبيق التحديث وربط مزامنة الكتالوج.</p><div id="catalogItems" class="cms-list"></div></section>
 <section class="neo-admin-section"><h2>مراجعات الأعضاء</h2><div id="moderationList"></div></section>
-<section class="neo-admin-section"><h2>إدارة تعليقات الأعمال</h2><p class="cms-status">التعليقات تُنشر تلقائياً عند إرسالها. يمكنك إخفاء أي تعليق أو إعادته للنشر أو حذفه نهائياً.</p><div class="comment-filter" id="commentFilters"><button type="button" data-filter="visible" class="active">المنشورة</button><button type="button" data-filter="hidden">المخفية</button><button type="button" data-filter="all">الكل</button></div><div id="commentModerationList" class="comment-slider" aria-live="polite"></div></section>
+<section class="neo-admin-section"><h2>إدارة تعليقات الأعمال</h2><p class="cms-status">التعليقات تُنشر تلقائياً عند إرسالها. صلاحية الإدارة هنا تقتصر على حذف التعليقات نهائياً.</p><div class="comment-filter" id="commentFilters"><button type="button" data-filter="visible" class="active">المنشورة</button><button type="button" data-filter="hidden">المخفية</button><button type="button" data-filter="all">الكل</button></div><div id="commentModerationList" class="comment-slider" aria-live="polite"></div></section>
 </div></div></main>
 <script src="data.js"></script><script src="assets/js/supabase-config.js"></script><script type="module">
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -37,7 +37,7 @@ async function refresh(){
   const comments=await cloud.getCommentQueue();
   const filtered=comments.filter(r=>commentFilter==='all'||r.status===commentFilter);
   $('#commentFilters').querySelectorAll('[data-filter]').forEach(btn=>btn.classList.toggle('active',btn.dataset.filter===commentFilter));
-  $('#commentModerationList').innerHTML=filtered.length?filtered.map(r=>'<article class="comment-slide" data-comment="'+r.id+'"><div class="comment-slide-top"><b>'+esc(r.work_id)+'</b><span class="comment-state '+esc(r.status)+'">'+({visible:'منشور',hidden:'مخفي'}[r.status]||r.status)+'</span></div><small>'+esc(r.profiles?.display_name||'عضو')+' · '+new Date(r.created_at).toLocaleString('ar-IQ')+'</small><p>'+esc(r.comment_text)+'</p><div class="comment-slide-actions">'+['visible','hidden'].map(status=>'<button type="button" class="neo-admin-action" data-comment-status="'+status+'">'+({visible:'نشر',hidden:'إخفاء'}[status])+'</button>').join('')+'<button type="button" class="neo-admin-action danger" data-comment-delete>حذف التعليق نهائياً</button>'+'</div><small class="cms-status" data-action-message></small></article>').join(''):'<div class="neo-admin-empty">لا توجد تعليقات في هذا التبويب.</div>';
+  $('#commentModerationList').innerHTML=filtered.length?filtered.map(r=>'<article class="comment-slide" data-comment="'+r.id+'"><div class="comment-slide-top"><b>'+esc(r.work_id)+'</b><span class="comment-state '+esc(r.status)+'">'+({visible:'منشور',hidden:'مخفي'}[r.status]||r.status)+'</span></div><small>'+esc(r.profiles?.display_name||'عضو')+' · '+new Date(r.created_at).toLocaleString('ar-IQ')+'</small><p>'+esc(r.comment_text)+'</p><div class="comment-slide-actions">'<button type="button" class="neo-admin-action danger" data-comment-delete>حذف التعليق نهائياً</button>+'</div><small class="cms-status" data-action-message></small></article>').join(''):'<div class="neo-admin-empty">لا توجد تعليقات في هذا التبويب.</div>';
  }catch(error){$('#commentModerationList').innerHTML='<div class="neo-admin-empty">تعذر تحميل التعليقات: '+esc(error.message||'خطأ في الاتصال')+'</div>';console.error('Comment queue load failed:',error)}
 }
 async function updateCommentStats(){
@@ -76,7 +76,7 @@ $('#moderationList').addEventListener('click',async e=>{
 $('#commentFilters').addEventListener('click',async e=>{const button=e.target.closest('[data-filter]');if(!button)return;commentFilter=button.dataset.filter;await refresh()});
 $('#commentModerationList').addEventListener('click',async e=>{
  e.preventDefault();
- const button=e.target.closest('button[data-comment-status],button[data-comment-delete]');
+ const button=e.target.closest('button[data-comment-delete]');
  if(!button)return;
  const card=button.closest('[data-comment]');
  if(!card)return;
@@ -90,11 +90,6 @@ $('#commentModerationList').addEventListener('click',async e=>{
     return;
    }
    await cloud.deleteComment(commentId);
-   card.remove();
-  }else{
-   // Persist the selected status first. Once confirmed by Supabase,
-   // remove this item from the moderation queue without deleting its work-page copy.
-   await cloud.moderateComment(commentId,button.dataset.commentStatus);
    card.remove();
   }
   // Refresh counters separately; a counter refresh failure must not restore the processed card.
