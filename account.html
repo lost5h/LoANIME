@@ -33,7 +33,6 @@ footer{border-top:1px solid var(--line);padding:20px 0;color:#77736b;font-size:1
 <body>
 <header><div class="wrap nav"><a class="logo" href="index.html"><b>LO</b>ANIME</a><nav class="links"><a href="index.html">الرئيسية</a><a href="category.html">المكتبة</a><a href="watchlist.html">قائمتي</a></nav></div></header>
 <main class="wrap">
-<section class="intro"><div class="eyebrow">YOUR LOANIME SPACE</div><h1>مساحتك الخاصة تبدأ هنا</h1><p>أنشئ حساباً لتحتفظ باختياراتك وتقييماتك وتعود إليها من أي جهاز.</p></section>
 <section class="account-layout" id="authLayout">
 <div class="panel">
 <h2 id="formTitle">مرحباً بعودتك</h2><p class="sub" id="formSubtitle">سجّل الدخول لمتابعة رحلتك في LOANIME.</p>
@@ -54,7 +53,7 @@ footer{border-top:1px solid var(--line);padding:20px 0;color:#77736b;font-size:1
 </aside>
 </section>
 <section class="account-state" id="accountState">
-  <div class="account-welcome"><div><span class="account-kicker">YOUR PERSONAL SPACE</span><h1>مساحتك في LOANIME</h1><p>كل ما يخص حسابك ومكتبتك في مكان واحد.</p></div><span class="account-online"><i></i> حسابك متصل</span></div>
+  <div class="account-welcome"><div><span class="account-kicker">YOUR LOANIME PROFILE</span><h1>ملفي ومساحتي</h1><p>تحكم ببياناتك وشاهد ملفك العام من واجهة واحدة.</p></div><div class="account-welcome-actions"><span class="account-online"><i></i> حسابك متصل</span><button class="account-signout account-signout-top" id="signOut" type="button"><span>↪</span> تسجيل الخروج</button><div class="message" id="accountMessage" role="status"></div></div></div>
   <section class="account-profile-card"><div class="account-profile-cover"></div><div class="account-profile-main">
     <div class="profile-head"><div class="avatar" id="avatar">L</div><div class="account-identity"><span class="account-kicker">ملفك الشخصي</span><h2 id="profileName">حساب LOANIME</h2><p id="profileEmail"></p></div></div>
     <p class="status-line" id="profileStatus">تم تسجيل الدخول بنجاح.</p>
@@ -69,16 +68,14 @@ footer{border-top:1px solid var(--line);padding:20px 0;color:#77736b;font-size:1
         <div class="account-save-row"><button type="button" id="saveProfile">حفظ التغييرات</button><span class="neo-review-message" id="profileSaveMessage" aria-live="polite"></span></div>
       </div>
     </section>
-    <div class="account-actions"><button class="account-signout" id="signOut" type="button"><span>↪</span> تسجيل الخروج</button><div class="message" id="accountMessage" role="status"></div></div>
-  </div>
   <section class="account-section account-public-profile" id="accountPublicProfile">
     <div class="account-section-heading"><div><span class="account-kicker">YOUR PUBLIC PROFILE</span><h2>ملفك الشخصي العام</h2><p>هذا ما يراه الأعضاء عند زيارة ملفك، ويُعرض هنا مباشرة.</p></div><span class="account-section-icon">✧</span></div>
     <div id="accountPublicHero" class="account-public-hero"><div class="account-public-avatar">L</div><div><h3>جارٍ تحميل ملفك الشخصي...</h3><p>نجهز مكتبتك وإحصائياتك.</p></div></div>
     <div id="accountPublicStats" class="account-public-stats"></div>
     <div class="account-public-block"><div class="account-public-block-head"><h3>مكتبتي</h3><span id="accountPublicLibraryCount"></span></div><div id="accountPublicLibrary" class="account-public-works"><p class="account-public-empty">جارٍ تحميل المكتبة...</p></div></div>
     <div class="account-public-block"><div class="account-public-block-head"><h3>سجل المشاهدة والقراءة</h3><span id="accountPublicProgressCount"></span></div><div id="accountPublicProgress" class="account-public-progress"><p class="account-public-empty">جارٍ تحميل سجل التقدم...</p></div></div>
-    <div class="account-public-block"><div class="account-public-block-head"><h3>مراجعاتي</h3><span id="accountPublicReviewCount"></span></div><div id="accountPublicReviews" class="account-public-reviews"><p class="account-public-empty">جارٍ تحميل المراجعات...</p></div></div>
   </section>
+  </div>
 </section>
 <section class="panel recovery-state" id="recoveryState" hidden>
   <div class="account-kicker">ACCOUNT SECURITY / LOANIME</div>
