@@ -351,7 +351,7 @@ async function getComments(workId) {
 async function submitComment(workId,commentText) {
   await requireReady();if(!user)throw new Error("سجّل الدخول للمشاركة في النقاش.");
   const body=String(commentText||"").trim();if(body.length<2||body.length>1000)throw new Error("التعليق يجب أن يكون بين حرفين و1000 حرف.");
-  const {data,error}=await client.from("work_comments").insert({user_id:user.id,work_id:workId,comment_text:body,status:"pending"}).select("id").single();
+  const {data,error}=await client.from("work_comments").insert({user_id:user.id,work_id:workId,comment_text:body,status:"visible"}).select("id").single();
   if(error)throw error;return data;
 }
 async function getCommentQueue() {
