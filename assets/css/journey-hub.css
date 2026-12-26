@@ -94,3 +94,69 @@ body.neo-app .account-layout{grid-template-columns:minmax(0,1.15fr) minmax(260px
  .journey-dashboard .journey-card{grid-template-columns:76px minmax(0,1fr) 12px}
  .journey-dashboard .journey-poster{width:76px;height:102px}
 }
+
+
+/* Site-wide clean link treatment: keep navigation clickable without browser underlines */
+body.neo-app a,
+body.neo-app a:link,
+body.neo-app a:visited,
+body.neo-app a:hover,
+body.neo-app a:focus,
+body.neo-app a:active{
+  text-decoration:none!important;
+  text-decoration-line:none!important;
+  text-underline-offset:0!important;
+}
+body.neo-app a *{text-decoration:none!important;text-decoration-line:none!important}
+body.neo-app a:focus-visible{outline:2px solid #70ddff!important;outline-offset:3px;border-radius:8px}
+
+/* Refined recent activity rows: title first, compact metadata chips below */
+body.neo-app .progress-recent .recent-activity{gap:9px}
+body.neo-app .progress-recent .recent-row{
+  display:flex;align-items:center;gap:14px;min-height:82px;padding:10px 12px;
+  border:1px solid #77cce52a;border-radius:17px;
+  background:linear-gradient(110deg,#111c2bdc,#101526e8 62%,#142338c9);
+  text-decoration:none!important;box-shadow:inset 0 1px #ffffff08;
+  transition:transform .2s ease,border-color .2s ease,background .2s ease,box-shadow .2s ease;
+}
+body.neo-app .progress-recent .recent-row:hover{
+  transform:translateY(-2px);border-color:#65d7ff88;
+  background:linear-gradient(110deg,#16334bdc,#172039ed 62%,#15334ac9);
+  box-shadow:0 10px 25px #0004,0 0 18px #35bdf21a;
+}
+body.neo-app .progress-recent .recent-row img,
+body.neo-app .progress-recent .recent-placeholder{
+  width:48px;height:62px;flex:0 0 48px;border-radius:10px;object-fit:cover;
+}
+body.neo-app .progress-recent .recent-row-copy{
+  display:grid;gap:8px;min-width:0;flex:1;
+}
+body.neo-app .progress-recent .recent-row-copy>b{
+  color:#f2f8ff;font-size:12px;font-weight:700;line-height:1.6;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+body.neo-app .progress-recent .recent-row-meta{
+  display:flex;align-items:center;gap:7px;flex-wrap:wrap;min-width:0;
+}
+body.neo-app .progress-recent .recent-row-meta em,
+body.neo-app .progress-recent .recent-row-meta small{
+  display:inline-flex;align-items:center;min-height:22px;padding:3px 8px;
+  border:1px solid #78cce52a;border-radius:7px;background:#6bcff00d;
+  color:#a9c6d8;font-size:9px;font-style:normal;line-height:1.4;
+}
+body.neo-app .progress-recent .recent-row-meta em{
+  color:#91e4ff;border-color:#54c9f044;background:#35bdf214;font-weight:600;
+}
+body.neo-app .progress-recent .recent-row>i{
+  flex:0 0 28px;display:grid;place-items:center;width:28px;height:28px;
+  border:1px solid #6ccfea30;border-radius:9px;background:#35bdf20d;
+  color:#91e4ff;font-size:15px;font-style:normal;transition:transform .2s;
+}
+body.neo-app .progress-recent .recent-row:hover>i{transform:translateX(-3px)}
+@media(max-width:560px){
+ body.neo-app .progress-recent .recent-row{gap:10px;min-height:74px;padding:8px}
+ body.neo-app .progress-recent .recent-row img,body.neo-app .progress-recent .recent-placeholder{width:43px;height:56px;flex-basis:43px}
+ body.neo-app .progress-recent .recent-row-copy>b{font-size:11px}
+ body.neo-app .progress-recent .recent-row-meta{gap:5px}
+ body.neo-app .progress-recent .recent-row-meta em,body.neo-app .progress-recent .recent-row-meta small{font-size:8px;padding:3px 6px}
+}
