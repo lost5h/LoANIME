@@ -195,7 +195,7 @@ body:has(#accountState) .intro{display:none}
 }
 
 /* Profile expansion: cover, privacy, favorites and achievement badges */
-.account-profile-cover{height:155px!important;background-position:center 38%!important;background-size:cover!important;background-color:#171329!important;background-image:radial-gradient(ellipse at 15% 0%,#8b53cf66,transparent 55%),linear-gradient(120deg,#171329,#102b46)!important}
+.account-profile-cover{height:155px!important;background-position:center 38%!important;background-size:cover!important;background-color:#171329!important;background-image:radial-gradient(ellipse at 15% 0%,#8b53cf66,transparent 55%),linear-gradient(120deg,#171329,#102b46)}
 .cover-picker-card{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:14px;border:1px solid #46345f;border-radius:14px;background:#100d1c}
 .cover-picker-card>div{display:grid;gap:4px}.cover-picker-card strong,.profile-privacy-box>strong,.profile-favorites-box>strong{color:#f1eaff;font-size:12px}.cover-picker-card small,.profile-favorites-box>strong small{color:#a99fbd;font-size:9px}
 .profile-privacy-box,.profile-favorites-box{padding:14px;border:1px solid #3c2d53;border-radius:14px;background:#100d1c}
@@ -204,3 +204,9 @@ body:has(#accountState) .intro{display:none}
 .favorite-choice{min-width:0}.favorite-choice input{position:absolute;opacity:0}.favorite-choice span{display:flex;align-items:center;gap:8px;padding:6px;border:1px solid #382a4d;border-radius:9px;background:#0b0915;cursor:pointer;min-width:0}.favorite-choice input:checked+span{border-color:#a66aff;background:#26183c}.favorite-choice img{width:28px;height:38px;object-fit:cover;border-radius:4px}.favorite-choice b{font-size:9px;color:#d9cbea;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .profile-badges-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:8px}.profile-badge-card{display:grid;justify-items:center;gap:5px;padding:12px 8px;border:1px solid #493461;border-radius:12px;background:linear-gradient(145deg,#211637,#100d1b);text-align:center}.profile-badge-card>span{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:#7545a633;color:#d8baff;font-size:18px}.profile-badge-card b{color:#eee2ff;font-size:10px}.profile-badge-card small{color:#9f93b1;font-size:8px;line-height:1.5}
 @media(max-width:560px){.account-profile-cover{height:115px!important}.profile-favorites-picker{grid-template-columns:1fr}}
+
+/* Isolated horizontal shelves: swipes stay inside the touched carousel. */
+.account-public-shelf{overflow:hidden;overscroll-behavior-x:contain;touch-action:pan-y}
+.account-public-works{touch-action:pan-x;overscroll-behavior-x:contain;overscroll-behavior-y:contain;pointer-events:auto;user-select:none;-webkit-user-select:none}
+.account-public-work{user-select:none;-webkit-user-drag:none}
+.account-profile-cover{background-repeat:no-repeat;background-size:cover;background-position:center 38%;transition:background-image .2s ease}
