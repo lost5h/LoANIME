@@ -15,3 +15,19 @@ button.anipm-episode:hover{border-color:var(--gold);background:#211c13;transform
 .anipm-player-wrap{margin-top:18px;border-radius:12px;overflow:hidden;box-shadow:0 16px 45px #0009;scroll-margin-top:18px}
 .anipm-footnote{padding:10px 13px;border:1px solid var(--line);border-radius:8px;background:#111}
 @media(max-width:560px){.anipm-hero{padding:17px;align-items:flex-start;flex-direction:column}.anipm-hero h2{font-size:20px}.anipm-provider{font-size:9px}.anipm-episodes{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}button.anipm-episode{min-height:66px;padding:9px;gap:8px}.anipm-episode-number{flex-basis:35px;height:35px;font-size:13px}}
+
+/* LOANIME progress tracking */
+.loanime-progress-panel{margin:0 0 28px;padding:22px;border:1px solid #39301f;background:linear-gradient(125deg,#17140f,#101010);border-radius:14px}
+.loanime-progress-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:17px}
+.loanime-progress-heading span{font:700 9px Outfit,sans-serif;letter-spacing:2px;color:#d8b56d}
+.loanime-progress-heading h2{font-size:19px;margin:3px 0}
+.loanime-progress-heading p{font-size:11px;color:#aaa296;margin:0}
+.loanime-progress-heading>a{color:#e2c786;font-size:11px;white-space:nowrap}
+.loanime-progress-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:12px;align-items:end}
+.loanime-progress-form label{display:grid;gap:6px;color:#c8bda8;font-size:11px}
+.loanime-progress-form input,.loanime-progress-form select{width:100%;min-width:0;background:#0b0b0b;border:1px solid #39352e;border-radius:7px;color:#f4f0e8;padding:10px;font:inherit;font-size:12px}
+.loanime-progress-form button{white-space:nowrap}
+#workProgressMessage{grid-column:1/-1;color:#d8b56d;font-size:11px;min-height:18px}
+.progress-hub-card small{display:block;color:#8f887c;font-size:10px;margin-top:7px}
+@media(max-width:760px){.loanime-progress-form{grid-template-columns:1fr 1fr}.loanime-progress-form button{grid-column:1/-1}.loanime-progress-heading{align-items:flex-start;flex-direction:column}}
+@media(max-width:430px){.loanime-progress-form{grid-template-columns:1fr}}
