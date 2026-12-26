@@ -25,7 +25,7 @@ create table if not exists public.user_reviews (
   rating smallint not null check (rating between 1 and 10),
   review_text text not null check (char_length(review_text) between 10 and 1600),
   contains_spoilers boolean not null default false,
-  status text not null default 'pending'
+  status text not null default 'visible'
     check (status in ('pending','visible','hidden')),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
@@ -52,25 +52,21 @@ create policy "Authors can read their own reviews"
 drop policy if exists "Members can create their own reviews" on public.user_reviews;
 create policy "Members can create their own reviews"
   on public.user_reviews for insert to authenticated
-  with check (auth.uid() = user_id and status = 'pending');
+  with check (auth.uid() = user_id and status = 'visible');
 
 drop policy if exists "Members can edit their own reviews" on public.user_reviews;
-create policy "Members can edit their own reviews"
-  on public.user_reviews for update to authenticated
-  using (auth.uid() = user_id)
-  with check (auth.uid() = user_id and status = 'pending');
-
 drop policy if exists "Admins can moderate all reviews" on public.user_reviews;
-create policy "Admins can moderate all reviews"
-  on public.user_reviews for all to authenticated
-  using (exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'admin'))
-  with check (exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'admin'));
+drop policy if exists "Admins can delete reviews" on public.user_reviews;
+create policy "Admins can delete reviews"
+  on public.user_reviews for delete to authenticated
+  using (exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'admin'));
 
 revoke all on public.user_reviews from anon, authenticated;
 grant select on public.user_reviews to anon, authenticated;
 -- PostgREST upsert checks table-level INSERT/UPDATE privileges for the conflict path.
 -- RLS policies above still restrict members to their own pending reviews.
-grant insert, update on public.user_reviews to authenticated;
+grant insert on public.user_reviews to authenticated;
+revoke update on public.user_reviews from anon, authenticated;
 grant delete on public.user_reviews to authenticated;
 grant usage, select on sequence public.user_reviews_id_seq to authenticated;
 
