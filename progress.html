@@ -46,7 +46,7 @@ function render(){
   const w=works.find(x=>x.id===p.work_id);
   const title=w?.titleAr||p.work_id,image=w?.image||'';
   const kind=['reading'].includes(p.status)||['manga','manhwa'].includes(w?.type)?'الفصل':'الحلقة';
-  const val=Number(p.progress_value)||0;const totalMatch=String(p.progress_label||'').match(/من\\s*(\\d+)/);const total=totalMatch?Number(totalMatch[1]):0;const percent=total?Math.min(100,Math.round(val/total*100)):(p.status==='completed'?100:0);
+  const val=Number(p.progress_value)||0;const totalMatch=String(p.progress_label||'').match(/من\s*(\d+)/);const total=totalMatch?Number(totalMatch[1]):0;const percent=total?Math.min(100,Math.round(val/total*100)):(p.status==='completed'?100:0);
   return '<article class="progress-hub-card">'+(image?'<img loading="lazy" src="'+esc(image)+'" alt="'+esc(title)+'">':'')+'<div class="progress-hub-card-body"><h3>'+esc(title)+'</h3><p>'+esc(labels[p.status]||p.status)+'</p>'+(val?'<p>آخر '+kind+': '+val+(total?' من '+total:'')+'</p>':'<p>لم يبدأ التقدم بعد</p>')+'<div class="progress-hub-meter"><i style="width:'+percent+'%"></i></div><small>'+percent+'% من التقدم</small>'+(p.progress_label?'<p>'+esc(p.progress_label)+'</p>':'')+'<small>آخر تحديث: '+esc(new Date(p.updated_at||Date.now()).toLocaleDateString('ar-IQ'))+'</small>'+'<a href="work.html?id='+encodeURIComponent(p.work_id)+'">تحديث التقدم ←</a></div></article>';
  }).join(''):'<div class="neo-admin-empty" style="grid-column:1/-1">لا توجد أعمال في هذه الحالة بعد. افتح صفحة أي عمل واختر حالته لإضافته إلى سجل تقدمك.</div>';
 }
