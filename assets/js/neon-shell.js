@@ -23,7 +23,7 @@ document.querySelectorAll('main .grid,main .articles,main .character-grid').forE
 document.querySelectorAll('main .card,main .item,main .story,main .character').forEach(el=>el.classList.add('neo-content-card'));
 document.querySelectorAll('main .section-head').forEach(el=>el.classList.add('neo-section-head'));
 const footer=document.querySelector('footer');if(footer)footer.classList.add('neo-footer');
-const journeyStyle=document.createElement('link');journeyStyle.rel='stylesheet';journeyStyle.href='/assets/css/journey-hub.css?v=2';document.head.append(journeyStyle);
-const journeyScript=document.createElement('script');journeyScript.src='/assets/js/journey-hub.js?v=2';journeyScript.defer=true;document.body.append(journeyScript);
+const journeyStyle=document.createElement('link');journeyStyle.rel='stylesheet';journeyStyle.href='/assets/css/journey-hub.css?v=3';document.head.append(journeyStyle);
+const journeyScript=document.createElement('script');journeyScript.src='/assets/js/journey-hub.js?v=3';journeyScript.defer=true;document.body.append(journeyScript);
 
 })();
