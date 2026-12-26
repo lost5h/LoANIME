@@ -9,7 +9,7 @@ const rules=[
 {id:'tracker',icon:'◷',title:'مواظب',description:'سجلت تقدمك في 5 أعمال.',test:x=>x.tracked>=5}
 ];
 window.LOANIME_ACHIEVEMENTS={evaluate({library=[],progress=[],works=[]}={}){
-const map=new Map(works.map(w=>[String(w.id),w])),typeOf=id=>{const t=String(map.get(String(id))?.type||'').toLowerCase();if(t==='anime'||String(id).startsWith('anilist-'))return 'anime';if(t==='manga')return 'manga';if(t==='manhwa')return 'manhwa';if(t==='manhua')return 'manhua';if(t==='cinema')return 'cinema';return t||'other'};
+const map=new Map(works.map(w=>[String(w.id),w])),typeOf=id=>{const work=map.get(String(id))||{},t=String(work.type||'').toLowerCase(),format=String(work.format||'').toLowerCase();if(t==='anime'||String(id).startsWith('anilist-'))return 'anime';if(t==='manga'&&format.includes('manhwa'))return 'manhwa';if(t==='manga'&&format.includes('manhua'))return 'manhua';if(t==='manga')return 'manga';if(t==='manhwa')return 'manhwa';if(t==='manhua')return 'manhua';if(t==='cinema')return 'cinema';return t||'other'};
 const episodes=progress.filter(p=>typeOf(p.work_id)==='anime').reduce((s,p)=>s+Math.max(0,Number(p.progress_value)||0),0);
 const state={library:library.length,completed:progress.filter(p=>p.status==='completed').length,episodes,tracked:progress.length,types:new Set([...library.map(x=>x.work_id),...progress.map(x=>x.work_id)].map(typeOf)).size};
 return rules.map(r=>({...r,unlocked:!!r.test(state)}));
