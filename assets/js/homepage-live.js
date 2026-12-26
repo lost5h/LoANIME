@@ -20,7 +20,8 @@ async function ani(query, variables = {}) {
 }
 async function getAnime(sort, count, season) {
  const seasonFilter = season ? ',season:$season,seasonYear:$year' : '';
- const query = 'query($season:MediaSeason,$year:Int){Page(page:1,perPage:'+count+'){media(type:ANIME,isAdult:false,sort:'+sort+seasonFilter+'){id title{romaji english native} coverImage{extraLarge large} bannerImage averageScore popularity seasonYear format episodes}}}';
+ const variableDefs = season ? '($season:MediaSeason,$year:Int)' : '';
+ const query = 'query'+variableDefs+'{Page(page:1,perPage:'+count+'){media(type:ANIME,isAdult:false,sort:'+sort+seasonFilter+'){id title{romaji english native} coverImage{extraLarge large} bannerImage averageScore popularity seasonYear format episodes}}}';
  const vars = season ? {season:season.season,year:season.year} : {};
  return (await ani(query,vars)).Page.media || [];
 }
