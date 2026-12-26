@@ -12,7 +12,8 @@ export async function onRequestPost({ request, env }) {
     return json({ error: "Provide 1–40 text strings, each up to 5000 characters." }, 400);
   }
   const params = new URLSearchParams();
-  params.set("target_lang", "AR");
+  const targetLang = body?.targetLang === "EN" ? "EN" : "AR";
+  params.set("target_lang", targetLang);
   params.set("preserve_formatting", "1");
   for (const text of texts) params.append("text", text);
   try {
