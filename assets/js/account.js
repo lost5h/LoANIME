@@ -92,6 +92,7 @@ async function loadAccountPublicProfile(user) {
     id, titleAr:String(id).startsWith("anilist-") ? "عمل من AniList" : "عمل من المكتبة",
     title:String(id), image:"", type:String(id).startsWith("anilist-") ? "anime" : "other"
   };
+  const workUrl=(id,work)=>String(id).startsWith("anilist-")&&["manga","manhwa","manhua"].includes(String(work?.type||"").toLowerCase())?"work.html?type=manhwa&id="+encodeURIComponent(String(id).slice(7)):String(id).startsWith("anilist-")?"anime.html?anilist="+encodeURIComponent(String(id).slice(7)):"work.html?id="+encodeURIComponent(id);
   const name = profile.display_name || user.user_metadata?.display_name || "عضو LOANIME";
   $("#accountCover").style.backgroundImage = profile.cover_url ? 'linear-gradient(90deg,#08071188,#08071122),url("'+escapeHTML(profile.cover_url)+'")' : "";
   $("#libraryPublicToggle").checked = profile.library_public !== false;
@@ -111,7 +112,7 @@ async function loadAccountPublicProfile(user) {
   $("#accountPublicStats").innerHTML = stats.map(([value,label]) => '<div class="account-public-stat"><strong>'+value+'</strong><span>'+label+'</span></div>').join("");
   const favorites = Array.isArray(profile.favorite_work_ids) ? profile.favorite_work_ids : [];
   $("#accountPublicFavoritesCount").textContent = favorites.length+" أعمال";
-  $("#accountPublicFavorites").innerHTML = favorites.length ? favorites.map(id=>{const w=info(id),url=String(id).startsWith("anilist-")?"anime.html?anilist="+encodeURIComponent(String(id).slice(7)):"work.html?id="+encodeURIComponent(id);return '<a class="account-public-work" href="'+url+'">'+(w.image?'<img loading="lazy" src="'+escapeHTML(w.image)+'" alt="">':'<div class="account-public-placeholder">LO</div>')+'<span>'+escapeHTML(w.titleAr||w.title||id)+'</span></a>'}).join("") : '<p class="account-public-empty">اختر أعمالك المفضلة من محرر الملف الشخصي.</p>';
+  $("#accountPublicFavorites").innerHTML = favorites.length ? favorites.map(id=>{const w=info(id),url=workUrl(id,w);return '<a class="account-public-work" href="'+url+'">'+(w.image?'<img loading="lazy" src="'+escapeHTML(w.image)+'" alt="">':'<div class="account-public-placeholder">LO</div>')+'<span>'+escapeHTML(w.titleAr||w.title||id)+'</span></a>'}).join("") : '<p class="account-public-empty">اختر أعمالك المفضلة من محرر الملف الشخصي.</p>';
   const badges = window.LOANIME_ACHIEVEMENTS?.evaluate({library:activity.library||[],progress,works:[...works.values()]})||[];
   $("#accountPublicBadges").innerHTML = badges.filter(x=>x.unlocked).map(x=>'<div class="profile-badge-card"><span>'+x.icon+'</span><b>'+escapeHTML(x.title)+'</b><small>'+escapeHTML(x.description)+'</small></div>').join("")||'<p class="account-public-empty">ابدأ بإضافة الأعمال وتسجيل تقدمك لفتح أول شارة.</p>';
   const favoritePicker=$("#profileFavoritesPicker");
@@ -119,7 +120,7 @@ async function loadAccountPublicProfile(user) {
   const library = activity.library || [];
   $("#accountPublicLibraryCount").textContent = library.length+" عمل";
   $("#accountPublicLibrary").innerHTML = library.length ? library.map(row => {
-    const work = info(row.work_id), url = String(row.work_id).startsWith("anilist-") ? "anime.html?anilist="+encodeURIComponent(String(row.work_id).slice(7)) : "work.html?id="+encodeURIComponent(row.work_id);
+    const work = info(row.work_id), url = workUrl(row.work_id,work);
     return '<a class="account-public-work" href="'+url+'">'+(work.image?'<img loading="lazy" src="'+escapeHTML(work.image)+'" alt="">':'<div class="account-public-placeholder">LO</div>')+'<span>'+escapeHTML(work.titleAr || work.title || row.work_id)+'</span></a>';
   }).join("") : '<p class="account-public-empty">لم تضف أعمالاً إلى مكتبتك بعد.</p>';
   const labels = {watching:"يشاهده حالياً",reading:"يقرأه حالياً",completed:"مكتمل",paused:"متوقف مؤقتاً",planned:"ضمن خطته"};
@@ -128,7 +129,7 @@ async function loadAccountPublicProfile(user) {
     const work=info(row.work_id), value=Number(row.progress_value)||0, total=Number(work.episodes||work.chapters)||0;
     const percent=total?Math.min(100,Math.round(value/total*100)):(row.status==="completed"?100:0);
     const unit=["manga","MANGA"].includes(work.type)?"فصل":"حلقة";
-    const url=String(row.work_id).startsWith("anilist-")?"anime.html?anilist="+encodeURIComponent(String(row.work_id).slice(7)):"work.html?id="+encodeURIComponent(row.work_id);
+    const url=workUrl(row.work_id,work);
     return '<article class="account-public-progress-row">'+(work.image?'<img src="'+escapeHTML(work.image)+'" alt="">':'<div class="account-public-placeholder">LO</div>')+'<div><b><a href="'+url+'">'+escapeHTML(work.titleAr||work.title||row.work_id)+'</a></b><small>'+escapeHTML(labels[row.status]||row.status)+' · '+value+' '+unit+(total?' من '+total:'')+'</small><div class="account-public-meter"><i style="width:'+percent+'%"></i></div></div></article>';
   }).join("") : '<p class="account-public-empty">لم تسجل تقدماً في المشاهدة أو القراءة بعد.</p>';
 }
