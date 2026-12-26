@@ -57,9 +57,10 @@ create policy "Members can create their own reviews"
 drop policy if exists "Members can edit their own reviews" on public.user_reviews;
 drop policy if exists "Admins can moderate all reviews" on public.user_reviews;
 drop policy if exists "Admins can delete reviews" on public.user_reviews;
-create policy "Admins can delete reviews"
+drop policy if exists "Authors or admins delete reviews" on public.user_reviews;
+create policy "Authors or admins delete reviews"
   on public.user_reviews for delete to authenticated
-  using (exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'admin'));
+  using (auth.uid() = user_id or exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'admin'));
 
 revoke all on public.user_reviews from anon, authenticated;
 grant select on public.user_reviews to anon, authenticated;
