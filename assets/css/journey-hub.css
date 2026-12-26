@@ -35,3 +35,33 @@ body.neo-app .neo-content-card:hover img,body.neo-app .library-card:hover img{tr
 @media(max-width:760px){body.neo-app>main{width:calc(100% - 28px)!important;margin:0 auto!important;padding:14px 0 34px!important}.neo-sidebar{transform:translateX(-105%);transition:transform .25s ease;box-shadow:18px 0 45px #0008}.neo-sidebar.open{transform:translateX(0)}.neo-topbar{top:6px;margin-bottom:18px;padding:8px 10px}.journey-hub{gap:12px}.journey-panel{padding:13px;border-radius:17px}.journey-head{align-items:flex-start}.journey-head p{max-width:240px}.journey-track{grid-auto-columns:minmax(210px,82vw);gap:9px}.journey-card{grid-template-columns:72px minmax(0,1fr) 12px}.journey-poster{width:72px;height:96px}}
 @media(max-width:420px){.journey-head{flex-direction:column;gap:6px}.journey-head>a{align-self:flex-start}.journey-track{grid-auto-columns:88vw}.journey-card{padding:8px}}
 @media(prefers-reduced-motion:reduce){.journey-card,body.neo-app .neo-content-card{transition:none!important}}
+
+/* Consistent glass cards and responsive grids across every section */
+body.neo-app{overflow-x:hidden!important}
+body.neo-app .neo-content-card,body.neo-app main .card,body.neo-app .account-section,body.neo-app .account-profile-card,body.neo-app .detail-tab,body.neo-app .loanime-progress-panel,body.neo-app .overview-box,body.neo-app .community-box,body.neo-app .season-card,body.neo-app .shortcut,body.neo-app .library-card,body.neo-app .member-stat,body.neo-app .progress-stat-grid>article,body.neo-app .release-day,body.neo-app .neo-community,body.neo-app .progress-panel{background-color:#121b2bd9!important;border-color:#7bdfff26!important;backdrop-filter:blur(16px) saturate(135%);-webkit-backdrop-filter:blur(16px) saturate(135%);box-shadow:0 12px 32px #0003,inset 0 1px #ffffff08}
+body.neo-app .detail-tab:hover,body.neo-app .season-card:hover,body.neo-app .shortcut:hover,body.neo-app .account-section:hover,body.neo-app .library-card:hover{border-color:#70dfff88!important;box-shadow:0 16px 36px #0005,0 0 22px #4ccfff18!important}
+body.neo-app main .grid,body.neo-app main .neo-content-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr))!important;gap:clamp(10px,1.5vw,18px)!important}
+body.neo-app .episodes{grid-template-columns:repeat(auto-fill,minmax(min(100%,155px),1fr))!important}
+body.neo-app .season-group-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr))!important}
+body.neo-app .detail-tabs{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))!important}
+body.neo-app .member-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+body.neo-app .account-layout{grid-template-columns:minmax(0,1.15fr) minmax(260px,.85fr)}
+@media(max-width:760px){
+ body.neo-app .member-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ body.neo-app .account-layout{grid-template-columns:minmax(0,1fr)}
+ body.neo-app .account-content-grid{grid-template-columns:minmax(0,1fr)!important}
+ body.neo-app main .grid,body.neo-app main .neo-content-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ body.neo-app .detail-tabs{grid-template-columns:minmax(0,1fr)!important}
+ body.neo-app .season-group-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ body.neo-app .hero{grid-template-columns:112px minmax(0,1fr)!important}
+ body.neo-app .episodes{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ body.neo-app .neo-top-actions{min-width:0}
+ body.neo-app .neo-topbar{gap:8px}
+}
+@media(max-width:390px){
+ body.neo-app main .grid,body.neo-app main .neo-content-grid{grid-template-columns:minmax(0,1fr)!important}
+ body.neo-app .season-group-grid{grid-template-columns:minmax(0,1fr)!important}
+ body.neo-app .member-profile{align-items:flex-start;flex-direction:column}
+ body.neo-app .member-stats{gap:8px}
+ body.neo-app .neo-crumb{font-size:9px;letter-spacing:.6px}
+}
