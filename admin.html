@@ -18,7 +18,7 @@
 <div class="cms-actions cms-wide"><button class="cms-btn" id="saveCatalog" type="submit">حفظ العمل</button><button class="cms-btn secondary" id="resetCatalog" type="button">تفريغ النموذج</button></div><div class="cms-status cms-wide" id="catalogMessage" aria-live="polite"></div></form></section>
 <section class="neo-admin-section"><h2>كتالوج الأعمال المدار من الموقع</h2><p style="color:#91b0c6;font-size:11px">هذه الأعمال تحفظ في Supabase ولا تتطلب تعديل ملفات GitHub. تظهر في صفحات الكتالوج بعد تطبيق التحديث وربط مزامنة الكتالوج.</p><div id="catalogItems" class="cms-list"></div></section>
 <section class="neo-admin-section"><h2>مراجعات الأعضاء (الحذف فقط)</h2><div id="moderationList"></div></section>
-<section class="neo-admin-section"><h2>إدارة تعليقات الأعمال</h2><p class="cms-status">التعليقات تُنشر تلقائياً عند إرسالها. صلاحية الإدارة هنا تقتصر على حذف التعليقات نهائياً.</p><div class="comment-filter" id="commentFilters"><button type="button" data-filter="visible" class="active">المنشورة</button><button type="button" data-filter="hidden">المخفية</button><button type="button" data-filter="all">الكل</button></div><div id="commentModerationList" class="comment-slider" aria-live="polite"></div></section>
+<section class="neo-admin-section"><h2>إدارة تعليقات الأعمال</h2><p class="cms-status">التعليقات تُنشر تلقائياً عند إرسالها. يمكنك الاطلاع على النقاشات هنا؛ حذف التعليقات متاح لصاحب التعليق من صفحة العمل فقط.</p><div class="comment-filter" id="commentFilters"><button type="button" data-filter="visible" class="active">المنشورة</button><button type="button" data-filter="hidden">المخفية</button><button type="button" data-filter="all">الكل</button></div><div id="commentModerationList" class="comment-slider" aria-live="polite"></div></section>
 </div></div></main>
 <script src="data.js"></script><script src="assets/js/supabase-config.js"></script><script type="module">
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -36,7 +36,7 @@ async function refresh(){
   const comments=await cloud.getCommentQueue();
   const filtered=comments.filter(r=>commentFilter==='all'||r.status===commentFilter);
   $('#commentFilters').querySelectorAll('[data-filter]').forEach(btn=>btn.classList.toggle('active',btn.dataset.filter===commentFilter));
-  $('#commentModerationList').innerHTML=filtered.length?filtered.map(r=>'<article class="comment-slide" data-comment="'+r.id+'"><div class="comment-slide-top"><b>'+esc(r.work_id)+'</b><span class="comment-state '+esc(r.status)+'">'+({visible:'منشور',hidden:'مخفي'}[r.status]||r.status)+'</span></div><small>'+esc(r.profiles?.display_name||'عضو')+' · '+new Date(r.created_at).toLocaleString('ar-IQ')+'</small><p>'+esc(r.comment_text)+'</p><div class="comment-slide-actions"><button type="button" class="neo-admin-action danger" data-comment-delete>حذف التعليق نهائياً</button></div><small class="cms-status" data-action-message></small></article>').join(''):'<div class="neo-admin-empty">لا توجد تعليقات في هذا التبويب.</div>';
+  $('#commentModerationList').innerHTML=filtered.length?filtered.map(r=>'<article class="comment-slide" data-comment="'+r.id+'"><div class="comment-slide-top"><b>'+esc(r.work_id)+'</b><span class="comment-state '+esc(r.status)+'">'+({visible:'منشور',hidden:'مخفي'}[r.status]||r.status)+'</span></div><small>'+esc(r.profiles?.display_name||'عضو')+' · '+new Date(r.created_at).toLocaleString('ar-IQ')+'</small><p>'+esc(r.comment_text)+'</p><small class="cms-status" data-action-message></small></article>').join(''):'<div class="neo-admin-empty">لا توجد تعليقات في هذا التبويب.</div>';
  }catch(error){$('#commentModerationList').innerHTML='<div class="neo-admin-empty">تعذر تحميل التعليقات: '+esc(error.message||'خطأ في الاتصال')+'</div>';console.error('Comment queue load failed:',error)}
 }
 async function updateCommentStats(){
@@ -65,34 +65,5 @@ $('#moderationList').addEventListener('click',async e=>{
  }catch(error){alert(error?.message||'تعذر حذف المراجعة.');button.disabled=false;console.error('Review delete failed:',error)}
 });
 $('#commentFilters').addEventListener('click',async e=>{const button=e.target.closest('[data-filter]');if(!button)return;commentFilter=button.dataset.filter;await refresh()});
-$('#commentModerationList').addEventListener('click',async e=>{
- e.preventDefault();
- const button=e.target.closest('button[data-comment-delete]');
- if(!button)return;
- const card=button.closest('[data-comment]');
- if(!card)return;
- const message=card.querySelector('[data-action-message]');
- const commentId=card.dataset.comment;
- card.querySelectorAll('button').forEach(item=>item.disabled=true);
- try{
-  if(button.hasAttribute('data-comment-delete')){
-   if(!confirm('هل تريد حذف هذا التعليق المنشور نهائياً من العمل وقاعدة البيانات؟')){
-    card.querySelectorAll('button').forEach(item=>item.disabled=false);
-    return;
-   }
-   await cloud.deleteComment(commentId);
-   card.remove();
-  }
-  // Refresh counters separately; a counter refresh failure must not restore the processed card.
-  updateCommentStats().catch(error=>console.warn('Comment stats refresh failed:',error));
-  if(!$('#commentModerationList').querySelector('[data-comment]')){
-   $('#commentModerationList').innerHTML='<div class="neo-admin-empty">لا توجد تعليقات في هذا التبويب.</div>';
-  }
- }catch(error){
-  if(message)message.textContent='لم تنجح العملية: '+(error?.message||'خطأ غير معروف');
-  card.querySelectorAll('button').forEach(item=>item.disabled=false);
-  console.error('Comment moderation action failed:',error);
- }
-});
 boot();
 </script><script src="assets/js/experience.js"></script><script src="assets/js/neon-shell.js"></script></body></html>
