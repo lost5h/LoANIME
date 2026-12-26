@@ -49,7 +49,7 @@ using (
 drop policy if exists "Members submit comments" on public.work_comments;
 create policy "Members submit comments"
 on public.work_comments for insert to authenticated
-with check(auth.uid()=user_id and status='pending');
+with check(auth.uid()=user_id and status='visible');
 
 drop policy if exists "Admins moderate comments" on public.work_comments;
 create policy "Admins moderate comments"
