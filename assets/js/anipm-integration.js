@@ -123,7 +123,7 @@
       playerWrap.hidden = false;
       playerWrap.innerHTML = '<iframe title="مشغّل ani.pm — الحلقة ' + esc(number) + '" src="' + esc(url.href) + '" allow="autoplay; fullscreen; picture-in-picture; encrypted-media; screen-wake-lock" allowfullscreen loading="lazy"></iframe>';
       playerWrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      if (typeof window.LOANIME_PROGRESS_TRACKER === 'function') window.LOANIME_PROGRESS_TRACKER(Number(number));
+      if (typeof window.LOANIME_PROGRESS_TRACKER === 'function') window.LOANIME_PROGRESS_TRACKER(Number(number), episodes._items.length);
       status.textContent = 'يتم فتح الحلقة ' + number + ' (' + 'ترجمة عربية مع الصوت الياباني' + '). إذا لم تتوفر ترجمة عربية لهذه الحلقة فقد يعرض المشغّل الترجمة الإنجليزية كبديل.';
     });
     search();
