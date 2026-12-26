@@ -193,7 +193,7 @@ async function updateProfile(values) {
     bio: String(values.bio || "").trim().slice(0,240),
     avatar_url: String(values.avatar_url || "").trim().slice(0,500),
     cover_url: String(values.cover_url || "").trim().slice(0,700),
-    favorite_work_ids: [...new Set((Array.isArray(values.favorite_work_ids)?values.favorite_work_ids:[]).map(x=>String(x).trim()).filter(Boolean))].slice(0,6),
+    favorite_work_ids: [...new Set((Array.isArray(values.favorite_work_ids)?values.favorite_work_ids:[]).map(x=>String(x).trim()).filter(Boolean))],
     library_public: values.library_public !== false,
     progress_public: values.progress_public !== false,
     updated_at: new Date().toISOString()
@@ -276,7 +276,7 @@ async function toggleFavorite(workId) {
   if(!user)throw new Error("سجّل الدخول لإضافة الأعمال إلى مفضلتك.");
   const current=await getFavoriteIds(user.id),id=String(workId||"").trim();
   if(!id)throw new Error("معرّف العمل غير صحيح.");
-  const next=current.includes(id)?current.filter(x=>x!==id):[...current,id].slice(-6);
+  const next=current.includes(id)?current.filter(x=>x!==id):[...current,id];
   const {error}=await client.from("profiles").update({favorite_work_ids:next,updated_at:new Date().toISOString()}).eq("id",user.id);
   if(error)throw error;
   emit();
