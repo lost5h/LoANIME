@@ -177,7 +177,12 @@ async function getProfile() {
   const { data, error } = await client.from("profiles")
     .select("id,display_name,bio,avatar_url,cover_url,favorite_work_ids,library_public,progress_public,role,created_at")
     .eq("id", user.id).maybeSingle();
-  if (error) throw error;
+  if (error) {
+    if(error.code!=="42703"&&!/column .* does not exist/i.test(error.message||""))throw error;
+    const legacy=await client.from("profiles").select("id,display_name,bio,avatar_url,role,created_at").eq("id",user.id).maybeSingle();
+    if(legacy.error)throw legacy.error;
+    return {...(legacy.data||{}),cover_url:"",favorite_work_ids:[],library_public:true,progress_public:true};
+  }
   return data;
 }
 async function updateProfile(values) {
@@ -236,7 +241,12 @@ async function getPublicProfile(profileId) {
   const {data,error}=await client.from("profiles")
     .select("id,display_name,bio,avatar_url,cover_url,favorite_work_ids,library_public,progress_public,created_at")
     .eq("id",profileId).maybeSingle();
-  if(error) throw error;
+  if(error){
+    if(error.code!=="42703"&&!/column .* does not exist/i.test(error.message||""))throw error;
+    const legacy=await client.from("profiles").select("id,display_name,bio,avatar_url,created_at").eq("id",profileId).maybeSingle();
+    if(legacy.error)throw legacy.error;
+    return {...(legacy.data||{}),cover_url:"",favorite_work_ids:[],library_public:true,progress_public:true};
+  }
   return data;
 }
 async function getMemberActivity(profileId) {
