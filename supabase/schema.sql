@@ -30,6 +30,8 @@ create table if not exists public.user_preferences (
 
 alter table public.profiles enable row level security;
 alter table public.user_library enable row level security;
+drop policy if exists "Public can view member libraries" on public.user_library;
+create policy "Public can view member libraries" on public.user_library for select to anon, authenticated using (true);
 alter table public.user_preferences enable row level security;
 
 drop policy if exists "Users can read their own profile" on public.profiles;
