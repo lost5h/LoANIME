@@ -8,7 +8,7 @@
 <body>
 <header><div class="wrap nav"><a class="logo" href="index.html"><b>LO</b>ANIME</a><nav class="links"><a href="index.html">الرئيسية</a><a href="category.html">المكتبة</a><a href="watchlist.html">قائمتي</a><a href="progress.html">تقدمي</a></nav></div></header>
 <main class="wrap">
-<section class="neo-page-hero"><div class="eyebrow">YOUR TRACKING SPACE / LOANIME</div><h1>متابعة المشاهدة والقراءة</h1><p>كل الأعمال التي تتابعها أو تخطط لها أو أكملتها، في مكان واحد.</p></section>
+<section class="neo-page-hero"><div class="eyebrow">YOUR TRACKING SPACE / LOANIME</div><h1>متابعة المشاهدة والقراءة</h1><p>سجل موحّد لحلقات المشاهدة وفصول القراءة وحالات جميع أعمالك.</p></section>
 <section id="progressHub" class="neo-admin-section">
 <div class="neo-admin-grid">
 <div class="neo-admin-stat"><small>أتابعها حالياً</small><strong id="countActive">0</strong></div>
@@ -47,7 +47,7 @@ function render(){
   const title=w?.titleAr||p.work_id,image=w?.image||'';
   const kind=['reading'].includes(p.status)||['manga','manhwa'].includes(w?.type)?'الفصل':'الحلقة';
   const val=Number(p.progress_value)||0;
-  return '<article class="progress-hub-card">'+(image?'<img loading="lazy" src="'+esc(image)+'" alt="'+esc(title)+'">':'')+'<div class="progress-hub-card-body"><h3>'+esc(title)+'</h3><p>'+esc(labels[p.status]||p.status)+'</p>'+(val?'<p>آخر '+kind+': '+val+'</p>':'<p>لم تسجل رقماً بعد</p>')+(p.progress_label?'<p>'+esc(p.progress_label)+'</p>':'')+'<a href="work.html?id='+encodeURIComponent(p.work_id)+'">تحديث التقدم ←</a></div></article>';
+  return '<article class="progress-hub-card">'+(image?'<img loading="lazy" src="'+esc(image)+'" alt="'+esc(title)+'">':'')+'<div class="progress-hub-card-body"><h3>'+esc(title)+'</h3><p>'+esc(labels[p.status]||p.status)+'</p>'+(val?'<p>آخر '+kind+': '+val+'</p>':'<p>لم تسجل رقماً بعد</p>')+(p.progress_label?'<p>'+esc(p.progress_label)+'</p>':'')+'<small>آخر تحديث: '+esc(new Date(p.updated_at||Date.now()).toLocaleDateString('ar-IQ'))+'</small>'+'<a href="work.html?id='+encodeURIComponent(p.work_id)+'">تحديث التقدم ←</a></div></article>';
  }).join(''):'<div class="neo-admin-empty" style="grid-column:1/-1">لا توجد أعمال في هذه الحالة بعد. افتح صفحة أي عمل واختر حالته لإضافته إلى سجل تقدمك.</div>';
 }
 $('#progressFilter').addEventListener('change',render);
