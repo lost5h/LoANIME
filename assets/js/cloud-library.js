@@ -344,7 +344,7 @@ async function attachCommentProfiles(rows) {
 }
 async function getComments(workId) {
   await requireReady();
-  const {data,error}=await client.from("work_comments").select("id,user_id,work_id,comment_text,status,created_at").eq("work_id",workId).order("created_at",{ascending:false}).order("id",{ascending:false}).range(0,199);
+  const {data,error}=await client.from("work_comments").select("id,user_id,work_id,comment_text,status,created_at").eq("work_id",workId).eq("status","visible").order("created_at",{ascending:false}).order("id",{ascending:false}).range(0,199);
   if(error)throw error;
   return attachCommentProfiles(data||[]);
 }
@@ -366,14 +366,6 @@ async function getCommentQueue() {
     if(from>=5000)break;
   }
   return attachCommentProfiles(rows);
-}
-async function moderateComment(id,status) {
-  await requireReady();if(!(await isAdmin()))throw new Error("لا تملك صلاحية الإدارة.");
-  if(!["pending","visible","hidden"].includes(status))throw new Error("حالة غير صالحة.");
-  const {data,error}=await client.from("work_comments").update({status,updated_at:new Date().toISOString()}).eq("id",id).select("id,status").maybeSingle();
-  if(error)throw error;
-  if(!data)throw new Error("لم يتغير التعليق. تحقق من صلاحيات Supabase وسياسة الإدارة.");
-  return data;
 }
 async function deleteComment(id) {
   await requireReady();if(!(await isAdmin()))throw new Error("لا تملك صلاحية الإدارة.");
@@ -397,5 +389,5 @@ window.LOANIME_CLOUD = {
   isSignedIn: async () => { await requireReady(); return !!user; },
   getSavedIds, getRatings, toggleSaved, removeSaved, setRating,
   getProfile, updateProfile, isAdmin, getReviews, submitReview, getPublicProfile, getMemberReviews, getModerationQueue, moderateReview, deleteReview,
-  getCatalog, saveCatalogItem, deleteCatalogItem, getProgress, getAllProgress, saveProgress, followMember, unfollowMember, getFollowInfo, getComments, submitComment, getCommentQueue, moderateComment, deleteComment
+  getCatalog, saveCatalogItem, deleteCatalogItem, getProgress, getAllProgress, saveProgress, followMember, unfollowMember, getFollowInfo, getComments, submitComment, getCommentQueue, deleteComment
 };
