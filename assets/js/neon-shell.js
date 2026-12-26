@@ -1,4 +1,5 @@
 (()=>{'use strict';
+if(!window.LOANIME_AIRING_ALERTS){const alertScript=document.createElement('script');alertScript.src='/assets/js/airing-alerts.js';alertScript.async=true;document.head.append(alertScript)}
 const rawPath=location.pathname.split('/').filter(Boolean).pop()||'index.html';
 const normalizePath=value=>String(value||'').toLowerCase().replace('.html','').replace('.htm','');
 const path=normalizePath(rawPath);
