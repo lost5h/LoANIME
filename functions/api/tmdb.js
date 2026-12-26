@@ -10,7 +10,7 @@ export async function onRequestGet({request,env}) {
   if(kind==='search'){
    if(!query)return Response.json({results:[],total_pages:0});
    data=await fetchJson('/search/multi?query='+encodeURIComponent(query)+'&include_adult=false&language=ar-IQ&page='+page);
-   data.results=(data.results||[]).filter(x=>x.media_type==='movie'||x.media_type==='tv');
+   data.results=(data.results||[]).filter(x=>(x.media_type==='movie'||x.media_type==='tv')&&(media==='all'||x.media_type===media));
   }else if(kind==='popular'||kind==='top'){
    const types=media==='all'?['movie','tv']:[media];
    const results=await Promise.all(types.map(t=>fetchJson('/'+t+'/'+(kind==='top'?'top_rated':'popular')+'?language=ar-IQ&page='+page)));
