@@ -1,5 +1,5 @@
--- LOANIME comment and moderation repair.
--- Apply once in Supabase SQL Editor. Comments are append-only records; no one-comment-per-user/work uniqueness.
+-- LOANIME comment repair.
+-- Members publish directly and may delete their own comments; admins may delete any comment.
 
 alter table public.work_comments
   add column if not exists updated_at timestamptz not null default now();
@@ -52,20 +52,19 @@ on public.work_comments for insert to authenticated
 with check(auth.uid()=user_id and status='visible');
 
 drop policy if exists "Admins moderate comments" on public.work_comments;
-create policy "Admins moderate comments"
-on public.work_comments for update to authenticated
-using(exists(select 1 from public.profiles p where p.id=auth.uid() and p.role='admin'))
-with check(exists(select 1 from public.profiles p where p.id=auth.uid() and p.role='admin'));
+revoke update on public.work_comments from anon, authenticated;
 
 drop policy if exists "Admins delete published comments" on public.work_comments;
 drop policy if exists "Admins delete comments" on public.work_comments;
-create policy "Admins delete comments"
+drop policy if exists "Authors or admins delete comments" on public.work_comments;
+create policy "Authors or admins delete comments"
 on public.work_comments for delete to authenticated
 using (
-  exists(select 1 from public.profiles p where p.id=auth.uid() and p.role='admin')
+  user_id=auth.uid()
+  or exists(select 1 from public.profiles p where p.id=auth.uid() and p.role='admin')
 );
 
 grant select on public.work_comments to anon, authenticated;
-grant insert, update, delete on public.work_comments to authenticated;
+grant insert, delete on public.work_comments to authenticated;
 grant usage, select on sequence public.work_comments_id_seq to authenticated;
 notify pgrst, 'reload schema';
