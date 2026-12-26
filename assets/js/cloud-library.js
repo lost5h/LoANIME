@@ -175,7 +175,7 @@ async function getProfile() {
   await requireReady();
   if (!user) return null;
   const { data, error } = await client.from("profiles")
-    .select("id,display_name,bio,avatar_url,role,created_at")
+    .select("id,display_name,bio,avatar_url,cover_url,favorite_work_ids,library_public,progress_public,role,created_at")
     .eq("id", user.id).maybeSingle();
   if (error) throw error;
   return data;
@@ -187,12 +187,16 @@ async function updateProfile(values) {
     display_name: String(values.display_name || "").trim().slice(0,40),
     bio: String(values.bio || "").trim().slice(0,240),
     avatar_url: String(values.avatar_url || "").trim().slice(0,500),
+    cover_url: String(values.cover_url || "").trim().slice(0,700),
+    favorite_work_ids: [...new Set((Array.isArray(values.favorite_work_ids)?values.favorite_work_ids:[]).map(x=>String(x).trim()).filter(Boolean))].slice(0,6),
+    library_public: values.library_public !== false,
+    progress_public: values.progress_public !== false,
     updated_at: new Date().toISOString()
   };
   if (!payload.display_name) throw new Error("اكتب اسماً لملفك الشخصي.");
   const { data, error } = await client.from("profiles")
     .update(payload).eq("id",user.id)
-    .select("id,display_name,bio,avatar_url,role,created_at").single();
+    .select("id,display_name,bio,avatar_url,cover_url,favorite_work_ids,library_public,progress_public,role,created_at").single();
   if (error) throw error;
   await client.auth.updateUser({ data:{ display_name:payload.display_name } });
   emit();
@@ -230,7 +234,7 @@ async function submitReview(workId, rating, reviewText, containsSpoilers) {
 async function getPublicProfile(profileId) {
   await requireReady();
   const {data,error}=await client.from("profiles")
-    .select("id,display_name,bio,avatar_url,created_at")
+    .select("id,display_name,bio,avatar_url,cover_url,favorite_work_ids,library_public,progress_public,created_at")
     .eq("id",profileId).maybeSingle();
   if(error) throw error;
   return data;
@@ -238,14 +242,37 @@ async function getPublicProfile(profileId) {
 async function getMemberActivity(profileId) {
   await requireReady();
   if(!profileId)throw new Error("معرّف العضو غير صحيح.");
-  const [{data:library,error:libraryError},{data:progress,error:progressError}]=await Promise.all([
-    client.from("user_library").select("work_id,status,created_at").eq("user_id",profileId).order("created_at",{ascending:false}).limit(500),
-    client.from("work_progress").select("work_id,status,progress_value,progress_label,updated_at").eq("user_id",profileId).order("updated_at",{ascending:false}).limit(500)
+  const profile=await getPublicProfile(profileId);
+  const isSelf=user?.id===profileId;
+  const showLibrary=isSelf||profile?.library_public!==false;
+  const showProgress=isSelf||profile?.progress_public!==false;
+  const [libraryResult,progressResult]=await Promise.all([
+    showLibrary?client.from("user_library").select("work_id,status,created_at").eq("user_id",profileId).order("created_at",{ascending:false}).limit(500):Promise.resolve({data:[],error:null}),
+    showProgress?client.from("work_progress").select("work_id,status,progress_value,progress_label,updated_at").eq("user_id",profileId).order("updated_at",{ascending:false}).limit(500):Promise.resolve({data:[],error:null})
   ]);
-  if(libraryError)throw libraryError;
-  if(progressError)throw progressError;
-  return {library:library||[],progress:progress||[]};
+  if(libraryResult.error)throw libraryResult.error;
+  if(progressResult.error)throw progressResult.error;
+  return {library:libraryResult.data||[],progress:progressResult.data||[],library_public:showLibrary,progress_public:showProgress};
 }
+async function getFavoriteIds(profileId) {
+  await requireReady();
+  const target=profileId||user?.id;
+  if(!target)return [];
+  const profile=target===user?.id?await getProfile():await getPublicProfile(target);
+  return Array.isArray(profile?.favorite_work_ids)?profile.favorite_work_ids:[];
+}
+async function toggleFavorite(workId) {
+  await requireReady();
+  if(!user)throw new Error("سجّل الدخول لإضافة الأعمال إلى مفضلتك.");
+  const current=await getFavoriteIds(user.id),id=String(workId||"").trim();
+  if(!id)throw new Error("معرّف العمل غير صحيح.");
+  const next=current.includes(id)?current.filter(x=>x!==id):[...current,id].slice(-6);
+  const {error}=await client.from("profiles").update({favorite_work_ids:next,updated_at:new Date().toISOString()}).eq("id",user.id);
+  if(error)throw error;
+  emit();
+  return {favorite:next.includes(id),ids:next};
+}
+
 async function getMemberReviews(profileId) {
   await requireReady();
   const {data,error}=await client.from("user_reviews")
@@ -426,6 +453,6 @@ window.LOANIME_CLOUD = {
   ready: initPromise,
   isSignedIn: async () => { await requireReady(); return !!user; },
   getSavedIds, getRatings, toggleSaved, removeSaved, setRating,
-  getProfile, updateProfile, isAdmin, getReviews, submitReview, getPublicProfile, getMemberReviews, getMemberActivity, getModerationQueue, moderateReview, deleteReview,
+  getProfile, updateProfile, getFavoriteIds, toggleFavorite, isAdmin, getReviews, submitReview, getPublicProfile, getMemberReviews, getMemberActivity, getModerationQueue, moderateReview, deleteReview,
   getCatalog, saveCatalogItem, deleteCatalogItem, getProgress, getAllProgress, saveProgress, followMember, unfollowMember, getFollowInfo, getComments, submitComment, getCommentQueue, deleteComment
 };
