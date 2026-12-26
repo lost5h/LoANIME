@@ -39,10 +39,12 @@ create policy "Members publish comments"
 on public.work_comments for insert to authenticated
 with check (auth.uid() = user_id and status = 'visible');
 
-create policy "Admins delete comments"
+drop policy if exists "Admins delete comments" on public.work_comments;
+create policy "Authors or admins delete comments"
 on public.work_comments for delete to authenticated
 using (
-  exists (
+  user_id = auth.uid()
+  or exists (
     select 1 from public.profiles p
     where p.id = auth.uid() and p.role = 'admin'
   )
@@ -95,10 +97,12 @@ create policy "Members publish reviews"
 on public.user_reviews for insert to authenticated
 with check (auth.uid() = user_id and status = 'visible');
 
-create policy "Admins delete reviews"
+drop policy if exists "Admins delete reviews" on public.user_reviews;
+create policy "Authors or admins delete reviews"
 on public.user_reviews for delete to authenticated
 using (
-  exists (
+  user_id = auth.uid()
+  or exists (
     select 1 from public.profiles p
     where p.id = auth.uid() and p.role = 'admin'
   )
