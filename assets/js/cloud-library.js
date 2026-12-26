@@ -216,6 +216,17 @@ async function getPublicProfile(profileId) {
   if(error) throw error;
   return data;
 }
+async function getMemberActivity(profileId) {
+  await requireReady();
+  if(!profileId)throw new Error("معرّف العضو غير صحيح.");
+  const [{data:library,error:libraryError},{data:progress,error:progressError}]=await Promise.all([
+    client.from("user_library").select("work_id,status,created_at,updated_at").eq("user_id",profileId).eq("status","saved").order("created_at",{ascending:false}).limit(500),
+    client.from("work_progress").select("work_id,status,progress_value,progress_label,updated_at").eq("user_id",profileId).order("updated_at",{ascending:false}).limit(500)
+  ]);
+  if(libraryError)throw libraryError;
+  if(progressError)throw progressError;
+  return {library:library||[],progress:progress||[]};
+}
 async function getMemberReviews(profileId) {
   await requireReady();
   const {data,error}=await client.from("user_reviews")
@@ -372,8 +383,10 @@ async function getCommentQueue() {
 }
 async function deleteComment(id) {
   await requireReady();if(!user)throw new Error("سجّل الدخول لحذف تعليقك.");
+  const commentId=String(id??"").trim();
+  if(!/^\d+$/.test(commentId))throw new Error("تعذر تحديد رقم التعليق. حدّث الصفحة وحاول مجدداً.");
   const admin=await isAdmin();
-  let query=client.from("work_comments").delete().eq("id",id);
+  let query=client.from("work_comments").delete().eq("id",commentId);
   if(!admin)query=query.eq("user_id",user.id);
   const {data,error}=await query.select("id").maybeSingle();
   if(error)throw error;if(!data)throw new Error("لم يتم حذف التعليق. تحقق من سياسة الحذف وصلاحيات المدير في Supabase.");
@@ -394,6 +407,6 @@ window.LOANIME_CLOUD = {
   ready: initPromise,
   isSignedIn: async () => { await requireReady(); return !!user; },
   getSavedIds, getRatings, toggleSaved, removeSaved, setRating,
-  getProfile, updateProfile, isAdmin, getReviews, submitReview, getPublicProfile, getMemberReviews, getModerationQueue, moderateReview, deleteReview,
+  getProfile, updateProfile, isAdmin, getReviews, submitReview, getPublicProfile, getMemberReviews, getMemberActivity, getModerationQueue, moderateReview, deleteReview,
   getCatalog, saveCatalogItem, deleteCatalogItem, getProgress, getAllProgress, saveProgress, followMember, unfollowMember, getFollowInfo, getComments, submitComment, getCommentQueue, deleteComment
 };
