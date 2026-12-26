@@ -1,6 +1,6 @@
 (()=>{'use strict';
 const path=location.pathname.split('/').pop()||'index.html';
-const links=[['index.html','⌂','الرئيسية'],['category.html','▦','استكشاف الأعمال'],['discover.html','✧','اكتشف حسب ذوقك'],['trending.html','◈','مختارات LOANIME'],['watchlist.html','♡','مكتبتي'],['progress.html','◷','تقدمي'],['account.html','◎','حسابي']];
+const links=[['index.html','⌂','الرئيسية'],['category.html','▦','استكشاف الأعمال'],['discover.html','✧','اكتشف حسب ذوقك'],['anime-news.html','▤','أخبار الأنمي'],['trending.html','◈','مختارات LOANIME'],['watchlist.html','♡','مكتبتي'],['progress.html','◷','تقدمي'],['account.html','◎','حسابي']];
 const active=path==='category.html'?'category.html':path;
 const sidebar=document.createElement('aside');sidebar.className='neo-sidebar';sidebar.innerHTML='<a class="neo-brand" href="index.html"><span class="neo-mark">L</span><span>LOANIME<small>ENTER YOUR NEXT WORLD</small></span></a><div class="neo-nav-label">اكتشف</div><nav>'+links.map(([href,icon,label])=>'<a class="'+(active===href?'active':'')+'" href="'+href+'"><i>'+icon+'</i><span>'+label+'</span></a>').join('')+'</nav><div class="neo-side-bottom"><span class="neo-live"></span> عوالم جديدة بانتظارك <small>© LOANIME 2026</small></div>';
 const main=document.querySelector('main');if(!main)return;
