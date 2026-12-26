@@ -1,51 +1,51 @@
 (()=>{'use strict';
-const root=document.getElementById('animeNewsGrid');if(!root)return;const status=document.getElementById('animeNewsStatus');
+const root=document.getElementById('animeNewsGrid');if(!root)return;
+const status=document.getElementById('animeNewsStatus');
 const FEED='https://cr-news-api-service.prd.crunchyrollsvc.com/v1/en-US/rss';
 const proxy='https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(FEED);
-const CACHE_KEY='loanime_crunchyroll_ar_translations_v1',CACHE_TTL=30*24*60*60*1000;
+const CACHE_KEY='loanime_crunchyroll_deepl_v1',CACHE_TTL=30*24*60*60*1000;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function strip(s){const d=document.createElement('div');d.innerHTML=s||'';return (d.textContent||'').trim()}
-function readCache(){try{return JSON.parse(localStorage.getItem(CACHE_KEY)||'{}')}catch{return {}}}
+function strip(s){const d=document.createElement('div');d.innerHTML=s||'';return(d.textContent||'').trim()}
+function readCache(){try{return JSON.parse(localStorage.getItem(CACHE_KEY)||'{}')}catch{return{}}}
 const translations=readCache();
 function saveCache(){try{localStorage.setItem(CACHE_KEY,JSON.stringify(translations))}catch{}}
-const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
-async function translate(value){
- const text=value.trim();if(!text)return '';
- const key=text.toLowerCase();const saved=translations[key];
- if(saved&&saved.value&&Date.now()-saved.time<CACHE_TTL)return saved.value;
- const endpoints=['https://translate.googleapis.com/translate_a/single','https://translate.google.com/translate_a/single'];
- for(let attempt=0;attempt<3;attempt++){
-  for(const endpoint of endpoints){
+function cacheGet(text){const x=translations[text.toLowerCase()];return x&&x.value&&Date.now()-x.time<CACHE_TTL?x.value:null}
+async function translateBatch(texts){
+ const unique=[...new Set(texts.filter(Boolean))],missing=unique.filter(t=>!cacheGet(t));
+ if(missing.length){
+  for(let start=0;start<missing.length;start+=40){
+   const batch=missing.slice(start,start+40);
    try{
-    const url=endpoint+'?client=gtx&sl=auto&tl=ar&dt=t&q='+encodeURIComponent(text);
-    const response=await fetch(url,{method:'GET'});
-    if(!response.ok)throw Error('HTTP '+response.status);
+    const response=await fetch('/api/translate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({texts:batch})});
+    if(!response.ok)throw Error('Translation service HTTP '+response.status);
     const data=await response.json();
-    const result=(data[0]||[]).map(part=>part[0]||'').join('').trim();
-    if(result){translations[key]={value:result,time:Date.now()};saveCache();return result}
-   }catch(error){console.warn('LOANIME translation endpoint unavailable',endpoint,error)}
+    if(!Array.isArray(data.translations)||data.translations.length!==batch.length)throw Error('Invalid translation response');
+    data.translations.forEach((item,i)=>{if(item&&item.text)translations[batch[i].toLowerCase()]={value:item.text,time:Date.now()}});
+    saveCache();
+   }catch(error){console.warn('LOANIME DeepL translation unavailable',error);throw error}
   }
-  await wait(1200*(attempt+1));
  }
- return '';
+ return texts.map(t=>t?(cacheGet(t)||t):'');
 }
-let translationQueue=Promise.resolve();
-function queuedTranslate(text){const task=translationQueue.then(()=>translate(text));translationQueue=task.catch(()=>{}).then(()=>wait(650));return task}
 async function render(items){
- root.innerHTML=items.map(item=>{const title=strip(item.title);const desc=strip(item.description||item.content).slice(0,320);const image=item.thumbnail||item.enclosure?.link||'';const date=item.pubDate?new Date(item.pubDate):null;const link=item.link||item.guid||'https://www.crunchyroll.com/news/';return '<article class="news-card"><a class="news-image" href="'+esc(link)+'" target="_blank" rel="noopener noreferrer">'+(image?'<img loading="lazy" src="'+esc(image)+'" alt="">':'<span>Crunchyroll News</span>')+'</a><div class="news-copy"><div class="news-meta">المصدر: Crunchyroll News · '+(date&&!isNaN(date)?date.toLocaleDateString('ar-IQ'):'')+'</div><h2 data-news-title>جارٍ ترجمة العنوان...</h2><p data-news-desc>جارٍ ترجمة الملخص...</p><a class="news-link" href="'+esc(link)+'" target="_blank" rel="noopener noreferrer">قراءة الخبر الأصلي على Crunchyroll ←</a></div></article>'}).join('');
- const cards=[...root.querySelectorAll('.news-card')];
- for(let i=0;i<cards.length;i++){
-  const card=cards[i],item=items[i],title=strip(item.title),desc=strip(item.description||item.content).slice(0,320);
-  const heading=card.querySelector('[data-news-title]'),paragraph=card.querySelector('[data-news-desc]');
-  const translatedTitle=await queuedTranslate(title);
-  if(heading)heading.textContent=translatedTitle||title;
-  const translatedDesc=await queuedTranslate(desc);
-  if(paragraph)paragraph.textContent=translatedDesc||desc||'لا يتوفر ملخص لهذا الخبر.';
-  if(!translatedTitle||(!translatedDesc&&desc))status.textContent='بعض الترجمات متأخرة بسبب ضغط خدمة الترجمة؛ ستظهر الترجمات المحفوظة تلقائياً عند الزيارة التالية.';
+ const prepared=items.map(item=>({title:strip(item.title),desc:strip(item.description||item.content).slice(0,320),image:item.thumbnail||item.enclosure?.link||'',date:item.pubDate?new Date(item.pubDate):null,link:item.link||item.guid||'https://www.crunchyroll.com/news/'}));
+ root.innerHTML=prepared.map(item=>'<article class="news-card"><a class="news-image" href="'+esc(item.link)+'" target="_blank" rel="noopener noreferrer">'+(item.image?'<img loading="lazy" src="'+esc(item.image)+'" alt="">':'<span>Crunchyroll News</span>')+'</a><div class="news-copy"><div class="news-meta">المصدر: Crunchyroll News · '+(item.date&&!isNaN(item.date)?item.date.toLocaleDateString('ar-IQ'):'')+'</div><h2 data-news-title>جارٍ الترجمة إلى العربية...</h2><p data-news-desc>جارٍ ترجمة الملخص...</p><a class="news-link" href="'+esc(item.link)+'" target="_blank" rel="noopener noreferrer">قراءة الخبر الأصلي على Crunchyroll ←</a></div></article>').join('');
+ const allTexts=prepared.flatMap(x=>[x.title,x.desc].filter(Boolean));
+ try{
+  status.textContent='تُترجم الأخبار الآن بواسطة DeepL...';
+  const results=await translateBatch(allTexts);let cursor=0;
+  for(let i=0;i<prepared.length;i++){
+   const title=prepared[i].title?results[cursor++]||prepared[i].title:prepared[i].title;
+   const desc=prepared[i].desc?results[cursor++]||prepared[i].desc:'لا يتوفر ملخص لهذا الخبر.';
+   const card=root.children[i];card.querySelector('[data-news-title]').textContent=title;card.querySelector('[data-news-desc]').textContent=desc;
+  }
+  status.textContent='أخبار Crunchyroll مترجمة إلى العربية بواسطة DeepL · تُحفظ الترجمات الناجحة لمدة 30 يوماً.';
+ }catch(error){
+  let cursor=0;
+  prepared.forEach((item,i)=>{const card=root.children[i];if(!card)return;card.querySelector('[data-news-title]').textContent=item.title;card.querySelector('[data-news-desc]').textContent=item.desc||'لا يتوفر ملخص لهذا الخبر.';cursor+=Number(!!item.title)+Number(!!item.desc)});
+  status.textContent='تعذرت الترجمة عبر DeepL حالياً. تأكد من إضافة Secret باسم DEEPL_API_KEY في إعدادات Cloudflare Pages، ثم أعد تحميل الصفحة.';
  }
- status.textContent='أخبار Crunchyroll · ترجمة عربية تدريجية مع حفظ الترجمات الناجحة لتسريع الزيارات القادمة.';
 }
-async function load(){status.textContent='جارٍ جلب أخبار Crunchyroll وترجمتها تدريجياً إلى العربية...';try{const r=await fetch(proxy);if(!r.ok)throw Error('RSS proxy unavailable');const data=await r.json();if(data.status!=='ok'||!Array.isArray(data.items))throw Error('Invalid Crunchyroll RSS feed');await render(data.items.slice(0,15))}
-catch(e){status.textContent='تعذر جلب موجز Crunchyroll تلقائياً الآن. يمكنك فتح صفحة الأخبار الرسمية مباشرة.';root.innerHTML='<div class="news-fallback"><h2>Crunchyroll News</h2><p>تعذر الاتصال بموجز الأخبار حالياً. يمكنك متابعة آخر الأخبار من صفحة Crunchyroll الرسمية.</p><p><a href="https://www.crunchyroll.com/news/" target="_blank" rel="noopener noreferrer">فتح أخبار Crunchyroll</a></p></div>';console.warn('LOANIME Crunchyroll news feed error',e)}}
+async function load(){status.textContent='جارٍ جلب أخبار Crunchyroll...';try{const r=await fetch(proxy);if(!r.ok)throw Error('RSS proxy unavailable');const data=await r.json();if(data.status!=='ok'||!Array.isArray(data.items))throw Error('Invalid Crunchyroll RSS feed');await render(data.items.slice(0,15))}catch(e){status.textContent='تعذر جلب موجز Crunchyroll تلقائياً الآن.';root.innerHTML='<div class="news-fallback"><h2>Crunchyroll News</h2><p>تعذر الاتصال بموجز الأخبار حالياً. يمكنك متابعة آخر الأخبار من صفحة Crunchyroll الرسمية.</p><p><a href="https://www.crunchyroll.com/news/" target="_blank" rel="noopener noreferrer">فتح أخبار Crunchyroll</a></p></div>';console.warn('LOANIME Crunchyroll news feed error',e)}}
 load();
 })();
