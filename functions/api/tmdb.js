@@ -7,7 +7,10 @@ export async function onRequestGet({request,env}) {
  const fetchJson=async path=>{const r=await fetch(BASE+path,{headers});if(!r.ok)throw new Error('TMDB '+r.status);return r.json()};
  try{
   let data;
-  if(kind==='search'){
+  if(kind==='details'){
+   if(!['movie','tv'].includes(media)||!/^\\d+$/.test(u.searchParams.get('id')||''))return Response.json({error:'Invalid media details request'},{status:400});
+   data=await fetchJson('/'+media+'/'+u.searchParams.get('id')+'?language=ar-IQ&append_to_response=credits,videos');
+  }else if(kind==='search'){
    if(!query)return Response.json({results:[],total_pages:0});
    data=await fetchJson('/search/multi?query='+encodeURIComponent(query)+'&include_adult=false&language=ar-IQ&page='+page);
    data.results=(data.results||[]).filter(x=>(x.media_type==='movie'||x.media_type==='tv')&&(media==='all'||x.media_type===media));
