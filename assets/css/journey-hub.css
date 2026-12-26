@@ -1,0 +1,37 @@
+/* LOANIME journey hub + glass interface refresh */
+body.neo-app{background:radial-gradient(ellipse at 78% 0%,#6336a733,transparent 38%),radial-gradient(ellipse at 8% 80%,#168bb51c,transparent 36%),#080711!important}
+body.neo-app .neo-sidebar{background:linear-gradient(160deg,#17132bdc,#090b18e8)!important;backdrop-filter:blur(24px) saturate(145%);-webkit-backdrop-filter:blur(24px) saturate(145%);border-right:1px solid #a98bff28!important;box-shadow:14px 0 48px #0005}
+body.neo-app .neo-topbar{position:sticky;top:10px;z-index:40;padding:10px 14px;border:1px solid #a98bff2c;border-radius:18px;background:linear-gradient(120deg,#1b1734c9,#101a2bc9)!important;backdrop-filter:blur(22px) saturate(150%);-webkit-backdrop-filter:blur(22px) saturate(150%);box-shadow:0 12px 34px #0004}
+body.neo-app .neo-page-hero,body.neo-app .library-hero,body.neo-app .release-hero,body.neo-app .account-profile-card,body.neo-app .progress-panel,body.neo-app .library-stat-strip,body.neo-app .progress-stat-grid>article{backdrop-filter:blur(18px) saturate(135%);-webkit-backdrop-filter:blur(18px) saturate(135%);box-shadow:0 16px 42px #0004,inset 0 1px #ffffff0c}
+body.neo-app .neo-content-card,body.neo-app .library-card,body.neo-app .release-day,body.neo-app .member-stat,body.neo-app .progress-panel,body.neo-app .recent-row{border-radius:18px!important;transition:transform .24s ease,border-color .24s ease,box-shadow .24s ease,background .24s ease!important}
+body.neo-app .neo-content-card:hover,body.neo-app .library-card:hover,body.neo-app .release-day:hover,body.neo-app .member-stat:hover,body.neo-app .recent-row:hover{transform:translateY(-5px);border-color:#70dfff88!important;box-shadow:0 18px 40px #0005,0 0 24px #4ccfff16!important}
+body.neo-app .neo-content-card img,body.neo-app .library-card img{transition:transform .45s ease,filter .45s ease!important}
+body.neo-app .neo-content-card:hover img,body.neo-app .library-card:hover img{transform:scale(1.045);filter:saturate(1.2) brightness(1.06)}
+.journey-hub{display:grid;gap:17px;margin:0 0 26px;min-width:0}
+.journey-panel{min-width:0;padding:clamp(15px,2vw,22px);border:1px solid #78dfff30;border-radius:21px;background:linear-gradient(130deg,#16223bd9,#111126d9 65%,#102433d9);backdrop-filter:blur(20px) saturate(140%);-webkit-backdrop-filter:blur(20px) saturate(140%);box-shadow:0 18px 42px #0004,inset 0 1px #ffffff0b}
+.journey-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:14px}
+.journey-kicker{font:700 9px Outfit,sans-serif;letter-spacing:2px;color:#78dfff}
+.journey-head h2{margin:3px 0;font-size:clamp(17px,2vw,21px);color:#f4faff}
+.journey-head p{margin:0;color:#a8b9ce;font-size:11px}
+.journey-head>a{flex:none;color:#80ddff;font-size:10px}
+.journey-track{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(220px,1fr);gap:11px;overflow-x:auto;overscroll-behavior-inline:contain;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:#4b91b5 #152237;padding:2px 1px 9px}
+.journey-card{position:relative;display:grid;grid-template-columns:82px minmax(0,1fr) 14px;gap:11px;align-items:center;min-width:0;padding:9px;border:1px solid #8bbbe02b;border-radius:15px;background:linear-gradient(135deg,#ffffff0b,#ffffff04);color:#effaff;scroll-snap-align:start;transition:transform .2s,border-color .2s,background .2s,box-shadow .2s}
+.journey-card:hover{transform:translateY(-3px);border-color:#70dfff99;background:linear-gradient(135deg,#17466a77,#26365a66);box-shadow:0 12px 26px #0004}
+.journey-poster{position:relative;width:82px;height:108px;overflow:hidden;border-radius:10px;background:#18243a}
+.journey-poster img{width:100%;height:100%;object-fit:cover;transition:transform .35s}
+.journey-card:hover .journey-poster img{transform:scale(1.06)}
+.journey-kind{position:absolute;right:4px;bottom:4px;padding:2px 6px;border:1px solid #ffffff30;border-radius:20px;background:#080d19d9;color:#d5f5ff;font-size:8px;font-style:normal}
+.journey-fallback{display:grid;place-items:center;width:100%;height:100%;font:800 24px Outfit;color:#8bdfff}
+.journey-copy{display:grid;gap:5px;min-width:0}
+.journey-copy>b{font-size:12px;line-height:1.55;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.journey-copy>small{font-size:9px;color:#9fb5c8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.journey-meter{display:block;height:5px;border-radius:99px;background:#ffffff16;overflow:hidden;margin-top:2px}
+.journey-meter i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#4bc7ef,#a98aff);box-shadow:0 0 12px #57dfff77}
+.journey-progress{color:#8ce5ff!important}
+.journey-date{opacity:.7}
+.journey-open{color:#80ddff;font-size:16px}
+.journey-empty{grid-column:1/-1;display:grid;place-items:center;min-height:90px;padding:16px;border:1px dashed #75c9e344;border-radius:13px;color:#9bb4c9;font-size:11px;text-align:center}
+@media(max-width:1050px){body.neo-app>main{width:calc(100% - 282px)!important;margin-right:18px!important}.journey-track{grid-auto-columns:minmax(205px,1fr)}}
+@media(max-width:760px){body.neo-app>main{width:calc(100% - 28px)!important;margin:0 auto!important;padding:14px 0 34px!important}.neo-sidebar{transform:translateX(-105%);transition:transform .25s ease;box-shadow:18px 0 45px #0008}.neo-sidebar.open{transform:translateX(0)}.neo-topbar{top:6px;margin-bottom:18px;padding:8px 10px}.journey-hub{gap:12px}.journey-panel{padding:13px;border-radius:17px}.journey-head{align-items:flex-start}.journey-head p{max-width:240px}.journey-track{grid-auto-columns:minmax(210px,82vw);gap:9px}.journey-card{grid-template-columns:72px minmax(0,1fr) 12px}.journey-poster{width:72px;height:96px}}
+@media(max-width:420px){.journey-head{flex-direction:column;gap:6px}.journey-head>a{align-self:flex-start}.journey-track{grid-auto-columns:88vw}.journey-card{padding:8px}}
+@media(prefers-reduced-motion:reduce){.journey-card,body.neo-app .neo-content-card{transition:none!important}}
