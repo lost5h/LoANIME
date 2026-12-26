@@ -52,7 +52,7 @@ async function load(reset=false){
 }
 async function refreshFirstPage(){
  try{
-  const response=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({query:queryFor(mode.value),variables:{page:1,search:null}),signal:AbortSignal.timeout(18000)});
+  const response=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({query:queryFor(mode.value),variables:{page:1,search:null}}),signal:AbortSignal.timeout(18000)});
   if(!response.ok)throw Error('AniList refresh HTTP '+response.status);
   const payload=await response.json(),result=payload.data?.Page;if(!result)return;
   if(!active||query)return;
