@@ -95,8 +95,7 @@
         episodes.innerHTML = list.map((ep, index) => {
           const number = ep.number ?? ep.episode ?? ep.episodeNumber ?? index + 1;
           const available = ep.available || {};
-          const hasDub = available.dub === true || !!ep.embed?.dub || !!ep.dub;
-          const lang = hasDub ? 'dub' : 'sub';
+          const lang = 'sub';
           return '<button type="button" class="anipm-episode" data-episode="' + index + '" data-lang="' + lang + '"><span class="anipm-episode-number">' + esc(String(number).padStart(2,'0')) + '</span><span class="anipm-episode-copy"><b>الحلقة ' + esc(number) + '</b><small>' + (lang === 'dub' ? 'دبلجة' : 'ترجمة') + ' · تشغيل مباشر</small></span><span class="anipm-play">▶</span></button>';
         }).join('');
         episodes._items = list;
@@ -112,7 +111,7 @@
       const button = event.target.closest('[data-episode]');
       if (!button || !episodes._items) return;
       const ep = episodes._items[Number(button.dataset.episode)];
-      const lang = button.dataset.lang || 'sub';
+      const lang = 'sub';
       let embed = ep?.embed?.[lang];
       if (!embed && typeof ep?.embed === 'string') embed = ep.embed;
       if (!embed && typeof ep?.[lang] === 'string') embed = ep[lang];
@@ -121,10 +120,11 @@
       let url;
       try { url = new URL(embed, ORIGIN); } catch { status.textContent = 'رابط المشغّل غير صالح.'; return; }
       if (url.origin !== ORIGIN || !url.pathname.startsWith('/embed/')) { status.textContent = 'رفضنا رابط مشغّل خارج النطاق الرسمي للمزوّد.'; return; }
+      url.searchParams.set('subtitles', 'ar');
       playerWrap.hidden = false;
       playerWrap.innerHTML = '<iframe title="مشغّل ani.pm — الحلقة ' + esc(number) + '" src="' + esc(url.href) + '" allow="autoplay; fullscreen; picture-in-picture; encrypted-media; screen-wake-lock" allowfullscreen loading="lazy"></iframe>';
       playerWrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      status.textContent = 'يتم فتح الحلقة ' + number + ' (' + (lang === 'dub' ? 'دبلجة' : 'ترجمة') + '). إذا لم تعمل، جرّب نسخة الصوت الأخرى أو حلقة أخرى.';
+      status.textContent = 'يتم فتح الحلقة ' + number + ' (' + 'ترجمة عربية مع الصوت الياباني' + '). إذا لم تتوفر ترجمة عربية لهذه الحلقة فقد يعرض المشغّل الترجمة الإنجليزية كبديل.';
     });
     search();
     return true;
