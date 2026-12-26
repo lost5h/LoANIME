@@ -202,7 +202,7 @@ async function submitReview(workId, rating, reviewText, containsSpoilers) {
   // Every submission is a separate community review, including repeat reviews by the same member.
   const {data,error}=await client.from("user_reviews").insert({
     user_id:user.id,work_id:workId,rating:value,review_text:body,
-    contains_spoilers:!!containsSpoilers,status:"pending"
+    contains_spoilers:!!containsSpoilers,status:"visible"
   }).select("id").single();
   if(error) throw error;
   return data;
