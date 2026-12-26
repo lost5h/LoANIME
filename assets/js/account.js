@@ -133,9 +133,17 @@ async function loadMemberProfile(user) {
   const fileInput = $("#profileAvatarFile");
   if (fileInput) fileInput.value = "";
   if (profile.avatar_url && /^https:\/\//i.test(profile.avatar_url)) {
-    $("#avatar").innerHTML = '<img src="' + String(profile.avatar_url).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;") + '" alt="" style="display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:50% 50%!important;border-radius:50%!important;max-width:none!important;margin:0!important;padding:0!important;border:0!important">';
+    const safeUrl = escapeHTML(profile.avatar_url);
+    $("#avatar").innerHTML = '<img src="' + safeUrl + '" alt="">';
+    $("#avatarPreview").src = safeUrl;
+    $("#avatarPreview").hidden = false;
+    $("#avatarPickerFallback").hidden = true;
   } else {
-    $("#avatar").textContent = [...($("#profileDisplayName").value || "L")][0].toUpperCase();
+    const initial = [...($("#profileDisplayName").value || "L")][0].toUpperCase();
+    $("#avatar").textContent = initial;
+    $("#avatarPickerFallback").textContent = initial;
+    $("#avatarPreview").hidden = true;
+    $("#avatarPickerFallback").hidden = false;
   }
 }
 function showAuth() {
@@ -317,7 +325,14 @@ $("#saveProfile").addEventListener("click", async () => {
       $("#avatar").innerHTML = '<img src="' + safeAvatarUrl + '" alt="">';
     } else $("#avatar").textContent = [...display_name][0].toUpperCase();
     avatarFileInput.value = "";
-    avatarPreview.hidden = true; $("#avatarPickerFallback").hidden = false;
+    if (avatar_url && /^https:\/\//i.test(avatar_url)) {
+      avatarPreview.src = escapeHTML(avatar_url);
+      avatarPreview.hidden = false;
+      $("#avatarPickerFallback").hidden = true;
+    } else {
+      avatarPreview.hidden = true;
+      $("#avatarPickerFallback").hidden = false;
+    }
     if (selectedAvatarPreviewUrl) URL.revokeObjectURL(selectedAvatarPreviewUrl);
     selectedAvatarPreviewUrl = "";
     target.textContent = "تم تحديث ملفك الشخصي وحفظ الصورة.";
