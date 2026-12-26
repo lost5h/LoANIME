@@ -50,11 +50,24 @@ async function load(reset=false){
   console.warn('LOANIME AniList catalog error:',e);status.hidden=false;status.textContent='تعذر تحديث المكتبة مؤقتاً؛ ستتم إعادة المحاولة تلقائياً.';retryTimer=setTimeout(()=>{if(active)load()},4000);
  }finally{if(current===requestNo)busy=false}
 }
+async function refreshFirstPage(){
+ try{
+  const response=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({query:queryFor(mode.value),variables:{page:1,search:null}),signal:AbortSignal.timeout(18000)});
+  if(!response.ok)throw Error('AniList refresh HTTP '+response.status);
+  const payload=await response.json(),result=payload.data?.Page;if(!result)return;
+  if(!active||query)return;
+  const fresh=(result.media||[]).filter(a=>!seen.has(a.id));fresh.forEach(a=>seen.add(a.id));
+  if(fresh.length)grid.insertAdjacentHTML('afterbegin',fresh.map(card).join(''));
+  writeCatalogCache(mode.value,{time:Date.now(),media:result.media||[],hasNext:!!result.pageInfo?.hasNextPage});
+  if(fresh.length)translateVisible(fresh,requestNo);
+  status.textContent=seen.size.toLocaleString('ar')+' أنمي في المكتبة';
+ }catch(e){console.warn('LOANIME catalog refresh:',e)}
+}
 function start(){if(active)return;active=true;if(seen.size===0){
   const cached=!query?readCatalogCache()[mode.value]:null;
   if(cached&&Date.now()-cached.time<CATALOG_TTL&&Array.isArray(cached.media)&&cached.media.length){
    const fresh=cached.media;fresh.forEach(a=>seen.add(a.id));grid.insertAdjacentHTML('beforeend',fresh.map(card).join(''));page=2;hasNext=!!cached.hasNext;status.hidden=false;status.textContent=seen.size.toLocaleString('ar')+' أنمي في المكتبة';translateVisible(fresh,requestNo);
-   if(hasNext)load();
+   if(hasNext)load();refreshFirstPage();
   }else load(true);
  }else if(hasNext&&!busy)load()}
 const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)&&active&&hasNext&&!busy)load()},{rootMargin:'1200px 0px'});observer.observe(sentinel);
