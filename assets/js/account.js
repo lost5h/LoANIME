@@ -137,7 +137,7 @@ async function loadMemberProfile(user) {
   if (!supabase || !user) return;
   let { data, error } = await supabase.from("profiles")
     .select("display_name,bio,avatar_url,cover_url,favorite_work_ids,library_public,progress_public,role").eq("id", user.id).maybeSingle();
-  if(error&&error.code==="42703"){
+  if(error&&(error.code==="42703"||error.code==="PGRST204"||/schema cache/i.test(error.message||""))){
     const legacy=await supabase.from("profiles").select("display_name,bio,avatar_url,role").eq("id",user.id).maybeSingle();
     data=legacy.data;error=legacy.error;
   }
