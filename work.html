@@ -31,7 +31,7 @@ function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');se
 if(!item){$('#app').innerHTML='<div class="missing"><h1>لم نعثر على هذا العمل</h1><p>ربما الرابط غير صحيح أو أن العمل غير متاح حالياً.</p><a href="category.html">العودة إلى المكتبة ←</a></div>';}
 else{(async()=>{
 document.title=item.titleAr+' | LOANIME';
-let saved=[],ratings={},rating=0,cloudAvailable=false;
+let saved=[],ratings={},rating=0,cloudAvailable=false,favorites=[];
 try{
   await Promise.race([
     window.LOANIME_CLOUD_READY,
@@ -39,6 +39,7 @@ try{
   ]);
   saved=await window.LOANIME_CLOUD.getSavedIds();
   ratings=await window.LOANIME_CLOUD.getRatings();
+  favorites=await window.LOANIME_CLOUD.getFavoriteIds();
   cloudAvailable=true;
 }catch(error){
   console.error('LOANIME cloud sync unavailable; showing local work details:',error);
@@ -51,7 +52,7 @@ const official=detail.official?'<a href="'+detail.official+'" target="_blank" re
 const reading=detail.reading?'<a href="'+detail.reading+'" target="_blank" rel="noopener noreferrer">'+(detail.readingLabel||'منصة القراءة')+' <span>↗</span></a>':'';
 const initials=name=>Array.from(name.replace(/[()]/g,'').trim()).slice(0,2).join('');
 $('#app').innerHTML='<div class="crumb"><a href="index.html">الرئيسية</a> / <a href="category.html?type='+item.type+'">'+item.typeLabel+'</a> / '+item.titleAr+'</div>'+
-'<section class="hero"><div class="poster"><img src="'+item.image+'" alt="صورة توضيحية للعمل '+item.titleAr+'"></div><div><div class="eyebrow">LOANIME / WORK PROFILE</div><div class="title-en">'+item.title+'</div><h1 class="h-title">'+item.titleAr+'</h1><div class="tags">'+item.genre.map(x=>'<span>'+x+'</span>').join('')+'</div><p class="synopsis">'+item.synopsis+'</p><div class="facts"><div class="fact">التصنيف<b>'+item.typeLabel+'</b></div><div class="fact">سنة البداية<b>'+item.year+'</b></div><div class="fact">الحالة<b>'+item.status+'</b></div></div><div class="actions"><button class="btn primary" id="saveWork">'+(saved.includes(item.id)?'♥ في قائمتي':'♡ أضف إلى قائمتي')+'</button><a class="btn" href="category.html?type='+item.type+'">تصفّح القسم</a></div><div class="rating-panel"><h3>ما تقييمك لهذا العمل؟</h3><p>تقييمك الشخصي يُحفظ في حسابك عند تسجيل الدخول.</p><div class="stars" id="stars">'+Array.from({length:10},(_,i)=>'<button class="star '+(i<rating?'active':'')+'" data-rate="'+(i+1)+'">'+(i+1)+'</button>').join('')+'</div><div class="rating-result" id="ratingResult">'+(rating?'تقييمك الحالي: '+rating+'/10':'لم تقيّم هذا العمل بعد')+'</div></div></div></section>'+
+'<section class="hero"><div class="poster"><img src="'+item.image+'" alt="صورة توضيحية للعمل '+item.titleAr+'"></div><div><div class="eyebrow">LOANIME / WORK PROFILE</div><div class="title-en">'+item.title+'</div><h1 class="h-title">'+item.titleAr+'</h1><div class="tags">'+item.genre.map(x=>'<span>'+x+'</span>').join('')+'</div><p class="synopsis">'+item.synopsis+'</p><div class="facts"><div class="fact">التصنيف<b>'+item.typeLabel+'</b></div><div class="fact">سنة البداية<b>'+item.year+'</b></div><div class="fact">الحالة<b>'+item.status+'</b></div></div><div class="actions"><button class="btn primary" id="saveWork">'+(saved.includes(item.id)?'♥ في قائمتي':'♡ أضف إلى قائمتي')+'</button><button class="btn" id="favoriteWork">'+(favorites.includes(item.id)?'★ في المفضلة':'☆ أضف للمفضلة')+'</button><a class="btn" href="category.html?type='+item.type+'">تصفّح القسم</a></div><div class="rating-panel"><h3>ما تقييمك لهذا العمل؟</h3><p>تقييمك الشخصي يُحفظ في حسابك عند تسجيل الدخول.</p><div class="stars" id="stars">'+Array.from({length:10},(_,i)=>'<button class="star '+(i<rating?'active':'')+'" data-rate="'+(i+1)+'">'+(i+1)+'</button>').join('')+'</div><div class="rating-result" id="ratingResult">'+(rating?'تقييمك الحالي: '+rating+'/10':'لم تقيّم هذا العمل بعد')+'</div></div></div></section>'+
 '<div class="tabs" role="tablist"><button class="tab active" data-tab="overview">نظرة عامة</button><button class="tab" data-tab="characters">الشخصيات ('+chars.length+')</button><button class="tab" data-tab="guide">المواسم والفصول</button></div>'+
 '<section class="panel" id="panel-overview"><div class="about-grid"><article class="article"><div class="section-head"><div><h2>عن العمل</h2><p>نبذة ومعلومات أساسية</p></div></div><p>'+item.description+'</p><h3>التصنيفات</h3><p>'+item.genre.join('، ')+'</p><div class="notice">ملاحظة: الصور الحالية في المكتبة توضيحية وليست ملصقات رسمية. نعمل على استبدالها بمواد مرئية موثقة ومصرح باستخدامها.</div></article><aside class="sidebox"><h3>روابط ومصادر</h3>'+(official||'<p>المصدر الرسمي قيد الإضافة.</p>')+(reading||'')+'<a href="category.html?type='+item.type+'">المزيد من هذا التصنيف <span>←</span></a></aside></div></section>'+
 '<section class="panel" id="panel-characters" hidden><div class="section-head"><div><h2>دليل الشخصيات</h2><p>أبرز الشخصيات في هذا العمل — قد تتضمن هذه الصفحة حرقاً بسيطاً للتعريفات.</p></div></div><div class="character-grid">'+(chars.length?chars.map(c=>'<article class="character"><div class="avatar">'+initials(c[0])+'</div><h3>'+c[0]+'</h3><p>'+c[1]+'</p></article>').join(''):'<div>سيتم إضافة الشخصيات لاحقاً.</div>')+'</div><div class="notice">هذه بطاقات تعريف نصية أولية. لم نستخدم صور شخصيات غير موثقة أو صوراً منسوبة رسمياً دون مصدر.</div></section>'+
@@ -203,6 +204,7 @@ $('#stars').addEventListener('click',async e=>{const b=e.target.closest('[data-r
   $('#ratingResult').textContent='تقييمك الحالي: '+v+'/10';
   toast('حُفظ التقييم محلياً مؤقتاً');
 }});
+$('#favoriteWork').addEventListener('click',async()=>{const button=$('#favoriteWork');button.disabled=true;try{const result=await window.LOANIME_CLOUD.toggleFavorite(item.id);favorites=result.ids;button.textContent=result.favorite?'★ في المفضلة':'☆ أضف للمفضلة';toast(result.favorite?'أضيف العمل إلى مفضلتك':'أزيل العمل من مفضلتك')}catch(error){toast(error.message||'تعذر تحديث المفضلة')}finally{button.disabled=false}});
 $('#saveWork').addEventListener('click',async()=>{
  const button=$('#saveWork');
  if(button.disabled)return;
