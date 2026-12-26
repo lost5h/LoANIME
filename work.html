@@ -79,7 +79,7 @@ async function refreshWorkProgress(){
 async function persistWorkProgress(values,quiet=false){
  const status=values.status||progressStatus.value;
  const value=Number(values.progress_value??progressValue.value)||0;
- const label=String(values.progress_label??progressLabel.value||'').slice(0,80);
+ const label=String((values.progress_label ?? progressLabel.value) || '').slice(0,80);
  const saved=await window.LOANIME_CLOUD.saveProgress(item.id,{status,progress_value:value,progress_label:label});
  progressStatus.value=status;progressValue.value=value||'';progressLabel.value=label;
  progressMessage.textContent=saved.sync_failed?'حُفظ على هذا الجهاز، وتعذرت المزامنة حالياً.':saved.local_only?'حُفظ على هذا الجهاز. سجّل الدخول للمزامنة بين الأجهزة.':'تمت مزامنة تقدمك مع حسابك.';
