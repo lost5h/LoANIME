@@ -17,6 +17,28 @@ on public.user_library for select to anon, authenticated
 using (true);
 grant select on public.user_library to anon, authenticated;
 
+-- Ensure signed-in members can manage their own library rows.
+drop policy if exists "Users can add to their own library" on public.user_library;
+create policy "Users can add to their own library"
+on public.user_library for insert to authenticated
+with check (auth.uid() = user_id);
+
+drop policy if exists "Users can update their own library" on public.user_library;
+create policy "Users can update their own library"
+on public.user_library for update to authenticated
+using (auth.uid() = user_id)
+with check (auth.uid() = user_id);
+
+drop policy if exists "Users can delete from their own library" on public.user_library;
+create policy "Users can delete from their own library"
+on public.user_library for delete to authenticated
+using (auth.uid() = user_id);
+
+grant select, insert, update, delete on public.user_library to authenticated;
+grant select on public.user_library to anon;
+
+
+
 alter table public.work_progress enable row level security;
 drop policy if exists "Public can view member progress" on public.work_progress;
 create policy "Public can view member progress"
