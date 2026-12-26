@@ -1,6 +1,6 @@
 (()=>{'use strict';
 const p=new URLSearchParams(location.search),type=p.get('type'),id=p.get('id'),media=p.get('media')||'movie';
-if(!id||!['cinema','manhwa'].includes(type))return;
+if(!id||type!=='cinema')return;
 const app=document.querySelector('#app');if(!app)return;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const arDate=v=>v?new Date(v+'T00:00:00').toLocaleDateString('ar-IQ',{year:'numeric',month:'long',day:'numeric'}):'غير متوفر';
