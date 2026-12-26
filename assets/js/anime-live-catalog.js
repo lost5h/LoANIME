@@ -37,7 +37,7 @@ async function load(reset=false){
   const payload=await response.json();if(payload.errors?.length)throw Error(payload.errors[0].message||'AniList query failed');
   const result=payload.data?.Page;if(!result)throw Error('No catalog data');
   if(current!==requestNo)return;
-  const fresh=(result.media||[]).filter(a=>!seen.has(a.id));fresh.forEach(a=>seen.add(a.id));
+  const fresh=(result.media||[]).filter(a=>!seen.has(a.id)&&!a.relations?.edges?.some(edge=>edge.relationType==='PREQUEL'&&edge.node?.type==='ANIME'));fresh.forEach(a=>seen.add(a.id));
   if(fresh.length)grid.insertAdjacentHTML('beforeend',fresh.map(card).join(''));
   hasNext=!!result.pageInfo?.hasNextPage;page++;
   if(page===2&&!query)writeCatalogCache(mode.value,{time:Date.now(),media:result.media||[],hasNext});
@@ -56,7 +56,7 @@ async function refreshFirstPage(){
   if(!response.ok)throw Error('AniList refresh HTTP '+response.status);
   const payload=await response.json(),result=payload.data?.Page;if(!result)return;
   if(!active||query)return;
-  const fresh=(result.media||[]).filter(a=>!seen.has(a.id));fresh.forEach(a=>seen.add(a.id));
+  const fresh=(result.media||[]).filter(a=>!seen.has(a.id)&&!a.relations?.edges?.some(edge=>edge.relationType==='PREQUEL'&&edge.node?.type==='ANIME'));fresh.forEach(a=>seen.add(a.id));
   if(fresh.length)grid.insertAdjacentHTML('afterbegin',fresh.map(card).join(''));
   writeCatalogCache(mode.value,{time:Date.now(),media:result.media||[],hasNext:!!result.pageInfo?.hasNextPage});
   if(fresh.length)translateVisible(fresh,requestNo);
