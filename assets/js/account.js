@@ -71,7 +71,7 @@ async function loadAccountPublicProfile(user) {
   const works = new Map((window.LOANIME_WORKS || []).map(work => [work.id, work]));
   (catalog || []).forEach(work => works.set(work.id, { ...(works.get(work.id) || {}), ...work }));
   const localMeta = (() => { try { return JSON.parse(localStorage.getItem("loanime-anime-meta") || "{}"); } catch { return {}; } })();
-  const allIds = [...(activity.library || []), ...(activity.progress || [])].map(row => row.work_id);
+  const allIds = [...(activity.library || []), ...(activity.progress || []), ...(profile.favorite_work_ids || []).map(work_id=>({work_id}))].map(row => row.work_id);
   const aniIds = [...new Set(allIds.map(id => String(id).startsWith("anilist-") ? Number(String(id).slice(7)) : 0).filter(Boolean))];
   const aniMeta = {};
   if (aniIds.length) {
@@ -319,7 +319,7 @@ $("#saveProfile").addEventListener("click", async () => {
     if (userError || !user) throw userError || new Error("انتهت جلسة الدخول. سجّل الدخول مجدداً.");
     let avatar_url = "";
     const { data: currentProfile, error: profileReadError } = await supabase.from("profiles")
-      .select("avatar_url").eq("id", user.id).maybeSingle();
+      .select("avatar_url,cover_url").eq("id", user.id).maybeSingle();
     if (profileReadError) throw profileReadError;
     avatar_url = currentProfile?.avatar_url || "";
     let cover_url = currentProfile?.cover_url || "";
