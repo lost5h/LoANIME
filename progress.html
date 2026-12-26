@@ -1,57 +1,20 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#071525"><title>تقدمي | LOANIME</title>
-<link rel="stylesheet" href="assets/css/neon-anime.css"><link rel="stylesheet" href="assets/css/neon-layout.css">
-</head>
-<body>
-<header><div class="wrap nav"><a class="logo" href="index.html"><b>LO</b>ANIME</a><nav class="links"><a href="index.html">الرئيسية</a><a href="category.html">المكتبة</a><a href="watchlist.html">قائمتي</a><a href="progress.html">تقدمي</a></nav></div></header>
-<main class="wrap">
-<section class="neo-page-hero"><div class="eyebrow">YOUR TRACKING SPACE / LOANIME</div><h1>متابعة المشاهدة والقراءة</h1><p>سجل موحّد لحلقات المشاهدة وفصول القراءة وحالات جميع أعمالك.</p></section>
-<section id="progressHub" class="neo-admin-section">
-<div class="neo-admin-grid">
-<div class="neo-admin-stat"><small>أتابعها حالياً</small><strong id="countActive">0</strong></div>
-<div class="neo-admin-stat"><small>أعمال مكتملة</small><strong id="countDone">0</strong></div>
-<div class="neo-admin-stat"><small>مخطط لها</small><strong id="countPlanned">0</strong></div>
-</div>
-<div class="progress-hub-tools"><label for="progressFilter">تصفية حسب الحالة</label><select id="progressFilter"><option value="all">كل الحالات</option><option value="watching">أشاهده حالياً</option><option value="reading">أقرأه حالياً</option><option value="completed">مكتمل</option><option value="paused">متوقف مؤقتاً</option><option value="planned">أريد البدء به</option></select><span id="progressCount" class="cms-status"></span></div>
-<div id="progressCards" class="progress-hub-grid"><div class="neo-admin-empty">جارٍ تحميل تقدمك...</div></div>
-</section>
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090711"><title>لوحة تقدمي | LOANIME</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="assets/css/neon-anime.css"><link rel="stylesheet" href="assets/css/neon-layout.css"><link rel="stylesheet" href="assets/css/library-dashboard.css"></head>
+<body class="neo-app"><header><div class="wrap nav"><a class="logo" href="index.html"><b>LO</b>ANIME</a></div></header><main class="wrap progress-page"><div class="neo-topbar"><div class="neo-crumb">LOANIME <span>/</span> MY PROGRESS</div><div class="neo-top-actions"><a href="watchlist.html">مكتبتي</a><a href="account.html">حسابي</a></div></div><section class="library-hero"><div><span class="library-kicker">YOUR WATCH JOURNEY</span><h1>رحلتك في LOANIME</h1><p>إحصائيات تقدمك وسجل آخر تحديثاتك، مستندة إلى البيانات المسجلة في حسابك.</p></div><div class="library-total"><strong id="progressTotal">—</strong><span>عمل تتابعه</span></div></section>
+<section class="progress-stat-grid"><article><span>الحلقات المسجلة</span><b id="episodesTotal">0</b><small>أنمي ومسلسلات</small></article><article><span>الأعمال المكتملة</span><b id="completedTotal">0</b><small>حسب حالة المتابعة</small></article><article><span>قيد المتابعة</span><b id="activeTotal">0</b><small>مشاهدة أو قراءة</small></article><article><span>في خطتك</span><b id="plannedTotal">0</b><small>بانتظار البدء</small></article></section>
+<section class="progress-dashboard-grid"><article class="progress-panel"><div class="progress-panel-head"><div><span class="library-kicker">MONTHLY ACTIVITY</span><h2>نشاط تحديثاتك</h2></div><small>آخر 6 أشهر</small></div><div id="monthlyChart" class="monthly-chart"></div></article><article class="progress-panel"><div class="progress-panel-head"><div><span class="library-kicker">YOUR MIX</span><h2>توزيع المتابعة</h2></div></div><div id="typeBreakdown" class="type-breakdown"></div></article></section>
+<section class="progress-panel progress-recent"><div class="progress-panel-head"><div><span class="library-kicker">RECENT UPDATES</span><h2>آخر تحديثاتك</h2></div><a href="watchlist.html">إدارة مكتبتي ←</a></div><div id="recentActivity" class="recent-activity"><div class="library-empty">جارٍ تحميل نشاطك...</div></div></section>
 </main>
-<script src="data.js"></script><script src="assets/js/supabase-config.js"></script>
-<script>
-const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const labels={watching:'أشاهده حالياً',reading:'أقرأه حالياً',completed:'مكتمل',paused:'متوقف مؤقتاً',planned:'أريد البدء به'};
-let rows=[];
-async function load(){
- await import('./assets/js/cloud-library.js');await window.LOANIME_CLOUD.ready;
- const cloud=window.LOANIME_CLOUD;
- const remote=await cloud.getCatalog().catch(()=>[]);
- const map=new Map((window.LOANIME_WORKS||[]).map(work=>[work.id,work]));
- remote.forEach(work=>map.set(work.id,{...map.get(work.id),...work}));
- window.LOANIME_WORKS=[...map.values()];
- rows=await cloud.getAllProgress();
- $('#countActive').textContent=rows.filter(x=>['watching','reading'].includes(x.status)).length;
- $('#countDone').textContent=rows.filter(x=>x.status==='completed').length;
- $('#countPlanned').textContent=rows.filter(x=>x.status==='planned').length;
- render();
-}
-function render(){
- const filter=$('#progressFilter').value;
- const works=window.LOANIME_WORKS||[],meta=(()=>{try{return JSON.parse(localStorage.getItem('loanime-anime-meta')||'{}')}catch{return {}}})();
- const visible=rows.filter(x=>filter==='all'||x.status===filter);
- $('#progressCount').textContent=visible.length+' عمل';
- $('#progressCards').innerHTML=visible.length?visible.map(p=>{
-  const w=works.find(x=>x.id===p.work_id)||meta[p.work_id];
-  const title=w?.titleAr||p.work_id,image=w?.image||'';
-  const kind=['reading'].includes(p.status)||['manga','manhwa'].includes(w?.type)?'الفصل':'الحلقة';
-  const val=Number(p.progress_value)||0;const totalMatch=String(p.progress_label||'').match(/من\s*(\d+)/);const total=totalMatch?Number(totalMatch[1]):0;const percent=total?Math.min(100,Math.round(val/total*100)):(p.status==='completed'?100:0);
-  return '<article class="progress-hub-card">'+(image?'<img loading="lazy" src="'+esc(image)+'" alt="'+esc(title)+'">':'')+'<div class="progress-hub-card-body"><h3>'+esc(title)+'</h3><p>'+esc(labels[p.status]||p.status)+'</p>'+(val?'<p>آخر '+kind+': '+val+(total?' من '+total:'')+'</p>':'<p>لم يبدأ التقدم بعد</p>')+'<div class="progress-hub-meter"><i style="width:'+percent+'%"></i></div><small>'+percent+'% من التقدم</small>'+(p.progress_label?'<p>'+esc(p.progress_label)+'</p>':'')+'<small>آخر تحديث: '+esc(new Date(p.updated_at||Date.now()).toLocaleDateString('ar-IQ'))+'</smal'+(String(p.work_id).startsWith('anilist-')?'anime.html?anilist='+encodeURIComponent(String(p.work_id).slice(7)):'work.html?id='+encodeURIComponent(p.work_id))+'">تحديث التقدم ←</a></div></article>';
- }).join(''):'<div class="neo-admin-empty" style="grid-column:1/-1">لا توجد أعمال في هذه الحالة بعد. افتح صفحة أي عمل واختر حالته لإضافته إلى سجل تقدمك.</div>';
-}
-$('#progressFilter').addEventListener('change',render);
-load().catch(e=>{$('#progressCards').innerHTML='<div class="neo-admin-empty">تعذر تحميل سجل تقدمك: '+esc(e.message||'خطأ غير معروف')+'</div>'});
-</script>
-<script src="assets/js/experience.js"></script><script src="assets/js/neon-shell.js"></script>
-</body></html>
+<script src="data.js"></script><script src="assets/js/supabase-config.js"></script><script type="module">
+const $=s=>document.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const labels={watching:'يشاهده حالياً',reading:'يقرأه حالياً',completed:'مكتمل',paused:'متوقف مؤقتاً',planned:'ضمن الخطة'};
+const url=id=>String(id).startsWith('anilist-')?'anime.html?anilist='+encodeURIComponent(String(id).slice(7)):'work.html?id='+encodeURIComponent(id);
+function type(w,id){const t=String(w?.type||'').toLowerCase(),f=String(w?.format||'').toLowerCase();if(t==='cinema')return 'cinema';if(t.includes('manhwa')||f.includes('manhwa'))return 'manhwa';if(t.includes('manhua')||f.includes('manhua'))return 'manhua';if(t==='manga')return 'manga';if(t==='anime'||String(id).startsWith('anilist-'))return 'anime';return 'other'}
+async function load(){await import('./assets/js/cloud-library.js');const cloud=window.LOANIME_CLOUD;await cloud.ready;const [rows,catalog]=await Promise.all([cloud.getAllProgress(),cloud.getCatalog().catch(()=>[])]);const map=new Map((window.LOANIME_WORKS||[]).map(w=>[w.id,w]));catalog.forEach(w=>map.set(w.id,{...map.get(w.id),...w}));let local={};try{local=JSON.parse(localStorage.getItem('loanime-anime-meta')||'{}')}catch{}const info=id=>map.get(id)||local[id]||{id,titleAr:'عمل محفوظ',title:'',type:String(id).startsWith('anilist-')?'anime':'other'};
+const anime=rows.filter(r=>type(info(r.work_id),r.work_id)==='anime'),episodes=anime.reduce((s,r)=>s+Math.max(0,Number(r.progress_value)||0),0),done=rows.filter(r=>r.status==='completed').length,active=rows.filter(r=>['watching','reading'].includes(r.status)).length,planned=rows.filter(r=>r.status==='planned').length;
+$('#progressTotal').textContent=rows.length;$('#episodesTotal').textContent=episodes;$('#completedTotal').textContent=done;$('#activeTotal').textContent=active;$('#plannedTotal').textContent=planned;
+const months=Array.from({length:6},(_,i)=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-(5-i));return {key:d.getFullYear()+'-'+d.getMonth(),label:d.toLocaleDateString('ar-IQ',{month:'short'}),count:0}});rows.forEach(r=>{const d=new Date(r.updated_at||0),m=months.find(x=>x.key===d.getFullYear()+'-'+d.getMonth());if(m)m.count++});const max=Math.max(1,...months.map(x=>x.count));$('#monthlyChart').innerHTML=months.map(m=>'<div class="month-column"><span>'+m.count+'</span><i style="height:'+Math.max(5,m.count/max*100)+'%"></i><small>'+esc(m.label)+'</small></div>').join('');
+const groups=[['أنمي',anime.length],['مانغا',rows.filter(r=>['manga'].includes(type(info(r.work_id),r.work_id))).length],['مانهوا',rows.filter(r=>['manhwa'].includes(type(info(r.work_id),r.work_id))).length],['مانها صينية',rows.filter(r=>['manhua'].includes(type(info(r.work_id),r.work_id))).length],['سينما ومسلسلات',rows.filter(r=>type(info(r.work_id),r.work_id)==='cinema').length]];const total=Math.max(1,groups.reduce((s,x)=>s+x[1],0));$('#typeBreakdown').innerHTML=groups.map(([name,n])=>'<div class="type-row"><span>'+name+'</span><div><i style="width:'+(n/total*100)+'%"></i></div><b>'+n+'</b></div>').join('');
+$('#recentActivity').innerHTML=rows.length?rows.slice(0,12).map(r=>{const w=info(r.work_id),n=Number(r.progress_value)||0,unit=['manga','manhwa','manhua'].includes(type(w,r.work_id))?'فصل':'حلقة';return '<a class="recent-row" href="'+url(r.work_id)+'">'+(w.image?'<img src="'+esc(w.image)+'" alt="">':'<span class="recent-placeholder">LO</span>')+'<span><b>'+esc(w.titleAr||w.title||r.work_id)+'</b><small>'+esc(labels[r.status]||r.status)+' · '+n+' '+unit+(r.updated_at?' · '+new Date(r.updated_at).toLocaleDateString('ar-IQ'):'')+'</small></span><i>←</i></a>'}).join(''):'<div class="library-empty"><strong>رحلتك تبدأ من هنا</strong><span>أضف عملاً إلى مكتبتك وسجّل تقدمك لتظهر إحصائياتك.</span><a href="category.html">اكتشف الأعمال ←</a></div>'}
+load().catch(e=>{$('#recentActivity').innerHTML='<div class="library-empty">تعذر تحميل التقدم: '+esc(e.message)+'</div>'});
+</script><script src="assets/js/experience.js"></script><script src="assets/js/neon-shell.js"></script></body></html>
