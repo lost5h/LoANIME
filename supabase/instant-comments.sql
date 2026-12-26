@@ -66,7 +66,7 @@ where status = 'pending';
 
 alter table public.user_reviews enable row level security;
 
-do $
+do $block$
 declare policy_row record;
 begin
   for policy_row in
@@ -77,7 +77,7 @@ begin
     execute format('drop policy if exists %I on public.user_reviews', policy_row.policyname);
   end loop;
 end
-$;
+$block$;
 
 create policy "Public read visible reviews"
 on public.user_reviews for select to anon, authenticated
