@@ -382,6 +382,18 @@ async function saveProgress(workId,values) {
   local[workId]=data;localStorage.setItem("loanime-progress",JSON.stringify(local));emit();
   return data;
 }
+async function deleteProgress(workId) {
+  await requireReady();
+  const local=readLocal("loanime-progress",{});
+  delete local[workId];
+  localStorage.setItem("loanime-progress",JSON.stringify(local));
+  if(user){
+    const {error}=await client.from("work_progress").delete().eq("user_id",user.id).eq("work_id",workId);
+    if(error)throw error;
+  }
+  emit();
+  return true;
+}
 async function followMember(profileId) {
   await requireReady();if(!user) throw new Error("سجّل الدخول لمتابعة الأعضاء.");
   if(profileId===user.id) throw new Error("لا يمكنك متابعة حسابك.");
@@ -464,5 +476,5 @@ window.LOANIME_CLOUD = {
   isSignedIn: async () => { await requireReady(); return !!user; },
   getSavedIds, getRatings, toggleSaved, removeSaved, setRating,
   getProfile, updateProfile, getFavoriteIds, toggleFavorite, isAdmin, getReviews, submitReview, getPublicProfile, getMemberReviews, getMemberActivity, getModerationQueue, moderateReview, deleteReview,
-  getCatalog, saveCatalogItem, deleteCatalogItem, getProgress, getAllProgress, saveProgress, followMember, unfollowMember, getFollowInfo, getComments, submitComment, getCommentQueue, deleteComment
+  getCatalog, saveCatalogItem, deleteCatalogItem, getProgress, getAllProgress, saveProgress, deleteProgress, followMember, unfollowMember, getFollowInfo, getComments, submitComment, getCommentQueue, deleteComment
 };
