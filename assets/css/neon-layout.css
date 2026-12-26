@@ -309,3 +309,31 @@ footer{background:#081a2c!important;border-color:#214763!important;color:#91abc0
 .neo-search-result b,.neo-search-result small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .neo-search-result i{white-space:nowrap}
 @media(max-width:700px){.neo-top-actions{gap:7px}.neo-account-trigger{padding:4px}.neo-account-label,.neo-account-chevron{display:none}.neo-account-avatar{width:38px;height:38px;flex-basis:38px}.neo-account-menu{left:0;right:auto;width:min(260px,calc(100vw - 35px))}.neo-search-trigger{padding:8px 11px!important}.neo-search-trigger>span:nth-child(2){display:inline!important;font-size:0}.neo-search-trigger>span:nth-child(2)::after{content:'بحث';font-size:11px}.neo-search-trigger kbd{display:none}}
+
+/* LOANIME community refinement */
+.neo-community{padding:clamp(16px,2.5vw,25px);box-shadow:0 14px 36px #0003}
+.neo-community-head{align-items:center}
+.neo-community-head h2{font-size:clamp(19px,2.5vw,23px);letter-spacing:-.2px}
+.neo-community-kicker{display:block;color:#77dfff;font:700 9px Outfit;letter-spacing:2px;margin-bottom:4px}
+.neo-review-form{box-shadow:inset 0 1px #ffffff08}
+.neo-review-form button{justify-self:start;min-width:145px;font-weight:700}
+.neo-review-form button:disabled,.neo-community-delete:disabled{opacity:.55;cursor:wait}
+.neo-review-card{transition:border-color .2s,transform .2s}
+.neo-review-card:hover{border-color:#367da0;transform:translateY(-1px)}
+.neo-review-author{text-decoration:none;min-width:0}
+.neo-review-author a,.neo-review-author b{color:#effaff}
+.neo-review-author b:hover{color:#80e2ff}
+.neo-review-tools{display:flex;justify-content:flex-end;margin-top:10px}
+.neo-community-delete{border:1px solid #9a5267;background:#321d2b;color:#ffc5d3;border-radius:9px;padding:6px 11px;font:inherit;font-size:10px;cursor:pointer;transition:.2s}
+.neo-community-delete:hover{background:#542538;border-color:#dc7892;color:#fff}
+.neo-discussion{margin-top:22px}
+.neo-comment-form textarea{min-height:85px}
+.neo-comment-card .neo-review-card-head{align-items:center}
+.neo-comment-card>p{margin-top:12px}
+.neo-anime-review{margin:0}
+.neo-anime-review .neo-review-author{display:flex;align-items:center;gap:9px}
+.neo-anime-review .neo-review-author small{display:block;color:#9bb4c9;font-size:10px}
+.neo-anime-review-tools{display:flex;align-items:center;gap:10px}
+.neo-anime-review-tools .neo-community-delete{padding:5px 10px}
+.neo-anime-review .review-score{font:700 12px Outfit}
+@media(max-width:600px){.neo-community-head{align-items:flex-start;flex-direction:column}.neo-community-stats{white-space:normal}.neo-review-form{padding:12px}.neo-review-card{padding:12px}}
