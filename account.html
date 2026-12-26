@@ -62,8 +62,14 @@ footer{border-top:1px solid var(--line);padding:20px 0;color:#77736b;font-size:1
     <section class="account-section account-editor"><div class="account-section-heading"><div><span class="account-kicker">PERSONAL DETAILS</span><h2>تخصيص ملفك الشخصي</h2><p>حدّث الاسم والصورة والنبذة التي تظهر للأعضاء.</p></div><span class="account-section-icon">✦</span></div>
       <div class="neo-profile-editor" id="profileEditor">
         <label>الاسم الظاهر<input id="profileDisplayName" maxlength="40" placeholder="اسمك في LOANIME"></label>
-        <label class="wide">الصورة الشخصية<input id="profileAvatarFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif"><small class="profile-upload-hint">PNG أو JPG أو WEBP أو GIF — بحد أقصى 5 ميغابايت.</small></label>
-        <div class="wide" id="avatarPreviewWrap" hidden><img id="avatarPreview" alt="معاينة الصورة الشخصية" style="display:block!important;width:88px!important;height:88px!important;object-fit:cover!important;object-position:50% 50%!important;border-radius:50%!important;overflow:hidden;border:2px solid #42c8f5;box-sizing:border-box"></div>
+        <div class="wide avatar-picker-card">
+          <div class="avatar-picker-preview" id="avatarPreviewWrap"><img id="avatarPreview" alt="معاينة الصورة الشخصية" src="" hidden><span id="avatarPickerFallback">L</span></div>
+          <div class="avatar-picker-copy"><strong>صورتك، هويتك</strong><small>اختر صورة مربعة أو شخصية تحبها لتظهر بشكل دائري أنيق.</small>
+            <label class="avatar-picker-button" for="profileAvatarFile">✦ اختيار صورة جديدة</label>
+            <input id="profileAvatarFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+            <small class="profile-upload-hint">PNG أو JPG أو WEBP أو GIF — حتى 5 ميغابايت.</small>
+          </div>
+        </div>
         <label class="wide">نبذة عنك<textarea id="profileBio" maxlength="240" placeholder="اكتب نبذة قصيرة عن اهتماماتك..."></textarea><small class="account-char-hint">240 حرفاً كحد أقصى.</small></label>
         <div class="account-save-row"><button type="button" id="saveProfile">حفظ التغييرات</button><span class="neo-review-message" id="profileSaveMessage" aria-live="polite"></span></div>
       </div>
@@ -72,7 +78,7 @@ footer{border-top:1px solid var(--line);padding:20px 0;color:#77736b;font-size:1
     <div class="account-section-heading"><div><span class="account-kicker">YOUR PUBLIC PROFILE</span><h2>ملفك الشخصي العام</h2><p>هذا ما يراه الأعضاء عند زيارة ملفك، ويُعرض هنا مباشرة.</p></div><span class="account-section-icon">✧</span></div>
     <div id="accountPublicHero" class="account-public-hero"><div class="account-public-avatar">L</div><div><h3>جارٍ تحميل ملفك الشخصي...</h3><p>نجهز مكتبتك وإحصائياتك.</p></div></div>
     <div id="accountPublicStats" class="account-public-stats"></div>
-    <div class="account-public-block"><div class="account-public-block-head"><h3>مكتبتي</h3><span id="accountPublicLibraryCount"></span></div><div id="accountPublicLibrary" class="account-public-works"><p class="account-public-empty">جارٍ تحميل المكتبة...</p></div></div>
+    <div class="account-public-block"><div class="account-public-block-head"><div><h3>مكتبتي</h3><span id="accountPublicLibraryCount"></span></div><div class="account-shelf-controls"><button type="button" id="librarySlidePrev" aria-label="السابق">‹</button><button type="button" id="librarySlideNext" aria-label="التالي">›</button></div></div><div class="account-public-shelf"><div id="accountPublicLibrary" class="account-public-works"><p class="account-public-empty">جارٍ تحميل المكتبة...</p></div></div></div>
     <div class="account-public-block"><div class="account-public-block-head"><h3>سجل المشاهدة والقراءة</h3><span id="accountPublicProgressCount"></span></div><div id="accountPublicProgress" class="account-public-progress"><p class="account-public-empty">جارٍ تحميل سجل التقدم...</p></div></div>
   </section>
   </div>
