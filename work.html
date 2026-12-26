@@ -60,44 +60,53 @@ $('#app').innerHTML='<div class="crumb"><a href="index.html">الرئيسية</a
 '<div class="guide-card"><div><h3>المصدر المعتمد</h3><p>'+(detail.readingLabel||detail.officialLabel||'لم تتم إضافة مصدر معتمد بعد')+'</p></div>'+(detail.reading||detail.official?'<a class="guide-status" target="_blank" rel="noopener noreferrer" href="'+(detail.reading||detail.official)+'">فتح المصدر ↗</a>':'<span class="guide-status">قريباً</span>')+'</div><div class="notice">لم نضع أرقام مواسم أو حلقات أو فصول تخمينية. ستظهر القوائم التفصيلية هنا عندما يتم التحقق من بياناتها.</div></section>';
 
 
+
 const progressKind=['manga','manhwa'].includes(item.type)?'reading':'watching';
 const progressTitle=progressKind==='reading'?'الفصل':'الحلقة';
+const progressChoices=[["watching","▶","أشاهده"],["reading","▤","أقرأه"],["completed","✓","مكتمل"],["paused","Ⅱ","متوقف"],["planned","＋","لاحقاً"]];
 $('#panel-overview').insertAdjacentHTML('afterbegin',
-'<section class="loanime-progress-panel" id="workProgressPanel"><div class="loanime-progress-heading"><div><span>YOUR PROGRESS</span><h2>تقدمك في هذا العمل</h2><p>يُحفظ تلقائياً في قائمة «تقدمي» ويمكنك تحديثه في أي وقت.</p></div><a href="progress.html">عرض تقدمي ←</a></div>'+
-'<form id="workProgressForm" class="loanime-progress-form"><label>حالة العمل<select id="workProgressStatus"><option value="watching">أشاهده حالياً</option><option value="reading">أقرأه حالياً</option><option value="completed">مكتمل</option><option value="paused">متوقف مؤقتاً</option><option value="planned">أريد البدء به</option></select></label>'+
-'<label>آخر '+progressTitle+' وصلت إليه<input id="workProgressValue" type="number" min="0" max="100000" step="1" placeholder="مثلاً: 12"></label>'+
-'<label>تفصيل إضافي (اختياري)<input id="workProgressLabel" type="text" maxlength="80" placeholder="مثلاً: الموسم الثاني"></label>'+
-'<button type="submit" class="btn primary" id="saveWorkProgress">حفظ التقدم</button><span id="workProgressMessage" role="status"></span></form></section>');
-const progressStatus=$('#workProgressStatus'),progressValue=$('#workProgressValue'),progressLabel=$('#workProgressLabel'),progressMessage=$('#workProgressMessage');
-if(progressKind==='reading')progressStatus.value='reading';
-async function refreshWorkProgress(){
- try{
-  const p=await window.LOANIME_CLOUD.getProgress(item.id);
-  if(p){progressStatus.value=p.status||progressKind;progressValue.value=p.progress_value||'';progressLabel.value=p.progress_label||'';progressMessage.textContent='آخر تحديث: '+new Date(p.updated_at||Date.now()).toLocaleDateString('ar-IQ');}
- }catch(error){console.warn('Progress could not be loaded:',error);progressMessage.textContent='يمكنك تسجيل التقدم محلياً على هذا الجهاز.'}
+'<section class="loanime-progress-panel" id="workProgressPanel"><div class="loanime-progress-heading"><div><span>MY JOURNEY</span><h2>رحلتك مع هذا العمل</h2><p>اختر حالتك، وسنسجل تقدم المشاهدة تلقائياً عند تشغيل الحلقات.</p></div><a href="progress.html">قائمة تقدمي ←</a></div>'+
+'<div class="loanime-status-choices"><button type="button" class="loanime-status-choice" data-progress-status="watching"><span>▶</span>أشاهده</button><button type="button" class="loanime-status-choice" data-progress-status="reading"><span>▤</span>أقرأه</button><button type="button" class="loanime-status-choice" data-progress-status="completed"><span>✓</span>مكتمل</button><button type="button" class="loanime-status-choice" data-progress-status="paused"><span>Ⅱ</span>متوقف</button><button type="button" class="loanime-status-choice" data-progress-status="planned"><span>＋</span>لاحقاً</button></div>'+
+'<div class="loanime-progress-meter"><div class="loanime-progress-meter-top"><b id="workProgressCaption">لم تبدأ المتابعة بعد</b><span id="workProgressPercent">0%</span></div><div class="loanime-progress-track"><i id="workProgressFill"></i></div></div>'+
+'<div class="loanime-progress-bottom"><span id="workProgressLast">ابدأ رحلتك الآن</span><span id="workProgressMessage" role="status"></span></div></section>');
+const progressMessage=$('#workProgressMessage');
+let workProgress={status:progressKind,progress_value:0,progress_label:''};
+function paintWorkProgress(){
+ document.querySelectorAll('[data-progress-status]').forEach(button=>button.classList.toggle('active',button.dataset.progressStatus===workProgress.status));
+ const n=Number(workProgress.progress_value)||0;
+ const match=String(workProgress.progress_label||'').match(/من\s*(\d+)/);
+ const total=match?Number(match[1]):0;
+ const percent=total?Math.min(100,Math.round(n/total*100)):(workProgress.status==='completed'?100:0);
+ $('#workProgressCaption').textContent=workProgress.status==='completed'?'أنهيت هذا العمل':n?(progressKind==='reading'?'آخر فصل وصلت إليه: ':'آخر حلقة شاهدتها: ')+n:'لم يبدأ التقدم بعد';
+ $('#workProgressPercent').textContent=percent+'%';
+ $('#workProgressFill').style.width=percent+'%';
+ $('#workProgressLast').textContent=n?(progressKind==='reading'?'الفصل ':'الحلقة ')+n+(total?' من '+total:''):'يتم تحديث تقدمك تلقائياً';
 }
-async function persistWorkProgress(values,quiet=false){
- const status=values.status||progressStatus.value;
- const value=Number(values.progress_value??progressValue.value)||0;
- const label=String((values.progress_label ?? progressLabel.value) || '').slice(0,80);
- const saved=await window.LOANIME_CLOUD.saveProgress(item.id,{status,progress_value:value,progress_label:label});
- progressStatus.value=status;progressValue.value=value||'';progressLabel.value=label;
- progressMessage.textContent=saved.sync_failed?'حُفظ على هذا الجهاز، وتعذرت المزامنة حالياً.':saved.local_only?'حُفظ على هذا الجهاز. سجّل الدخول للمزامنة بين الأجهزة.':'تمت مزامنة تقدمك مع حسابك.';
- if(!quiet)toast('تم حفظ تقدمك في قائمة تقدمي');
+async function persistWorkProgress(status,number=workProgress.progress_value,total=0){
+ const label=number?(progressKind==='reading'?'الفصل ':'الحلقة ')+number+(total?' من '+total:''):'';
+ const saved=await window.LOANIME_CLOUD.saveProgress(item.id,{status,progress_value:number,progress_label:label});
+ workProgress={status:saved.status,progress_value:saved.progress_value,progress_label:saved.progress_label};
+ paintWorkProgress();
+ progressMessage.textContent=saved.sync_failed?'حُفظ على الجهاز مؤقتاً؛ تعذرت المزامنة.':saved.local_only?'حُفظ على هذا الجهاز. سجّل الدخول للمزامنة.':'تم حفظ التغيير في قائمة تقدمي.';
  return saved;
 }
-$('#workProgressForm').addEventListener('submit',async event=>{
- event.preventDefault();const button=$('#saveWorkProgress');button.disabled=true;button.textContent='جارٍ الحفظ...';
- try{await persistWorkProgress({status:progressStatus.value,progress_value:progressValue.value,progress_label:progressLabel.value});}
- catch(error){progressMessage.textContent=error.message||'تعذر حفظ التقدم';}
- finally{button.disabled=false;button.textContent='حفظ التقدم'}
-});
-window.LOANIME_PROGRESS_TRACKER=async episodeNumber=>{
+document.querySelectorAll('[data-progress-status]').forEach(button=>button.addEventListener('click',async()=>{
+ const status=button.dataset.progressStatus;
+ try{button.disabled=true;await persistWorkProgress(status,status==='completed'?workProgress.progress_value:workProgress.progress_value);}
+ catch(error){progressMessage.textContent=error.message||'تعذر حفظ الحالة';}
+ finally{button.disabled=false;}
+}));
+window.LOANIME_PROGRESS_TRACKER=async(episodeNumber,totalEpisodes)=>{
  try{
-  await persistWorkProgress({status:'watching',progress_value:episodeNumber,progress_label:'الحلقة '+episodeNumber},true);
+  const previous=Number(workProgress.progress_value)||0;
+  if(episodeNumber<previous)return;
+  await persistWorkProgress('watching',episodeNumber,totalEpisodes);
  }catch(error){console.warn('Automatic episode progress update failed:',error);}
 };
-refreshWorkProgress();
+(async()=>{
+ try{const p=await window.LOANIME_CLOUD.getProgress(item.id);if(p)workProgress={status:p.status||progressKind,progress_value:Number(p.progress_value)||0,progress_label:p.progress_label||''};paintWorkProgress();}
+ catch(error){paintWorkProgress();progressMessage.textContent='يمكن حفظ تقدمك محلياً عند اختيار الحالة.'}
+})();
 
 const safeText=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 $('#panel-overview').insertAdjacentHTML('beforeend',
