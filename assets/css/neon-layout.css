@@ -337,3 +337,42 @@ footer{background:#081a2c!important;border-color:#214763!important;color:#91abc0
 .neo-anime-review-tools .neo-community-delete{padding:5px 10px}
 .neo-anime-review .review-score{font:700 12px Outfit}
 @media(max-width:600px){.neo-community-head{align-items:flex-start;flex-direction:column}.neo-community-stats{white-space:normal}.neo-review-form{padding:12px}.neo-review-card{padding:12px}}
+
+/* Unified glowing sidebar navigation across every LOANIME section */
+body.neo-app .neo-sidebar nav a,
+body.neo-app .neo-sidebar nav a:link,
+body.neo-app .neo-sidebar nav a:visited{
+  position:relative!important;display:flex!important;align-items:center!important;
+  min-height:58px!important;padding:12px 15px!important;margin:0!important;
+  border:1px solid transparent!important;border-radius:15px!important;
+  background:transparent!important;color:#a9c5d8!important;
+  text-decoration:none!important;text-decoration-line:none!important;
+  box-shadow:none!important;transform:none!important;
+  transition:background .22s ease,border-color .22s ease,color .22s ease,box-shadow .22s ease,transform .22s ease!important;
+}
+body.neo-app .neo-sidebar nav a span{color:inherit!important;text-decoration:none!important}
+body.neo-app .neo-sidebar nav a i{color:#69c9ed!important;text-shadow:none!important;transition:color .22s ease,text-shadow .22s ease!important}
+body.neo-app .neo-sidebar nav a:hover{
+  background:linear-gradient(100deg,#168fc226,#54d7ff0c)!important;
+  border-color:#48bde866!important;color:#eafaff!important;
+  box-shadow:0 0 18px #35bdf21c,inset 0 0 18px #35bdf20a!important;
+  transform:translateX(-2px)!important;
+}
+body.neo-app .neo-sidebar nav a.active,
+body.neo-app .neo-sidebar nav a[aria-current="page"]{
+  background:linear-gradient(105deg,rgba(18,139,190,.34),rgba(51,190,231,.13) 68%,rgba(31,118,170,.08))!important;
+  border:1px solid #35bdf277!important;color:#f4fcff!important;
+  box-shadow:0 0 0 1px #35bdf21c inset,0 0 24px #35bdf233,0 8px 24px #00101d66!important;
+  text-decoration:none!important;
+}
+body.neo-app .neo-sidebar nav a.active:before,
+body.neo-app .neo-sidebar nav a[aria-current="page"]:before{
+  content:"";position:absolute;right:-1px;top:12px;bottom:12px;width:3px;
+  border-radius:5px;background:linear-gradient(180deg,#b8f3ff,#35bdf2);
+  box-shadow:0 0 12px #55dcff,0 0 22px #35bdf277;
+}
+body.neo-app .neo-sidebar nav a.active i,
+body.neo-app .neo-sidebar nav a[aria-current="page"] i{
+  color:#a6edff!important;text-shadow:0 0 8px #55d7ff99,0 0 17px #35bdf277!important;
+}
+@media(hover:hover){body.neo-app .neo-sidebar nav a:hover{filter:brightness(1.08)}}
