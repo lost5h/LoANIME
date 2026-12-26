@@ -70,20 +70,22 @@ async function requireReady() { await initPromise; }
 async function getSavedIds() {
   await requireReady();
   if (!user) return localSaved();
-  let remote = [];
   try {
-    const { data, error } = await client.from("user_library").select("work_id").eq("user_id", user.id).eq("status", "saved");
+    const { data, error } = await client.from("user_library")
+      .select("work_id").eq("user_id", user.id).eq("status", "saved")
+      .order("created_at", { ascending: false }).limit(1000);
     if (error) throw error;
-    remote = (data || []).map(row => row.work_id);
+    const remote = (data || []).map(row => row.work_id).filter(Boolean);
+    // Cloud data is authoritative for signed-in users; merge pending local-only IDs.
+    const merged = [...new Set([...remote, ...localSaved()])];
+    localStorage.setItem("loanime-work-saved", JSON.stringify(merged));
     window.LOANIME_CLOUD.lastSyncError = null;
+    return merged;
   } catch (error) {
     window.LOANIME_CLOUD.lastSyncError = error;
     console.error("LOANIME library read failed; showing local copy:", error);
     return localSaved();
   }
-  const merged = [...new Set([...remote, ...localSaved()])];
-  localStorage.setItem("loanime-work-saved", JSON.stringify(merged));
-  return merged;
 }
 async function getRatings() {
   await requireReady();
@@ -105,26 +107,42 @@ async function getRatings() {
 }
 async function toggleSaved(workId) {
   await requireReady();
-  const list = localSaved();
-  const exists = list.includes(workId);
-  const next = exists ? list.filter(id => id !== workId) : [...list, workId];
-  localStorage.setItem("loanime-work-saved", JSON.stringify(next));
-  if (!user) return !exists;
-  try {
-    if (exists) {
-      const { error } = await client.from("user_library").delete().eq("user_id", user.id).eq("work_id", workId).eq("status", "saved");
-      if (error) throw error;
-    } else {
-      const { error } = await client.from("user_library").upsert({ user_id: user.id, work_id: workId, status: "saved" }, { onConflict: "user_id,work_id" });
-      if (error) throw error;
-    }
-    window.LOANIME_CLOUD.lastSyncError = null;
-  } catch (error) {
-    window.LOANIME_CLOUD.lastSyncError = error;
-    console.error("LOANIME library cloud sync failed; local copy retained:", error);
+  const id = String(workId || "").trim();
+  if (!id) throw new Error("معرّف العمل غير صحيح.");
+  if (!user) {
+    const current = localSaved();
+    const exists = current.includes(id);
+    const next = exists ? current.filter(x => x !== id) : [...current, id];
+    localStorage.setItem("loanime-work-saved", JSON.stringify(next));
+    emit();
+    return !exists;
   }
+
+  // Read the cloud state first, rather than relying on a possibly stale local cache.
+  const { data, error: readError } = await client.from("user_library")
+    .select("work_id").eq("user_id", user.id).eq("work_id", id).eq("status", "saved").maybeSingle();
+  if (readError) throw readError;
+
+  if (data) {
+    const { error } = await client.from("user_library").delete()
+      .eq("user_id", user.id).eq("work_id", id).eq("status", "saved");
+    if (error) throw error;
+  } else {
+    // Insert a separate (user_id, work_id) row; never overwrite another saved work.
+    const { error } = await client.from("user_library").upsert(
+      { user_id: user.id, work_id: id, status: "saved" },
+      { onConflict: "user_id,work_id", ignoreDuplicates: true }
+    );
+    if (error) throw error;
+  }
+
+  const { data: rows, error: listError } = await client.from("user_library")
+    .select("work_id").eq("user_id", user.id).eq("status", "saved").limit(1000);
+  if (listError) throw listError;
+  localStorage.setItem("loanime-work-saved", JSON.stringify([...new Set((rows || []).map(x => x.work_id))]));
+  window.LOANIME_CLOUD.lastSyncError = null;
   emit();
-  return !exists;
+  return !data;
 }
 async function removeSaved(workId) {
   await requireReady();
