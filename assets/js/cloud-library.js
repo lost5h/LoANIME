@@ -247,8 +247,11 @@ async function moderateReview(reviewId,status) {
 }
 async function deleteReview(reviewId) {
   await requireReady();
-  if (!(await isAdmin())) throw new Error("لا تملك صلاحية الإدارة.");
-  const {data,error}=await client.from("user_reviews").delete().eq("id",reviewId).select("id").maybeSingle();
+  if (!user) throw new Error("سجّل الدخول لحذف مشاركتك.");
+  const admin = await isAdmin();
+  let query = client.from("user_reviews").delete().eq("id",reviewId);
+  if (!admin) query = query.eq("user_id",user.id);
+  const {data,error}=await query.select("id").maybeSingle();
   if(error) throw error;
   if(!data) throw new Error("لم يتم حذف المراجعة. تحقق من صلاحيات Supabase.");
   return true;
@@ -368,8 +371,11 @@ async function getCommentQueue() {
   return attachCommentProfiles(rows);
 }
 async function deleteComment(id) {
-  await requireReady();if(!(await isAdmin()))throw new Error("لا تملك صلاحية الإدارة.");
-  const {data,error}=await client.from("work_comments").delete().eq("id",id).select("id").maybeSingle();
+  await requireReady();if(!user)throw new Error("سجّل الدخول لحذف تعليقك.");
+  const admin=await isAdmin();
+  let query=client.from("work_comments").delete().eq("id",id);
+  if(!admin)query=query.eq("user_id",user.id);
+  const {data,error}=await query.select("id").maybeSingle();
   if(error)throw error;if(!data)throw new Error("لم يتم حذف التعليق. تحقق من سياسة الحذف وصلاحيات المدير في Supabase.");
   return true;
 }
