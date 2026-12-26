@@ -45,6 +45,7 @@ function showAccount(user) {
   authLayout.style.display = "none";
   accountState.classList.add("show");
   const displayName = user.user_metadata?.display_name || user.email?.split("@")[0] || "عضو LOANIME";
+  $("#publicProfileLink").href = "member.html?id=" + encodeURIComponent(user.id);
   $("#profileName").textContent = displayName;
   $("#profileEmail").textContent = user.email || "";
   $("#avatar").textContent = [...displayName][0]?.toUpperCase() || "L";
