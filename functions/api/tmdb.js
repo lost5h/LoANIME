@@ -16,7 +16,7 @@ export async function onRequestGet({request,env}) {
    data.results=(data.results||[]).filter(x=>(x.media_type==='movie'||x.media_type==='tv')&&(media==='all'||x.media_type===media));
   }else if(kind==='upcoming'){
    if(!['movie','tv'].includes(media))return Response.json({error:'Invalid upcoming media type'},{status:400});
-   data=await fetchJson('/'+media+'/'+(media==='movie'?'upcoming':'on_the_air')+'?language=ar-IQ&page='+page);
+   if(media==='movie')data=await fetchJson('/movie/upcoming?language=ar-IQ&page='+page);else{const today=new Date().toISOString().slice(0,10);data=await fetchJson('/discover/tv?first_air_date.gte='+today+'&sort_by=first_air_date.asc&language=ar-IQ&page='+page);}
    data.results=(data.results||[]).map(x=>({...x,media_type:media}));
   }else if(kind==='latest'){
    if(!['movie','tv'].includes(media))return Response.json({error:'Invalid latest media type'},{status:400});
