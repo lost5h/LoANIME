@@ -8,7 +8,7 @@ export async function onRequestGet({request,env}) {
  try{
   let data;
   if(kind==='details'){
-   if(!['movie','tv'].includes(media)||!/^\\d+$/.test(u.searchParams.get('id')||''))return Response.json({error:'Invalid media details request'},{status:400});
+   if(!['movie','tv'].includes(media)||!/^[0-9]+$/.test(u.searchParams.get('id')||''))return Response.json({error:'Invalid media details request'},{status:400});
    data=await fetchJson('/'+media+'/'+u.searchParams.get('id')+'?language=ar-IQ&append_to_response=credits,videos');
   }else if(kind==='search'){
    if(!query)return Response.json({results:[],total_pages:0});
