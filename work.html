@@ -77,7 +77,7 @@ function paintWorkProgress(){
  const match=String(workProgress.progress_label||'').match(/من\s*(\d+)/);
  const total=match?Number(match[1]):0;
  const percent=total?Math.min(100,Math.round(n/total*100)):(workProgress.status==='completed'?100:0);
- $('#workProgressCaption').textContent=workProgress.status==='completed'?'أنهيت هذا العمل':n?(progressKind==='reading'?'آخر فصل وصلت إليه: ':'آخر حلقة شاهدتها: ')+n:'لم يبدأ التقدم بعد';
+ $('#workProgressCaption').textContent=workProgress.status==='completed'?'أنهيت هذا العمل':n?(progressKind==='reading'?'آخر فصل وصلت إليه: ':'آخر حلقة شغّلتها: ')+n:'لم يبدأ التقدم بعد';
  $('#workProgressPercent').textContent=percent+'%';
  $('#workProgressFill').style.width=percent+'%';
  $('#workProgressLast').textContent=n?(progressKind==='reading'?'الفصل ':'الحلقة ')+n+(total?' من '+total:''):'يتم تحديث تقدمك تلقائياً';
