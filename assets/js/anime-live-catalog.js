@@ -25,7 +25,6 @@ async function translateVisible(items,current){
   const chunk=missing.slice(start,start+40);
   try{const r=await fetch('/api/translate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({texts:chunk.map(x=>x.title.english||x.title.romaji)})});if(!r.ok)throw Error('DeepL '+r.status);const data=await r.json();if(!Array.isArray(data.translations))throw Error('Invalid translation response');chunk.forEach((x,i)=>{const value=data.translations[i]?.text;if(value)titleCache[(x.title.romaji||x.title.english||'').toLowerCase()]={value,time:Date.now()}});saveCache()}catch(e){console.warn('LOANIME title translation:',e)}
  }
- if(current!==requestNo)return;
  items.forEach(x=>{const key=(x.title.romaji||x.title.english||'').toLowerCase(),value=titleCache[key]?.value,el=grid.querySelector('[data-anilist-id="'+x.id+'"] .live-ar-title');if(value&&el)el.textContent=value});
 }
 async function load(reset=false){
