@@ -2,7 +2,7 @@
 const rawPath=location.pathname.split('/').filter(Boolean).pop()||'index.html';
 const normalizePath=value=>String(value||'').toLowerCase().replace('.html','').replace('.htm','');
 const path=normalizePath(rawPath);
-const links=[['index.html','⌂','الرئيسية'],['category.html','▦','استكشاف الأعمال'],['anime-news.html','▤','أخبار الأنمي'],['watchlist.html','♡','مكتبتي'],['progress.html','◷','تقدمي'],['account.html','◎','حسابي']];
+const links=[['index.html','⌂','الرئيسية'],['category.html','▦','استكشاف الأعمال'],['anime-news.html','▤','أخبار الأنمي'],['watchlist.html','♡','مكتبتي'],['progress.html','◷','تقدمي'],['calendar.html','▦','تقويم الإصدارات'],['account.html','◎','حسابي']];
 const aliases={'home':'index','discover':'category','anime-news':'anime-news','news':'anime-news','library':'watchlist','my-library':'watchlist','mylist':'watchlist','my-progress':'progress','profile':'account','my-account':'account'};
 const normalizedPath=aliases[path]||path;
 const activeLink=links.find(([href])=>normalizePath(href)===normalizedPath)||null;
