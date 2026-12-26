@@ -111,14 +111,14 @@ window.LOANIME_PROGRESS_TRACKER=async(episodeNumber,totalEpisodes)=>{
 const safeText=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 $('#panel-overview').insertAdjacentHTML('beforeend',
 '<section class="neo-community" id="communityReviews"><div class="neo-community-head"><div><h2>آراء المجتمع</h2><p>شارك تجربتك مع هذا العمل واقرأ انطباعات بقية الأعضاء.</p></div><span class="neo-community-stats" id="communityStats">جارٍ تحميل المراجعات...</span></div>'+
-'<form class="neo-review-form" id="communityReviewForm"><label>تقييمك للعمل<select id="communityRating" required><option value="10">10 / 10 — استثنائي</option><option value="9">9 / 10 — رائع</option><option value="8">8 / 10 — ممتاز</option><option value="7">7 / 10 — جيد جداً</option><option value="6">6 / 10 — جيد</option><option value="5">5 / 10 — متوسط</option><option value="4">4 / 10</option><option value="3">3 / 10</option><option value="2">2 / 10</option><option value="1">1 / 10</option></select></label><label>اكتب مراجعتك<textarea id="communityReviewText" minlength="10" maxlength="1600" required placeholder="ما الذي أعجبك أو لم يعجبك في العمل؟ (10 إلى 1600 حرف)"></textarea></label><label class="spoiler"><input type="checkbox" id="communitySpoiler"> تحتوي المراجعة على حرق للأحداث</label><div class="neo-review-message" id="communityReviewMessage" aria-live="polite"></div><button type="submit">إرسال المراجعة للمراجعة الإدارية</button><small>تظهر المراجعة للآخرين بعد اعتمادها من الإدارة. يمكنك تحديث مراجعتك لاحقاً.</small></form>'+
+'<form class="neo-review-form" id="communityReviewForm"><label>تقييمك للعمل<select id="communityRating" required><option value="10">10 / 10 — استثنائي</option><option value="9">9 / 10 — رائع</option><option value="8">8 / 10 — ممتاز</option><option value="7">7 / 10 — جيد جداً</option><option value="6">6 / 10 — جيد</option><option value="5">5 / 10 — متوسط</option><option value="4">4 / 10</option><option value="3">3 / 10</option><option value="2">2 / 10</option><option value="1">1 / 10</option></select></label><label>اكتب مراجعتك<textarea id="communityReviewText" minlength="10" maxlength="1600" required placeholder="ما الذي أعجبك أو لم يعجبك في العمل؟ (10 إلى 1600 حرف)"></textarea></label><label class="spoiler"><input type="checkbox" id="communitySpoiler"> تحتوي المراجعة على حرق للأحداث</label><div class="neo-review-message" id="communityReviewMessage" aria-live="polite"></div><button type="submit">نشر مراجعتك</button><small>تُنشر مراجعتك مباشرة، ويمكنك حذف مشاركتك من القائمة متى شئت.</small></form>'+
 '<div class="neo-review-list" id="communityReviewList"><div class="neo-admin-empty">جارٍ تحميل المراجعات...</div></div></section>');
 const reviewForm=$('#communityReviewForm');
 const reviewMessage=$('#communityReviewMessage');
 async function renderCommunityReviews(){
  try{
   const reviews=await window.LOANIME_CLOUD.getReviews(item.id);
-  const canDeleteReviews=await window.LOANIME_CLOUD.isAdmin().catch(()=>false);
+  const currentProfile=await window.LOANIME_CLOUD.getProfile().catch(()=>null);\n  const canDeleteReviews=await window.LOANIME_CLOUD.isAdmin().catch(()=>false);
   const count=reviews.length;
   const average=count?(reviews.reduce((sum,r)=>sum+Number(r.rating),0)/count).toFixed(1):'—';
   $('#communityStats').textContent=count+' مراجعة · متوسط '+average+'/10';
@@ -126,7 +126,7 @@ async function renderCommunityReviews(){
    const profile=r.profiles||{},name=profile.display_name||'عضو LOANIME';
    const avatar=profile.avatar_url&&/^https:\/\//i.test(profile.avatar_url)?'<img src="'+safeText(profile.avatar_url)+'" alt="">':safeText(Array.from(name)[0]||'L');
    const date=new Date(r.created_at).toLocaleDateString('ar-IQ',{year:'numeric',month:'short',day:'numeric'});
-   return '<article class="neo-review-card" data-public-review="'+r.id+'"><div class="neo-review-card-head"><div class="neo-review-author"><div class="neo-review-avatar">'+avatar+'</div><div><b><a href="member.html?id='+encodeURIComponent(r.user_id)+'">'+safeText(name)+'</a></b><small>'+date+'</small></div></div><strong class="neo-review-score">'+Number(r.rating)+'/10</strong></div>'+(r.contains_spoilers?'<details class="neo-review-spoiler"><summary>تحتوي هذه المراجعة على حرق — اضغط للعرض</summary><p>'+safeText(r.review_text)+'</p></details>':'<p>'+safeText(r.review_text)+'</p>')+(canDeleteReviews?'<div class="neo-review-admin-tools"><button type="button" class="neo-admin-action danger" data-public-review-delete>حذف هذه المراجعة</button></div>':'')+'</article>';
+   return '<article class="neo-review-card" data-public-review="'+r.id+'"><div class="neo-review-card-head"><div class="neo-review-author"><div class="neo-review-avatar">'+avatar+'</div><div><b><a href="member.html?id='+encodeURIComponent(r.user_id)+'">'+safeText(name)+'</a></b><small>'+date+'</small></div></div><strong class="neo-review-score">'+Number(r.rating)+'/10</strong></div>'+(r.contains_spoilers?'<details class="neo-review-spoiler"><summary>تحتوي هذه المراجعة على حرق — اضغط للعرض</summary><p>'+safeText(r.review_text)+'</p></details>':'<p>'+safeText(r.review_text)+'</p>')+((canDeleteReviews||currentProfile?.id===r.user_id)?'<div class="neo-review-tools"><button type="button" class="neo-community-delete" data-public-review-delete>حذف مشاركتي</button></div>':'')+'</article>';
   }).join(''):'<div class="neo-admin-empty">لا توجد مراجعات منشورة بعد. كن أول من يشارك رأيه!</div>';
  }catch(error){$('#communityStats').textContent='تعذر تحميل المراجعات';$('#communityReviewList').innerHTML='<div class="neo-admin-empty">تأكد من تطبيق تحديث قاعدة البيانات في Supabase، ثم أعد المحاولة.</div>';console.error(error)}
 }
@@ -151,11 +151,46 @@ reviewForm.addEventListener('submit',async event=>{
  event.preventDefault();const button=reviewForm.querySelector('button[type="submit"]');button.disabled=true;button.textContent='جارٍ إرسال المراجعة...';reviewMessage.textContent='';
  try{
   await window.LOANIME_CLOUD.submitReview(item.id,Number($('#communityRating').value),$('#communityReviewText').value,$('#communitySpoiler').checked);
-  reviewMessage.textContent='وصلت مراجعتك! ستظهر بعد اعتمادها من الإدارة.';reviewForm.reset();
+  reviewMessage.textContent='تم نشر مراجعتك مباشرة بنجاح.';reviewForm.reset();await renderCommunityReviews();
  }catch(error){reviewMessage.textContent=error.message||'تعذر إرسال المراجعة.'}
- finally{button.disabled=false;button.textContent='إرسال المراجعة للمراجعة الإدارية'}
+ finally{button.disabled=false;button.textContent='نشر مراجعتك'}
 });
 renderCommunityReviews();
+
+$('#panel-overview').insertAdjacentHTML('beforeend',
+'<section class="neo-community neo-discussion" id="workDiscussion"><div class="neo-community-head"><div><span class="neo-community-kicker">COMMUNITY DISCUSSION</span><h2>نقاش المجتمع</h2><p>ناقش العمل مع بقية الأعضاء وشارك انطباعاتك.</p></div><span class="neo-community-stats" id="workCommentCount">جارٍ تحميل النقاش...</span></div>'+
+'<form class="neo-review-form neo-comment-form" id="workCommentForm"><label>اكتب تعليقك<textarea id="workCommentText" minlength="2" maxlength="1000" required placeholder="اكتب رأيك أو افتح نقاشاً حول العمل..."></textarea></label><div class="neo-review-message" id="workCommentMessage" aria-live="polite"></div><button type="submit">نشر التعليق</button><small>يظهر تعليقك مباشرة بعد النشر، ويمكنك حذفه من هنا.</small></form>'+
+'<div class="neo-review-list" id="workCommentList"><div class="neo-admin-empty">جارٍ تحميل التعليقات...</div></div></section>');
+const commentForm=$('#workCommentForm'),commentMessage=$('#workCommentMessage'),commentList=$('#workCommentList');
+async function renderWorkComments(){
+ try{
+  const comments=await window.LOANIME_CLOUD.getComments(item.id);
+  const currentProfile=await window.LOANIME_CLOUD.getProfile().catch(()=>null);
+  const isAdmin=await window.LOANIME_CLOUD.isAdmin().catch(()=>false);
+  $('#workCommentCount').textContent=comments.length+' تعليق';
+  commentList.innerHTML=comments.length?comments.map(c=>{
+   const profile=c.profiles||{},name=profile.display_name||'عضو LOANIME';
+   const avatar=profile.avatar_url&&/^https:\/\//i.test(profile.avatar_url)?'<img src="'+safeText(profile.avatar_url)+'" alt="">':safeText(Array.from(name)[0]||'L');
+   const date=new Date(c.created_at).toLocaleString('ar-IQ',{dateStyle:'medium',timeStyle:'short'});
+   const canDelete=isAdmin||currentProfile?.id===c.user_id;
+   return '<article class="neo-review-card neo-comment-card" data-work-comment="'+c.id+'"><div class="neo-review-card-head"><div class="neo-review-author"><div class="neo-review-avatar">'+avatar+'</div><div><b><a href="member.html?id='+encodeURIComponent(c.user_id)+'">'+safeText(name)+'</a></b><small>'+date+'</small></div></div>'+(canDelete?'<button type="button" class="neo-community-delete" data-work-comment-delete>حذف</button>':'')+'</div><p>'+safeText(c.comment_text)+'</p></article>';
+  }).join(''):'<div class="neo-admin-empty">لا توجد تعليقات بعد. ابدأ النقاش وكن أول المشاركين.</div>';
+ }catch(error){$('#workCommentCount').textContent='تعذر تحميل النقاش';commentList.innerHTML='<div class="neo-admin-empty">تعذر تحميل التعليقات. حاول تحديث الصفحة.</div>';console.error('Work comments load failed:',error)}
+}
+commentForm.addEventListener('submit',async event=>{
+ event.preventDefault();const button=commentForm.querySelector('button[type="submit"]');button.disabled=true;button.textContent='جارٍ النشر...';commentMessage.textContent='';
+ try{await window.LOANIME_CLOUD.submitComment(item.id,$('#workCommentText').value);commentForm.reset();commentMessage.textContent='تم نشر تعليقك بنجاح.';await renderWorkComments();}
+ catch(error){commentMessage.textContent=error.message||'تعذر نشر التعليق.'}
+ finally{button.disabled=false;button.textContent='نشر التعليق'}
+});
+commentList.addEventListener('click',async event=>{
+ const button=event.target.closest('[data-work-comment-delete]');if(!button)return;
+ const card=button.closest('[data-work-comment]');if(!card||!confirm('هل تريد حذف هذا التعليق نهائياً؟'))return;
+ button.disabled=true;
+ try{await window.LOANIME_CLOUD.deleteComment(card.dataset.workComment);card.remove();toast('تم حذف تعليقك');const count=commentList.querySelectorAll('[data-work-comment]').length;$('#workCommentCount').textContent=count+' تعليق';if(!count)commentList.innerHTML='<div class="neo-admin-empty">لا توجد تعليقات بعد. ابدأ النقاش وكن أول المشاركين.</div>';}
+ catch(error){button.disabled=false;toast(error.message||'تعذر حذف التعليق');}
+});
+renderWorkComments();
 
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{const name=b.dataset.tab;document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!=='panel-'+name)}));
 $('#stars').addEventListener('click',async e=>{const b=e.target.closest('[data-rate]');if(!b)return;const v=Number(b.dataset.rate);try{await window.LOANIME_CLOUD.setRating(item.id,v);document.querySelectorAll('.star').forEach(x=>x.classList.toggle('active',Number(x.dataset.rate)<=v));$('#ratingResult').textContent='تقييمك الحالي: '+v+'/10';toast(await window.LOANIME_CLOUD.isSignedIn()?'تم حفظ تقييمك في حسابك':'تم حفظ تقييمك على هذا الجهاز')}catch(error){
