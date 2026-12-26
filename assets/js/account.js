@@ -63,15 +63,15 @@ async function loadAccountPublicProfile(user) {
   await import("./cloud-library.js");
   const cloud = window.LOANIME_CLOUD;
   await cloud.ready;
-  const [profile, activity, catalog, reviews] = await Promise.all([
+  const [profile, activity, catalog] = await Promise.all([
     cloud.getPublicProfile(user.id), cloud.getMemberActivity(user.id),
-    cloud.getCatalog(), cloud.getMemberReviews(user.id).catch(() => [])
+    cloud.getCatalog()
   ]);
   if (!profile) throw new Error("لم نعثر على بيانات الملف الشخصي.");
   const works = new Map((window.LOANIME_WORKS || []).map(work => [work.id, work]));
   (catalog || []).forEach(work => works.set(work.id, { ...(works.get(work.id) || {}), ...work }));
   const localMeta = (() => { try { return JSON.parse(localStorage.getItem("loanime-anime-meta") || "{}"); } catch { return {}; } })();
-  const allIds = [...(activity.library || []), ...(activity.progress || []), ...(reviews || [])].map(row => row.work_id);
+  const allIds = [...(activity.library || []), ...(activity.progress || [])].map(row => row.work_id);
   const aniIds = [...new Set(allIds.map(id => String(id).startsWith("anilist-") ? Number(String(id).slice(7)) : 0).filter(Boolean))];
   const aniMeta = {};
   if (aniIds.length) {
@@ -121,11 +121,6 @@ async function loadAccountPublicProfile(user) {
     const url=String(row.work_id).startsWith("anilist-")?"anime.html?anilist="+encodeURIComponent(String(row.work_id).slice(7)):"work.html?id="+encodeURIComponent(row.work_id);
     return '<article class="account-public-progress-row">'+(work.image?'<img src="'+escapeHTML(work.image)+'" alt="">':'<div class="account-public-placeholder">LO</div>')+'<div><b><a href="'+url+'">'+escapeHTML(work.titleAr||work.title||row.work_id)+'</a></b><small>'+escapeHTML(labels[row.status]||row.status)+' · '+value+' '+unit+(total?' من '+total:'')+'</small><div class="account-public-meter"><i style="width:'+percent+'%"></i></div></div></article>';
   }).join("") : '<p class="account-public-empty">لم تسجل تقدماً في المشاهدة أو القراءة بعد.</p>';
-  $("#accountPublicReviewCount").textContent=(reviews||[]).length+" مراجعة";
-  $("#accountPublicReviews").innerHTML=(reviews||[]).length ? reviews.map(review => {
-    const work=info(review.work_id), url=String(review.work_id).startsWith("anilist-")?"anime.html?anilist="+encodeURIComponent(String(review.work_id).slice(7)):"work.html?id="+encodeURIComponent(review.work_id);
-    return '<article class="account-public-review"><div><b><a href="'+url+'">'+escapeHTML(work.titleAr||work.title||review.work_id)+'</a></b><strong>'+Number(review.rating||0)+'/10</strong></div><p>'+escapeHTML(review.review_text||"")+'</p></article>';
-  }).join("") : '<p class="account-public-empty">لم تنشر مراجعات بعد.</p>';
 }
 async function loadMemberProfile(user) {
   if (!supabase || !user) return;
