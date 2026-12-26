@@ -54,7 +54,7 @@ footer{border-top:1px solid var(--line);padding:20px 0;color:#77736b;font-size:1
 </section>
 <section class="account-state" id="accountState">
   <div class="account-welcome"><div><span class="account-kicker">YOUR LOANIME PROFILE</span><h1>ملفي ومساحتي</h1><p>تحكم ببياناتك وشاهد ملفك العام من واجهة واحدة.</p></div><div class="account-welcome-actions"><span class="account-online"><i></i> حسابك متصل</span><button class="account-signout account-signout-top" id="signOut" type="button"><span>↪</span> تسجيل الخروج</button><div class="message" id="accountMessage" role="status"></div></div></div>
-  <section class="account-profile-card"><div class="account-profile-cover"></div><div class="account-profile-main">
+  <section class="account-profile-card"><div class="account-profile-cover" id="accountCover"></div><div class="account-profile-main">
     <div class="profile-head"><div class="avatar" id="avatar">L</div><div class="account-identity"><span class="account-kicker">ملفك الشخصي</span><h2 id="profileName">حساب LOANIME</h2><p id="profileEmail"></p></div></div>
     <p class="status-line" id="profileStatus">تم تسجيل الدخول بنجاح.</p>
   </div></section>
@@ -70,7 +70,10 @@ footer{border-top:1px solid var(--line);padding:20px 0;color:#77736b;font-size:1
             <small class="profile-upload-hint">PNG أو JPG أو WEBP أو GIF — حتى 5 ميغابايت.</small>
           </div>
         </div>
+        <div class="wide cover-picker-card"><div><strong>غلاف ملفك الشخصي</strong><small>أضف صورة عريضة تمنح ملفك طابعاً خاصاً.</small></div><label class="avatar-picker-button" for="profileCoverFile">✦ اختيار غلاف</label><input id="profileCoverFile" type="file" accept="image/png,image/jpeg,image/webp" hidden><small id="coverFileName">لم يتم اختيار غلاف جديد</small></div>
         <label class="wide">نبذة عنك<textarea id="profileBio" maxlength="240" placeholder="اكتب نبذة قصيرة عن اهتماماتك..."></textarea><small class="account-char-hint">240 حرفاً كحد أقصى.</small></label>
+        <div class="wide profile-privacy-box"><strong>خصوصية ملفك</strong><label><input id="libraryPublicToggle" type="checkbox" checked> إظهار مكتبتي في الملف العام</label><label><input id="progressPublicToggle" type="checkbox" checked> إظهار سجل التقدم في الملف العام</label></div>
+        <div class="wide profile-favorites-box"><strong>أعمالي المفضلة <small>اختر حتى 6 أعمال من مكتبتك.</small></strong><div id="profileFavoritesPicker" class="profile-favorites-picker">جارٍ تحميل مكتبتك...</div></div>
         <div class="account-save-row"><button type="button" id="saveProfile">حفظ التغييرات</button><span class="neo-review-message" id="profileSaveMessage" aria-live="polite"></span></div>
       </div>
     </section>
