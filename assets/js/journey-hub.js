@@ -15,6 +15,7 @@ async function boot(){const current=itemFromPage();if(current)remember(current);
 let cloud;try{if(!window.LOANIME_CLOUD)await import('./cloud-library.js');cloud=window.LOANIME_CLOUD;await cloud.ready}catch(e){console.debug('Journey cloud is not ready',e)}
 let progress=[],catalog=[];if(cloud){try{[progress,catalog]=await Promise.all([cloud.getAllProgress(),cloud.getCatalog().catch(()=>[])]);}catch(e){console.debug('Journey progress unavailable',e)}}
 const works=new Map((window.LOANIME_WORKS||[]).map(w=>[String(w.id),w]));catalog.forEach(w=>works.set(String(w.id),{...works.get(String(w.id)),...w}));const meta=read(metaKey,{});Object.entries(meta).forEach(([id,w])=>works.set(id,{...works.get(id),...w}));
+const refreshed=itemFromPage();if(refreshed)remember(refreshed);
 const active=progress.filter(r=>['watching','reading'].includes(r.status)).slice(0,14).map(row=>({row,work:works.get(String(row.work_id))||meta[row.work_id]||{}}));
 const seen=read(historyKey,[]).slice(0,14).map(row=>({row,work:works.get(String(row.id))||meta[row.id]||row}));
 const home=path==='index.html'||path===''||location.pathname==='/';
