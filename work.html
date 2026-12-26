@@ -59,6 +59,46 @@ $('#app').innerHTML='<div class="crumb"><a href="index.html">الرئيسية</a
 (item.type==='anime'||item.type==='cinema'?'<div class="guide-card"><div><h3>المواسم والحلقات</h3><p>سيُعرض هنا ترتيب المواسم والحلقات ومددها بعد إدخال بيانات موثقة من الجهة المنتجة أو الموزع الرسمي.</p></div><span class="guide-status">قيد التوثيق</span></div>':'<div class="guide-card"><div><h3>الفصول والمجلدات</h3><p>سيُعرض هنا ترتيب الفصول والمجلدات وروابط الإصدارات المرخصة عند توفر بيانات مؤكدة.</p></div><span class="guide-status">قيد التوثيق</span></div>')+
 '<div class="guide-card"><div><h3>المصدر المعتمد</h3><p>'+(detail.readingLabel||detail.officialLabel||'لم تتم إضافة مصدر معتمد بعد')+'</p></div>'+(detail.reading||detail.official?'<a class="guide-status" target="_blank" rel="noopener noreferrer" href="'+(detail.reading||detail.official)+'">فتح المصدر ↗</a>':'<span class="guide-status">قريباً</span>')+'</div><div class="notice">لم نضع أرقام مواسم أو حلقات أو فصول تخمينية. ستظهر القوائم التفصيلية هنا عندما يتم التحقق من بياناتها.</div></section>';
 
+
+const progressKind=['manga','manhwa'].includes(item.type)?'reading':'watching';
+const progressTitle=progressKind==='reading'?'الفصل':'الحلقة';
+$('#panel-overview').insertAdjacentHTML('afterbegin',
+'<section class="loanime-progress-panel" id="workProgressPanel"><div class="loanime-progress-heading"><div><span>YOUR PROGRESS</span><h2>تقدمك في هذا العمل</h2><p>يُحفظ تلقائياً في قائمة «تقدمي» ويمكنك تحديثه في أي وقت.</p></div><a href="progress.html">عرض تقدمي ←</a></div>'+
+'<form id="workProgressForm" class="loanime-progress-form"><label>حالة العمل<select id="workProgressStatus"><option value="watching">أشاهده حالياً</option><option value="reading">أقرأه حالياً</option><option value="completed">مكتمل</option><option value="paused">متوقف مؤقتاً</option><option value="planned">أريد البدء به</option></select></label>'+
+'<label>آخر '+progressTitle+' وصلت إليه<input id="workProgressValue" type="number" min="0" max="100000" step="1" placeholder="مثلاً: 12"></label>'+
+'<label>تفصيل إضافي (اختياري)<input id="workProgressLabel" type="text" maxlength="80" placeholder="مثلاً: الموسم الثاني"></label>'+
+'<button type="submit" class="btn primary" id="saveWorkProgress">حفظ التقدم</button><span id="workProgressMessage" role="status"></span></form></section>');
+const progressStatus=$('#workProgressStatus'),progressValue=$('#workProgressValue'),progressLabel=$('#workProgressLabel'),progressMessage=$('#workProgressMessage');
+if(progressKind==='reading')progressStatus.value='reading';
+async function refreshWorkProgress(){
+ try{
+  const p=await window.LOANIME_CLOUD.getProgress(item.id);
+  if(p){progressStatus.value=p.status||progressKind;progressValue.value=p.progress_value||'';progressLabel.value=p.progress_label||'';progressMessage.textContent='آخر تحديث: '+new Date(p.updated_at||Date.now()).toLocaleDateString('ar-IQ');}
+ }catch(error){console.warn('Progress could not be loaded:',error);progressMessage.textContent='يمكنك تسجيل التقدم محلياً على هذا الجهاز.'}
+}
+async function persistWorkProgress(values,quiet=false){
+ const status=values.status||progressStatus.value;
+ const value=Number(values.progress_value??progressValue.value)||0;
+ const label=String(values.progress_label??progressLabel.value||'').slice(0,80);
+ const saved=await window.LOANIME_CLOUD.saveProgress(item.id,{status,progress_value:value,progress_label:label});
+ progressStatus.value=status;progressValue.value=value||'';progressLabel.value=label;
+ progressMessage.textContent=saved.sync_failed?'حُفظ على هذا الجهاز، وتعذرت المزامنة حالياً.':saved.local_only?'حُفظ على هذا الجهاز. سجّل الدخول للمزامنة بين الأجهزة.':'تمت مزامنة تقدمك مع حسابك.';
+ if(!quiet)toast('تم حفظ تقدمك في قائمة تقدمي');
+ return saved;
+}
+$('#workProgressForm').addEventListener('submit',async event=>{
+ event.preventDefault();const button=$('#saveWorkProgress');button.disabled=true;button.textContent='جارٍ الحفظ...';
+ try{await persistWorkProgress({status:progressStatus.value,progress_value:progressValue.value,progress_label:progressLabel.value});}
+ catch(error){progressMessage.textContent=error.message||'تعذر حفظ التقدم';}
+ finally{button.disabled=false;button.textContent='حفظ التقدم'}
+});
+window.LOANIME_PROGRESS_TRACKER=async episodeNumber=>{
+ try{
+  await persistWorkProgress({status:'watching',progress_value:episodeNumber,progress_label:'الحلقة '+episodeNumber},true);
+ }catch(error){console.warn('Automatic episode progress update failed:',error);}
+};
+refreshWorkProgress();
+
 const safeText=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 $('#panel-overview').insertAdjacentHTML('beforeend',
 '<section class="neo-community" id="communityReviews"><div class="neo-community-head"><div><h2>آراء المجتمع</h2><p>شارك تجربتك مع هذا العمل واقرأ انطباعات بقية الأعضاء.</p></div><span class="neo-community-stats" id="communityStats">جارٍ تحميل المراجعات...</span></div>'+
