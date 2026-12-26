@@ -323,7 +323,7 @@ $("#saveProfile").addEventListener("click", async () => {
   } catch (error) {
     console.error("LOANIME profile update failed:", error);
     target.textContent = error.message || "تعذر حفظ الملف الشخصي.";
-  } finally { button.disabled = false; button.textContent = "حفظ الملف الشخصي"; }
+  } finally { button.disabled = false; button.textContent = "حفظ التغييرات"; }
 });
 $("#signOut").addEventListener("click", async () => {
   if (!supabase) return;
