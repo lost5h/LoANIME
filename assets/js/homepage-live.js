@@ -78,14 +78,15 @@ function buildSlides(animeItems,movieItems,tvItems) {
  pool.forEach((entry,index)=>{
   const item=entry.x,isAnime=entry.kind==='anime',isMovie=entry.kind==='movie';
   const title=isAnime?(item.title?.english||item.title?.romaji||item.title?.native):(item.title||item.name||'عمل جديد');
-  const backdrop=isAnime?(item.bannerImage||item.coverImage?.extraLarge||item.coverImage?.large||''):(item.backdrop_path?'https://image.tmdb.org/t/p/original'+item.backdrop_path:(item.poster_path?'https://image.tmdb.org/t/p/w780'+item.poster_path:''));
+  const poster=isAnime?(item.coverImage?.extraLarge||item.coverImage?.large||''):(item.poster_path?'https://image.tmdb.org/t/p/w780'+item.poster_path:'');
+  const backdrop=isAnime?(item.bannerImage||poster):(item.backdrop_path?'https://image.tmdb.org/t/p/original'+item.backdrop_path:poster);
   const href=isAnime?'anime.html?kitsu='+item.id:'work.html?type=cinema&media='+(isMovie?'movie':'tv')+'&id='+encodeURIComponent(item.id);
   const type=isAnime?'أنمي':isMovie?'فيلم':'مسلسل';
   const meta=isAnime?[item.seasonYear,item.format,item.episodes?item.episodes+' حلقة':''].filter(Boolean).join(' • '):[(item.release_date||item.first_air_date||'').slice(0,4),item.vote_average?'★ '+Number(item.vote_average).toFixed(1):''].filter(Boolean).join(' • ');
   const description=isAnime?(item.synopsis||item.description||'اكتشف تفاصيل هذا العمل وانضم إلى عالمه.'):(item.overview||'اكتشف تفاصيل هذا العمل وانضم إلى عالمه.');
   const slide=document.createElement('article');
   slide.className='slide aurora-slide'+(index===0?' active':'');
-  const visual='<div class="aurora-visual">'+(backdrop?'<img class="aurora-bg" src="'+esc(backdrop)+'" alt="" loading="'+(index===0?'eager':'lazy')+'">':'<div class="aurora-empty-art"></div>')+'<div class="aurora-image-glow"></div></div>';
+  const visual='<div class="aurora-visual">'+(backdrop?'<img class="aurora-bg" src="'+esc(backdrop)+'" alt="" loading="'+(index===0?'eager':'lazy')+'">':'<div class="aurora-empty-art"></div>')+(poster?'<div class="aurora-poster-frame"><img class="aurora-poster" src="'+esc(poster)+'" alt="غلاف '+esc(title)+'" loading="'+(index===0?'eager':'lazy')+'"></div>':'')+'<div class="aurora-image-glow"></div></div>';
   slide.innerHTML=
    '<div class="aurora-copy-panel">'+
     '<div class="aurora-kicker"><span class="aurora-kicker-dot"></span> LOANIME ORIGINAL <span class="aurora-kicker-sep">/</span> '+esc(type)+'</div>'+
