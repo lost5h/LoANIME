@@ -24,7 +24,7 @@ export async function onRequestGet({request}){
  try{
   let path='',payload;
   if(mode==='mapping'){
-   if(!/^\\d{1,12}$/.test(id))return json({error:'Invalid external id'},400);
+   if(!/^\d{1,12}$/.test(id))return json({error:'Invalid external id'},400);
    const site=u.searchParams.get('site')==='myanimelist/anime'?'myanimelist/anime':'anilist/anime';
    const params=new URLSearchParams({ 'filter[externalSite]':site,'filter[externalId]':id,include:'item' });
    payload=await upstream('/mappings?'+params.toString());
