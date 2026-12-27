@@ -1,0 +1,67 @@
+const BASE='https://kitsu.io/api/edge';
+const json=(data,status=200,extra={})=>Response.json(data,{status,headers:{'Cache-Control':'public, max-age=300, s-maxage=900',...extra}});
+const pickTitle=a=>({english:a.titles?.en||a.canonicalTitle||'',romaji:a.titles?.en_jp||a.canonicalTitle||'',native:a.titles?.ja_jp||''});
+function normalize(resource,included=[]){
+ const a=resource?.attributes||{},id=String(resource?.id||'');
+ const mappings=included.filter(x=>x.type==='mappings'&&x.attributes).map(x=>x.attributes);
+ const mal=mappings.find(x=>x.externalSite==='myanimelist/anime')?.externalId||'';
+ const ani=mappings.find(x=>x.externalSite==='anilist/anime')?.externalId||'';
+ const cats=included.filter(x=>x.type==='categories'&&x.attributes).map(x=>x.attributes.title||x.attributes.slug).filter(Boolean);
+ const score=Number(a.averageRating||0);
+ return {id,idMal:mal,legacyId:ani?('anilist-'+ani):'',title:pickTitle(a),description:a.description||a.synopsis||'',coverImage:{extraLarge:a.posterImage?.large||a.posterImage?.original||'',large:a.posterImage?.medium||a.posterImage?.large||''},bannerImage:a.coverImage?.large||'',averageScore:Number.isFinite(score)?score:0,popularity:Number(a.userCount||0),seasonYear:Number((a.startDate||'').slice(0,4))||null,format:String(a.subtype||'').toUpperCase(),episodes:Number(a.episodeCount||0),status:a.status==='current'?'RELEASING':a.status==='upcoming'?'NOT_YET_RELEASED':a.status==='finished'?'FINISHED':a.status||'',startDate:a.startDate||null,endDate:a.endDate||null,ageRating:a.ageRating||'',genres:cats,slug:a.slug||''};
+}
+async function upstream(path,signal){
+ const response=await fetch(BASE+path,{headers:{Accept:'application/vnd.api+json','Content-Type':'application/vnd.api+json','User-Agent':'LOANIME/2.0'},signal});
+ const raw=await response.text();let data={};try{data=raw?JSON.parse(raw):{}}catch{}
+ if(!response.ok)throw Object.assign(new Error(data.errors?.[0]?.detail||data.errors?.[0]?.title||'Kitsu HTTP '+response.status),{status:response.status});
+ return data;
+}
+export async function onRequestGet({request}){
+ const u=new URL(request.url),mode=u.searchParams.get('mode')||'collection',type=u.searchParams.get('type')||'anime',id=(u.searchParams.get('id')||'').trim(),page=Math.max(1,Math.min(100,Number(u.searchParams.get('page')||1))),limit=Math.max(1,Math.min(20,Number(u.searchParams.get('limit')||20))),query=(u.searchParams.get('query')||'').trim().slice(0,100),sort=u.searchParams.get('sort')||'popular';
+ if(!['anime','manga'].includes(type))return json({error:'Invalid Kitsu resource type'},400);
+ if(mode==='details'&&!/^\d{1,12}$/.test(id))return json({error:'Invalid Kitsu id'},400);
+ if(mode==='relations'&&!/^\d{1,12}$/.test(id))return json({error:'Invalid Kitsu id'},400);
+ try{
+  let path='',payload;
+  if(mode==='details'||mode==='relations'){
+   path='/'+type+'/'+encodeURIComponent(id)+'?include=mappings,categories,mediaRelationships.destination';
+   payload=await upstream(path);
+   const resource=payload.data;
+   if(!resource)return json({error:'Kitsu title not found'},404);
+   const included=payload.included||[];
+   const normalized=normalize(resource,included);
+   const relations=[];
+   const rels=included.filter(x=>x.type==='mediaRelationships');
+   const mediaById=new Map(included.filter(x=>x.type==='anime').map(x=>[String(x.id),x]));
+   for(const rel of rels){
+    const destination=rel.relationships?.destination?.data;
+    const source=rel.relationships?.source?.data;
+    const other=String(destination?.id)===String(id)?source:destination;
+    if(other?.type==='anime'&&mediaById.has(String(other.id)))relations.push(normalize(mediaById.get(String(other.id)),included));
+   }
+   if(mode==='relations')return json({data:relations});
+   return json({data:normalized,mappings:included.filter(x=>x.type==='mappings').map(x=>x.attributes||{}),relations});
+  }
+  if(mode!=='collection')return json({error:'Unsupported Kitsu mode'},400);
+  const params=new URLSearchParams();
+  params.set('page[limit]',String(limit));params.set('page[offset]',String((page-1)*limit));
+  params.set('include','mappings,categories');
+  if(query)params.set('filter[text]',query);
+  if(type==='anime'){
+   if(sort==='airing')params.set('filter[status]','current');
+   if(sort==='upcoming')params.set('filter[status]','upcoming');
+   if(sort==='seasonal'){
+    const season=u.searchParams.get('season');const year=u.searchParams.get('year');
+    if(['winter','spring','summer','fall'].includes(season))params.set('filter[season]',season);
+    if(/^20\d\d$/.test(year||''))params.set('filter[seasonYear]',year);
+   }
+   params.set('sort',sort==='score'?'-averageRating':sort==='popular'?'-userCount':sort==='upcoming'?'startDate':'-userCount');
+  }else params.set('sort',sort==='score'?'-averageRating':'-userCount');
+  path='/'+type+'?'+params.toString();
+  payload=await upstream(path);
+  const included=payload.included||[];
+  const rows=(payload.data||[]).map(x=>normalize(x,included));
+  const total=Number(payload.meta?.count||0);
+  return json({data:rows,pageInfo:{currentPage:page,hasNextPage:!!payload.links?.next,total},meta:payload.meta||{}});
+ }catch(error){return json({error:'Kitsu request failed',message:error.message,status:error.status||502},error.status||502,{'Cache-Control':'no-store'});}
+}
