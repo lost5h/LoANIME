@@ -13,14 +13,55 @@ function mountCoverMedia(container,url,videoHint=false){
   container.style.backgroundImage='';
   if(!url)return;
   if(videoHint||isVideoCover(url)){
-    const video=document.createElement('video');video.className='account-cover-video';video.src=url;video.muted=true;video.defaultMuted=true;video.autoplay=false;video.playsInline=true;video.setAttribute('playsinline','');video.setAttribute('muted','');video.preload='none';video.loop=false;
-    const start=()=>{if(!video.isConnected||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;const play=video.play();if(play?.catch)play.catch(()=>{});};
-    video.addEventListener('loadedmetadata',()=>{if(Number.isFinite(video.duration)&&video.duration<=5.05)video.loop=true;start();},{once:true});
-    video.addEventListener('timeupdate',()=>{if(!video.loop&&video.currentTime>=5){video.currentTime=0;start();}});
+    const video=document.createElement('video');
+    video.className='account-cover-video';
+    video.src=url;
+    video.muted=true;
+    video.defaultMuted=true;
+    video.autoplay=false;
+    video.playsInline=true;
+    video.setAttribute('playsinline','');
+    video.setAttribute('muted','');
+    // Metadata must load before duration can be checked; 'none' prevented
+    // loadedmetadata from firing until after play(), creating a deadlock.
+    video.preload='metadata';
+    video.loop=false;
+    let observer=null;
+    const start=()=>{
+      if(!video.isConnected||document.hidden||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
+      const play=video.play();
+      if(play?.catch)play.catch(()=>{});
+    };
+    video.addEventListener('loadedmetadata',()=>{
+      if(Number.isFinite(video.duration)&&video.duration<=5.05)video.loop=true;
+      start();
+    },{once:true});
+    video.addEventListener('timeupdate',()=>{
+      if(!video.loop&&video.currentTime>=5){
+        video.pause();
+        try{video.currentTime=0;}catch{}
+        start();
+      }
+    });
+    video.addEventListener('error',()=>{
+      video.remove();
+      container.classList.add('cover-media-error');
+      observer?.disconnect();
+    });
     container.prepend(video);
-    if('IntersectionObserver' in window){const observer=new IntersectionObserver(entries=>{for(const entry of entries){if(entry.isIntersecting)start();else video.pause();}},{threshold:.05});observer.observe(container);}
-    else start();
-    video.addEventListener('error',()=>{video.remove();container.classList.add('cover-media-error');});
+    if('IntersectionObserver' in window){
+      observer=new IntersectionObserver(entries=>{
+        for(const entry of entries){
+          if(entry.isIntersecting)start();
+          else video.pause();
+        }
+      },{threshold:.05});
+      observer.observe(container);
+    }else start();
+    document.addEventListener('visibilitychange',()=>{
+      if(document.hidden)video.pause();
+      else if(container.getBoundingClientRect().bottom>0&&container.getBoundingClientRect().top<innerHeight)start();
+    });
   }else if(/^(https:\/\/|blob:)/i.test(url)){
     container.style.backgroundImage='linear-gradient(90deg,#08071188,#08071122),url("'+String(url).replace(/["\\]/g,'')+'")';
   }
