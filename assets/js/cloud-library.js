@@ -491,7 +491,7 @@ async function getPublicCollections(profileId){
  await requireReady();const id=String(profileId||"").trim();if(!id)return [];
  const {data,error}=await client.from("user_collections").select("id,user_id,name,description,cover_url,is_public,created_at,updated_at").eq("user_id",id).eq("is_public",true).order("updated_at",{ascending:false}).limit(100);
  if(error)throw error;const ids=(data||[]).map(x=>x.id);let items=[];
- if(ids.length){const result=await client.from("user_collection_items").select("id,collection_id,work_id,created_at").in("collection_id",ids).order("created_at",{ascending:false});if(result.error)throw result.error;items=result.data||[];}
+ if(ids.length){const result=await client.from("user_collection_items").select("id,collection_id,work_id,work_data,created_at").in("collection_id",ids).order("created_at",{ascending:false});if(result.error)throw result.error;items=result.data||[];}
  return (data||[]).map(row=>({...row,items:items.filter(item=>item.collection_id===row.id)}));
 }
 async function createCollection(values={}){
