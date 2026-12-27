@@ -1,3 +1,4 @@
+import "./cloud-library.js";
 (()=>{'use strict';
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let cloud,collections=[];
@@ -20,10 +21,10 @@ function renderPublicCollection(row){
 function render(){$('#collectionsCount').textContent=collections.length+' مجموعة';$('#collectionsGrid').innerHTML=collections.length?collections.map(card).join(''):'<div class="collections-empty">لم تنشئ أي مجموعة بعد. ابدأ بإنشاء أول قائمة خاصة بك.</div>';}
 async function refresh(){collections=await cloud.getCollections();render();}
 async function start(){
- await window.LOANIME_CLOUD.ready;cloud=window.LOANIME_CLOUD;
+ await window.LOANIME_CLOUD?.ready;if(!window.LOANIME_CLOUD)throw new Error('تعذر تهيئة اتصال قاعدة البيانات. أعد تحميل الصفحة، وإذا استمرت المشكلة تحقق من اتصال الإنترنت.');cloud=window.LOANIME_CLOUD;
  const params=new URLSearchParams(location.search),publicUser=params.get('user');
  if(publicUser){const publicRows=await cloud.getPublicCollections(publicUser),selected=publicRows.find(row=>row.id===params.get('collection'));if(!selected)throw new Error('هذه المجموعة غير موجودة أو أنها خاصة.');renderPublicCollection(selected);return;}
- if(!(await cloud.isSignedIn())){location.href='account.html';return;}await refresh();
+ if(!(await cloud.isSignedIn())){$('#collectionsGrid').innerHTML='<div class="collections-auth-notice"><b>سجّل الدخول لعرض مجموعاتك</b><p>ستتمكن بعد تسجيل الدخول من إنشاء مجموعاتك ومزامنتها بين أجهزتك.</p><a href="account.html">الانتقال إلى حسابي ←</a></div>';$('#collectionsCount').textContent='مساحة المجموعات';$('#createOpen').hidden=true;$('.collection-search-panel').hidden=true;return;}await refresh();
  $('#createOpen').addEventListener('click',()=>{$('#createPanel').hidden=false;$('#collectionName').focus()});
  $('#createCancel').addEventListener('click',()=>{$('#createPanel').hidden=true;$('#createForm').reset();message('')});
  $('#createForm').addEventListener('submit',async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;message('جارٍ إنشاء المجموعة...');try{await cloud.createCollection({name:$('#collectionName').value,description:$('#collectionDescription').value,cover_url:$('#collectionCover').value,is_public:$('#collectionPublic').checked});$('#createForm').reset();$('#createPanel').hidden=true;message('تم إنشاء المجموعة.');await refresh()}catch(err){message(err.message||'تعذر إنشاء المجموعة.')}finally{b.disabled=false}});
@@ -42,5 +43,5 @@ async function start(){
  });
  $('#collectionSearchResults').addEventListener('click',async e=>{const b=e.target.closest('[data-add-search]');if(!b)return;const select=b.parentElement.querySelector('[data-search-collection]'),row=collections.find(x=>x.id===select?.value);if(!row){alert('أنشئ مجموعة أولاً ثم أضف إليها الأعمال.');return;}b.disabled=true;try{await cloud.addToCollection(row.id,b.dataset.addSearch,metaFor(b.dataset.addSearch));await refresh();b.textContent='تمت الإضافة'}catch(err){alert(err.message||'تعذرت الإضافة.')}finally{b.disabled=false;}});
 }
-start().catch(error=>{$('#collectionsGrid').innerHTML='<div class="collections-empty">'+esc(error.message||'تعذر تحميل مجموعاتك.')+'<br>تأكد من تشغيل ترحيل قاعدة بيانات المجموعات في Supabase.</div>';console.error('LOANIME collections:',error)});
+start().catch(error=>{const host=$('#collectionsGrid');if(host)host.innerHTML='<div class="collections-error"><b>تعذر تحميل المجموعات</b><p>'+esc(error?.message||'حدث خطأ غير متوقع أثناء تشغيل الصفحة.')+'</p><small>إذا كانت هذه أول مرة تستخدم المجموعات، تأكد من تنفيذ ملف supabase/collections.sql في Supabase.</small><button type="button" id="collectionsRetry">إعادة المحاولة</button></div>';document.querySelector('#collectionsRetry')?.addEventListener('click',()=>location.reload());console.error('LOANIME collections:',error)});
 })();
