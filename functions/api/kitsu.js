@@ -23,6 +23,18 @@ export async function onRequestGet({request}){
  if(mode==='relations'&&!/^\d{1,12}$/.test(id))return json({error:'Invalid Kitsu id'},400);
  try{
   let path='',payload;
+  if(mode==='mapping'){
+   if(!/^\\d{1,12}$/.test(id))return json({error:'Invalid external id'},400);
+   const site=u.searchParams.get('site')==='myanimelist/anime'?'myanimelist/anime':'anilist/anime';
+   const params=new URLSearchParams({ 'filter[externalSite]':site,'filter[externalId]':id,include:'item' });
+   payload=await upstream('/mappings?'+params.toString());
+   const included=payload.included||[];
+   const itemRef=(payload.data||[]).map(x=>x.relationships?.item?.data).find(Boolean);
+   const item=itemRef?included.find(x=>x.type==='anime'&&String(x.id)===String(itemRef.id)):null;
+   if(!item)return json({data:null},404);
+   const all=await upstream('/anime/'+encodeURIComponent(item.id)+'?include=mappings,categories,mediaRelationships.destination');
+   return json({data:normalize(all.data,all.included||[]),mappings:(all.included||[]).filter(x=>x.type==='mappings').map(x=>x.attributes||{}),relations:[]});
+  }
   if(mode==='details'||mode==='relations'){
    path='/'+type+'/'+encodeURIComponent(id)+'?include=mappings,categories,mediaRelationships.destination';
    payload=await upstream(path);
