@@ -26,7 +26,7 @@ async function bindFavorite(buttonId,favoriteId){
 }
 async function loadLegacyKitsu(){
  const external=rawId.replace(/^anilist-/,'');
- if(!/^\\d{1,12}$/.test(external))throw Error('معرّف العمل القديم غير صالح.');
+ if(!/^\d{1,12}$/.test(external))throw Error('معرّف العمل القديم غير صالح.');
  const u=new URL('/api/kitsu',location.origin);u.searchParams.set('mode','mapping');u.searchParams.set('type','manga');u.searchParams.set('id',external);u.searchParams.set('site','anilist/manga');
  const response=await fetch(u);const result=await response.json().catch(()=>({}));
  if(!response.ok||!result.data)throw Error('لم نعثر على ربط Kitsu لهذا العمل القديم.');
