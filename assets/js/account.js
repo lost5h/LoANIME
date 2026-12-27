@@ -8,6 +8,16 @@ const $ = (selector) => document.querySelector(selector);
 const escapeHTML = value => String(value ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/\x27/g,"&#39;");
 function isVideoCover(url){return /\.(mp4|webm)(?:[?#]|$)/i.test(String(url||''));}
 const coverCacheKey=userId=>"loanime-profile-cover:"+String(userId||"");
+const lastAccountUserKey="loanime-last-account-user";
+function restoreLastAccountCover(){
+  try{
+    const userId=localStorage.getItem(lastAccountUserKey);
+    const cachedCover=userId&&readCachedCover(userId);
+    if(cachedCover)mountCoverMedia($("#accountCover"),cachedCover);
+  }catch(error){console.debug("Early profile cover restore unavailable:",error);}
+}
+// The cached cover is restored before the asynchronous Supabase session check.
+restoreLastAccountCover();
 function readCachedCover(userId){
   try{return localStorage.getItem(coverCacheKey(userId))||"";}catch{return "";}
 }
@@ -16,17 +26,24 @@ function cacheCover(userId,url){
 }
 function mountCoverMedia(container,url,videoHint=false){
   if(!container)return;
+  const mediaUrl=String(url||"");
+  // Keep an already-mounted cover (and its decoded video frame) instead of
+  // recreating the media element when several profile requests finish.
+  if(mediaUrl&&container.dataset.coverMediaUrl===mediaUrl){
+    const existingVideo=container.querySelector(':scope > .account-cover-video');
+    if(existingVideo||container.style.backgroundImage)return;
+  }
   container.querySelectorAll(':scope > .account-cover-video').forEach(node=>node.remove());
   container.style.backgroundImage='';
-  if(!url)return;
-  const mediaUrl=String(url);
+  container.dataset.coverMediaUrl=mediaUrl;
+  if(!mediaUrl)return;
   const videoFile=videoHint||/\.(mp4|webm)(?:$|[?#])/i.test(mediaUrl.split('/').pop()||'');
   if(videoFile){
     const video=document.createElement('video');
     video.className='account-cover-video';
     video.muted=true;video.defaultMuted=true;video.autoplay=true;video.loop=false;
     video.playsInline=true;video.setAttribute('playsinline','');video.setAttribute('webkit-playsinline','');video.setAttribute('muted','');
-    video.preload='auto';video.disablePictureInPicture=true;
+    video.preload='metadata';video.disablePictureInPicture=true;
     let observer=null,visible=true;
     const play=()=>{
       if(!video.isConnected||!visible||document.hidden||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
@@ -88,7 +105,11 @@ function showRecovery() {
   accountState.classList.remove("show");
   $("#recoveryState").hidden = false;
 }
+let activeAccountUserId="";
 function showAccount(user,preserveCoverPreview=false) {
+  if(!preserveCoverPreview&&activeAccountUserId===user.id&&accountState.classList.contains("show"))return;
+  activeAccountUserId=user.id;
+  try{localStorage.setItem(lastAccountUserKey,user.id);}catch{}
   $("#recoveryState").hidden = true;
   authLayout.hidden = true;
   authLayout.style.display = "none";
@@ -231,6 +252,9 @@ async function loadMemberProfile(user,preserveCoverPreview=false) {
   }
 }
 function showAuth() {
+  activeAccountUserId="";
+  try{localStorage.removeItem(lastAccountUserKey);}catch{}
+  mountCoverMedia($("#accountCover"),"");
   accountState.classList.remove("show");
   authLayout.hidden = false;
   authLayout.style.display = "";
