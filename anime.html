@@ -17,11 +17,11 @@ async function getSeasonRelations(id){
   let lastError;
   for(let attempt=0;attempt<4;attempt++){
    try{
-    const response=await fetch('/api/anilist',{method:'POST',headers,body:JSON.stringify({query:q,variables:{id:Number(mediaId)}})});
-    const payload=await response.json().catch(()=>({}));
-    if(response.status===429||response.status===502||response.status===503){lastError=Error(payload.errors?.[0]?.message||'AniList HTTP '+response.status);if(attempt<3){await new Promise(resolve=>setTimeout(resolve,900*(attempt+1)));continue}}
-    if(!response.ok)throw Error((payload.errors?.[0]?.message||'AniList HTTP '+response.status)+(payload.errors?.[0]?.detail?' — '+payload.errors[0].detail:''));
-    if(payload.errors?.length)throw Error(payload.errors.map(x=>x.message).join('، '));
+    let payload=null,response=null;
+    for(const endpoint of ['https://graphql.anilist.co','/api/anilist']){
+     try{response=await fetch(endpoint,{method:'POST',headers,body:JSON.stringify({query:q,variables:{id:Number(mediaId)}})});payload=await response.json().catch(()=>({}));if(response.ok&&!payload.errors?.length)break;lastError=Error(payload.errors?.[0]?.message||'AniList HTTP '+response.status)}catch(error){lastError=error}
+    }
+    if(!response?.ok||payload?.errors?.length){if(attempt<3){await new Promise(resolve=>setTimeout(resolve,650*(attempt+1)));continue}throw lastError||Error('تعذر الاتصال بـ AniList')}
     return payload.data?.Media||null;
    }catch(error){lastError=error;if(attempt<3)await new Promise(resolve=>setTimeout(resolve,400*(attempt+1)))}
   }
