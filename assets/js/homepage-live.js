@@ -11,30 +11,33 @@ function currentSeason() {
  const names = {WINTER:'الشتاء',SPRING:'الربيع',SUMMER:'الصيف',FALL:'الخريف'};
  return {season,year,label:names[season]+' '+year};
 }
-async function ani(query, variables = {}) {
- const response=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({query,variables})});
- const data=await response.json().catch(()=>({}));
- if(!response.ok)throw new Error(data.errors?.[0]?.message||'AniList HTTP '+response.status);
- if(data.errors?.length)throw new Error(data.errors[0].message);
- if(data.data)return data.data;
- throw new Error('AniList returned an empty response');
+async function getJson(url){
+ const response=await fetch(url);const data=await response.json().catch(()=>({}));
+ if(!response.ok)throw new Error(data.message||data.error||('HTTP '+response.status));
+ return data;
 }
-async function getAnime(sort, count, season) {
- const seasonFilter = season ? ',season:$season,seasonYear:$year' : '';
- const variableDefs = season ? '($season:MediaSeason,$year:Int)' : '';
- const query = 'query'+variableDefs+'{Page(page:1,perPage:'+count+'){media(type:ANIME,isAdult:false,sort:'+sort+seasonFilter+'){id title{romaji english native} coverImage{extraLarge large} bannerImage averageScore popularity seasonYear format episodes}}}';
- const vars = season ? {season:season.season,year:season.year} : {};
- return (await ani(query,vars)).Page.media || [];
+async function getAnime(sort,count,season){
+ const mode=season?'seasonal':sort==='TRENDING_DESC'?'trending':sort==='SCORE_DESC'?'score':'popular';
+ const u=new URL('/api/kitsu',location.origin);u.searchParams.set('mode','collection');u.searchParams.set('type','anime');u.searchParams.set('sort',mode);u.searchParams.set('limit',String(Math.min(20,count)));
+ if(season){u.searchParams.set('season',season.season.toLowerCase());u.searchParams.set('year',String(season.year))}
+ return (await getJson(u)).data||[];
 }
-async function getUpcomingAnime() {
- const query = 'query{Page(page:1,perPage:18){media(type:ANIME,isAdult:false,status:NOT_YET_RELEASED,sort:START_DATE){id title{romaji english native} coverImage{extraLarge large} bannerImage averageScore popularity seasonYear format episodes}}}';
- return (await ani(query)).Page.media || [];
+async function getUpcomingAnime(){
+ const u=new URL('/api/kitsu',location.origin);u.searchParams.set('mode','collection');u.searchParams.set('type','anime');u.searchParams.set('sort','upcoming');u.searchParams.set('limit','18');
+ return (await getJson(u)).data||[];
 }
-async function getManhwa() {
- const query = 'query($country:CountryCode){Page(page:1,perPage:16){media(type:MANGA,countryOfOrigin:$country,isAdult:false,sort:POPULARITY_DESC){id title{romaji english native} coverImage{extraLarge large} countryOfOrigin averageScore chapters volumes}}}';
- const results=[];
- for(const country of ['KR','CN'])results.push(await ani(query,{country}));
- return results.flatMap(x => x.Page.media || []).sort((a,b)=>(b.averageScore||0)-(a.averageScore||0)).slice(0,18);
+function normalizeManhwa(x){
+ const country=String(x.country||x.countryOfOrigin||'').toLowerCase();
+ const anilist=x.external_ids?.anilist||x.anilist_id||'';
+ const hid=String(x.hid||x.slug||x.id||'');
+ const title=x.title||x.titles?.[0]?.title||'مانهوا';
+ const rating=Number(x.bayesian_rating||x.rating||0);
+ return {id:hid,slug:x.slug||hid,title:{english:title,romaji:x.alt_title||title,native:''},coverImage:{extraLarge:x.cover_url||x.cover?.url||x.thumbnail||'',large:x.cover_url||x.cover?.url||x.thumbnail||''},countryOfOrigin:country==='kr'?'KR':country==='cn'?'CN':country.toUpperCase(),averageScore:rating<=10?rating*10:rating,chapters:x.last_released_number||x.last_chapter||'',volumes:x.volume_count||0,description:x.description||x.desc||'',external_ids:x.external_ids||{},legacyId:anilist?'anilist-'+anilist:''};
+}
+async function getManhwa(){
+ const u=new URL('/api/comick',location.origin);u.searchParams.set('mode','search');u.searchParams.set('limit','30');
+ const rows=(await getJson(u)).data||[];
+ return rows.map(normalizeManhwa).filter(x=>['KR','CN'].includes(x.countryOfOrigin)).slice(0,18);
 }
 async function tmdb(media, kind = 'latest') {
  const url = new URL('/api/tmdb',location.origin);
@@ -47,10 +50,10 @@ function card(item) {
  return '<a class="card" href="'+esc(item.href)+'"><div class="poster"><img loading="lazy" src="'+esc(item.image||'assets/images/placeholder.webp')+'" alt="'+esc(item.title)+'"><span class="type">'+esc(item.type)+'</span>'+(item.rating?'<span class="rating">★ '+esc(item.rating)+'</span>':'')+'</div><div class="copy"><h3>'+esc(item.title)+'</h3><p>'+esc(item.meta||'')+'</p></div></a>';
 }
 function animeCard(item) {
- return card({href:'anime.html?anilist='+item.id,title:item.title?.english||item.title?.romaji||item.title?.native||'أنمي',image:item.coverImage?.extraLarge||item.coverImage?.large,type:'أنمي',rating:item.averageScore?(item.averageScore/10).toFixed(1):'',meta:[item.seasonYear,item.format,item.episodes?item.episodes+' حلقة':''].filter(Boolean).join(' · ')});
+ return card({href:'anime.html?kitsu='+item.id,title:item.title?.english||item.title?.romaji||item.title?.native||'أنمي',image:item.coverImage?.extraLarge||item.coverImage?.large,type:'أنمي',rating:item.averageScore?(item.averageScore/10).toFixed(1):'',meta:[item.seasonYear,item.format,item.episodes?item.episodes+' حلقة':''].filter(Boolean).join(' · ')});
 }
 function manhwaCard(item) {
- return card({href:'work.html?type=manhwa&id='+item.id+'&origin='+item.countryOfOrigin,title:item.title?.english||item.title?.romaji||item.title?.native||'مانهوا',image:item.coverImage?.extraLarge||item.coverImage?.large,type:item.countryOfOrigin==='KR'?'مانهوا كورية':'مانها صينية',rating:item.averageScore?(item.averageScore/10).toFixed(1):'',meta:[item.chapters?item.chapters+' فصل':'',item.volumes?item.volumes+' مجلد':''].filter(Boolean).join(' · ')});
+ return card({href:'work.html?type=manhwa&id=comick-'+encodeURIComponent(item.id)+'&slug='+encodeURIComponent(item.slug||item.id)+'&origin='+item.countryOfOrigin+'&legacy='+encodeURIComponent(item.legacyId||''),title:item.title?.english||item.title?.romaji||item.title?.native||'مانهوا',image:item.coverImage?.extraLarge||item.coverImage?.large,type:item.countryOfOrigin==='KR'?'مانهوا كورية':'مانها صينية',rating:item.averageScore?(item.averageScore/10).toFixed(1):'',meta:[item.chapters?'آخر فصل '+item.chapters:'',item.volumes?item.volumes+' مجلد':''].filter(Boolean).join(' · ')});
 }
 function cinemaCard(item) {
  const isMovie = item.media_type === 'movie';
@@ -78,7 +81,7 @@ function buildSlides(animeItems,movieItems,tvItems) {
   const title=isAnime?(item.title?.english||item.title?.romaji||item.title?.native):(item.title||item.name||'عمل جديد');
   const banner=isAnime?(item.bannerImage||item.coverImage?.extraLarge||item.coverImage?.large||''):(item.backdrop_path?'https://image.tmdb.org/t/p/original'+item.backdrop_path:(item.poster_path?'https://image.tmdb.org/t/p/original'+item.poster_path:''));
   const poster=isAnime?(item.coverImage?.extraLarge||item.coverImage?.large||''):(item.poster_path?'https://image.tmdb.org/t/p/w780'+item.poster_path:'');
-  const href=isAnime?'anime.html?anilist='+item.id:'work.html?type=cinema&media='+(isMovie?'movie':'tv')+'&id='+encodeURIComponent(item.id);
+  const href=isAnime?'anime.html?kitsu='+item.id:'work.html?type=cinema&media='+(isMovie?'movie':'tv')+'&id='+encodeURIComponent(item.id);
   const type=isAnime?'أنمي':isMovie?'فيلم':'مسلسل';
   const description=isAnime?[item.seasonYear,item.format,item.episodes?item.episodes+' حلقة':''].filter(Boolean).join(' · '):(item.overview||'');
   const slide=document.createElement('article');
@@ -132,6 +135,6 @@ $('#seasonBadge').textContent=season.season+' '+season.year;
  fill('topAnime',values(8),animeCard);fill('popularCinema',values(9),cinemaCard);fill('topCinema',values(10),cinemaCard);
  buildSlides(trending,movies,series);
  const failed=tasks.filter(x=>x.status==='rejected').length;
- $('#homeStatus').textContent=failed?'تم تحميل الأقسام المتاحة؛ بعض المصادر لم تستجب.':'تُحدّث الأعمال تلقائياً من AniList وTMDB.';
+ $('#homeStatus').textContent=failed?'تم تحميل الأقسام المتاحة؛ بعض المصادر لم تستجب.':'تُحدّث الأعمال تلقائياً من Kitsu وComick وTMDB.';
 })();
 })();
