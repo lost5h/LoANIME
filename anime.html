@@ -9,57 +9,38 @@ const $=s=>document.querySelector(s),API='https://ani.pm/api/partner/v1',ORIGIN=
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function get(url){const r=await fetch(url,{headers:{Accept:'application/json'}});if(!r.ok)throw Error('المصدر أعاد الحالة '+r.status);const j=await r.json();if(j.error)throw Error(j.error.message||'خطأ من المصدر');return j.data??j}
 function safeEmbed(value){try{const u=new URL(value,ORIGIN);return u.origin===ORIGIN&&u.pathname.startsWith('/embed/')?u.href:null}catch{return null}}
-const ANILIST_API='https://graphql.anilist.co';
+const ANILIST_API='/api/anilist';
 async function getSeasonRelations(id){
- const query='query ($id:Int){Media(id:$id,type:ANIME){id title{romaji english native} format season seasonYear episodes duration countryOfOrigin source status startDate{year month day} endDate{year month day} averageScore meanScore popularity favourites rankings{rank type year season allTime context} studios{nodes{name isAnimationStudio}} genres tags{name rank} coverImage{large} relations{edges{relationType node{id type format seasonYear episodes coverImage{large} title{romaji english}}}}}}';
- const headers={'Content-Type':'application/json','Accept':'application/json'};
- const request=async(q,mediaId)=>{
-  let lastError;
-  for(let attempt=0;attempt<4;attempt++){
-   try{
-    let payload=null,response=null;
-    for(const endpoint of ['https://graphql.anilist.co','/api/anilist']){
-     try{response=await fetch(endpoint,{method:'POST',headers,body:JSON.stringify({query:q,variables:{id:Number(mediaId)}})});payload=await response.json().catch(()=>({}));if(response.ok&&!payload.errors?.length)break;lastError=Error(payload.errors?.[0]?.message||'AniList HTTP '+response.status)}catch(error){lastError=error}
-    }
-    if(!response?.ok||payload?.errors?.length){if(attempt<3){await new Promise(resolve=>setTimeout(resolve,650*(attempt+1)));continue}throw lastError||Error('تعذر الاتصال بـ AniList')}
-    return payload.data?.Media||null;
-   }catch(error){lastError=error;if(attempt<3)await new Promise(resolve=>setTimeout(resolve,400*(attempt+1)))}
-  }
-  throw lastError||Error('تعذر الاتصال بقاعدة AniList');
- };
- const root=await request(query,id);
+ const rootQuery='query ($id:Int){Media(id:$id,type:ANIME){id title{romaji english native} format season seasonYear episodes duration countryOfOrigin source status startDate{year month day} endDate{year month day} averageScore meanScore popularity favourites rankings{rank type year season allTime context} studios{nodes{name isAnimationStudio}} genres tags{name rank} coverImage{large} relations{edges{relationType node{id type format seasonYear episodes coverImage{large} title{romaji english native}}}}}}';
+ const post=async(query,variables={})=>{const response=await fetch(ANILIST_API,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({query,variables})});const data=await response.json().catch(()=>({}));if(!response.ok)throw Error(data.errors?.[0]?.message||'AniList HTTP '+response.status);if(data.errors?.length)throw Error(data.errors[0].message);return data.data||{}};
+ const root=(await post(rootQuery,{id:Number(id)})).Media;
  if(!root)return{seasons:[],movies:[],metadata:null};
- const seasons=new Map(),movies=new Map(),visited=new Set(),queue=[{id:Number(id),depth:0,edges:root.relations?.edges||null}];
+ const seasons=new Map(),movies=new Map(),visited=new Set([Number(id)]),frontier=new Map();
  const seasonFormats=new Set(['TV','TV_SHORT','ONA','OVA','SPECIAL']);
  const makeItem=node=>({id:Number(node.id),title:node.title?.english||node.title?.romaji||node.title?.native||'عمل أنمي',year:node.seasonYear,format:node.format||'',image:node.coverImage?.large||'',episodes:node.episodes||0});
- const add=(node,depth)=>{
-  if(!node||node.type!=='ANIME'||!Number(node.id)||Number(node.id)===Number(id))return;
+ const add=node=>{
+  if(!node||node.type!=='ANIME'||!Number(node.id))return;
   const item=makeItem(node);
   if(node.format==='MOVIE')movies.set(item.id,item);
   else if(seasonFormats.has(node.format)||!node.format)seasons.set(item.id,item);
-  if(depth<4&&!visited.has(item.id)&&!queue.some(entry=>entry.id===item.id)&&queue.length<36)queue.push({id:item.id,depth});
+  if(!visited.has(item.id))frontier.set(item.id,node);
  };
  seasons.set(Number(id),makeItem(root));
- while(queue.length&&visited.size<36){
-  const current=queue.shift();
-  if(visited.has(current.id))continue;
-  visited.add(current.id);
-  let edges=current.edges;
-  if(!edges){
-   const related=await request('query ($id:Int){Media(id:$id,type:ANIME){relations{edges{relationType node{id type format seasonYear episodes coverImage{large} title{romaji english native}}}}}}',current.id);
-   edges=related?.relations?.edges||[];
-  }
-  for(const edge of edges){
-   const node=edge.node;
-   if(node?.type!=='ANIME')continue;
-   const relation=edge.relationType||'';
-   const allowed=['PREQUEL','SEQUEL','PARENT','SIDE_STORY','SPIN_OFF','SUMMARY','ALTERNATIVE','OTHER','SOURCE','COMPILATION','CONTAINS'];
-   if(allowed.includes(relation)||node.format==='MOVIE'||seasonFormats.has(node.format)){
-    add(node,current.depth+1);
-   }
-  }
+ const collect=edges=>(edges||[]).forEach(edge=>{
+  const node=edge.node,relation=edge.relationType||'';
+  if(node?.type==='ANIME'&&(['PREQUEL','SEQUEL','PARENT','SIDE_STORY','SPIN_OFF','SUMMARY','ALTERNATIVE','OTHER','SOURCE','COMPILATION','CONTAINS'].includes(relation)||node.format==='MOVIE'||seasonFormats.has(node.format)))add(node);
+ });
+ collect(root.relations?.edges);
+ // Fetch connected seasons in batches instead of making one request per season.
+ for(let depth=0;depth<4&&frontier.size;depth++){
+  const batch=[...frontier.values()].slice(0,20);
+  frontier.clear();
+  batch.forEach(item=>visited.add(Number(item.id)));
+  const aliases=batch.map((item,index)=>'m'+index+':Media(id:'+Number(item.id)+',type:ANIME){relations{edges{relationType node{id type format seasonYear episodes coverImage{large} title{romaji english native}}}}}').join(' ');
+  const data=await post('query{'+aliases+'}');
+  batch.forEach((item,index)=>collect(data['m'+index]?.relations?.edges));
  }
- const sort=(x,y)=>(x.year||9999)-(y.year||9999)||x.id-y.id;
+ const sort=(a,b)=>(a.year||9999)-(b.year||9999)||a.id-b.id;
  return{seasons:[...seasons.values()].sort(sort),movies:[...movies.values()].sort(sort),metadata:root};
 }
 function renderAnimeInsights(meta){
