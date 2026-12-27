@@ -24,9 +24,11 @@ async function getSeasonRelations(id,details){
   if(!item?.id)return;
   const itemId=String(item.id),entry=makeItem(item);
   const titleText=String(entry.title||'').toLowerCase();
-  const storySpecial=entry.format==='SPECIAL'&&(Number(item.duration||0)>=40||/(final|finale|final season|final chapter|final part|kanketsu|完結|最終|الاخير|الأخير|الختام|النهاية)/i.test(titleText));
-  if(entry.format==='MOVIE')movies.set(itemId,entry);
-  else if(['OVA','ONA','SPECIAL'].includes(entry.format)&&!storySpecial)extras.set(itemId,entry);
+  const finaleTitle=/(final|finale|final season|final chapter|final part|kanketsu|完結|最終|الاخير|الأخير|الختام|النهاية)/i.test(titleText);
+  const storySpecial=(entry.format==='SPECIAL'&&(Number(item.duration||0)>=40||finaleTitle))||(entry.format==='MOVIE'&&finaleTitle);
+  if(storySpecial)seasons.set(itemId,entry);
+  else if(entry.format==='MOVIE')movies.set(itemId,entry);
+  else if(['OVA','ONA','SPECIAL'].includes(entry.format))extras.set(itemId,entry);
   else seasons.set(itemId,entry);
  };
  put(root);
