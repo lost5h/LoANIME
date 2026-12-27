@@ -42,7 +42,7 @@
 }
 @media(max-width:650px){
  .hero{padding:13px 0 22px}
- #homeHero.slider{height:auto!important;min-height:0!important;border-radius:22px!important;overflow:hidden!important}
+ #homeHero.slider{height:545px!important;min-height:545px!important;border-radius:22px!important;overflow:hidden!important}
  #homeHero .aurora-slide{position:absolute!important;inset:0!important;display:flex!important;flex-direction:column-reverse!important;justify-content:flex-end!important;gap:0!important}
  #homeHero .aurora-copy-panel{flex:0 0 auto!important;min-height:310px!important;padding:25px 22px 65px!important;justify-content:flex-start!important}
  #homeHero .aurora-visual{flex:0 0 235px!important;min-height:235px!important;width:100%!important}
