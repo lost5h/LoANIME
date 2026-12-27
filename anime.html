@@ -113,7 +113,7 @@ async function initCollections(workId){
  $('#animeCollectionConfirm').addEventListener('click',async()=>{
   const save=$('#animeCollectionConfirm'),selected=rows.find(row=>row.id===$('#animeCollectionSelect').value);if(!selected)return;
   save.disabled=true;$('#animeCollectionMessage').textContent='جارٍ الإضافة...';
-  try{await window.LOANIME_CLOUD.addToCollection(selected.id,workId);$('#animeCollectionMessage').textContent='أضيف العمل إلى «'+selected.name+'» بنجاح.';button.textContent='✓ في مجموعاتي';}
+  try{await window.LOANIME_CLOUD.addToCollection(selected.id,workId,{...(window.LOANIME_CURRENT_META||{}),url:'anime.html?kitsu='+encodeURIComponent(window.LOANIME_CURRENT_META?.kitsuId||'')});$('#animeCollectionMessage').textContent='أضيف العمل إلى «'+selected.name+'» بنجاح.';button.textContent='✓ في مجموعاتي';}
   catch(error){$('#animeCollectionMessage').textContent=error.message||'تعذرت الإضافة.';}finally{save.disabled=false;}
  });
 }
