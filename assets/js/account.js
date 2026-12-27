@@ -137,9 +137,9 @@ async function loadAccountPublicProfile(user,preserveCoverPreview=false) {
   await import("./cloud-library.js");
   const cloud = window.LOANIME_CLOUD;
   await cloud.ready;
-  const [profile, activity, catalog] = await Promise.all([
+  const [profile, activity, catalog, publicCollections] = await Promise.all([
     cloud.getPublicProfile(user.id), cloud.getMemberActivity(user.id),
-    cloud.getCatalog()
+    cloud.getCatalog(), cloud.getPublicCollections(user.id)
   ]);
   if (!profile) throw new Error("لم نعثر على بيانات الملف الشخصي.");
   const works = new Map((window.LOANIME_WORKS || []).map(work => [work.id, work]));
@@ -201,6 +201,8 @@ async function loadAccountPublicProfile(user,preserveCoverPreview=false) {
     const work = info(row.work_id), url = workUrl(row.work_id,work);
     return '<a class="account-public-work" href="'+url+'">'+(work.image?'<img loading="lazy" src="'+escapeHTML(work.image)+'" alt="">':'<div class="account-public-placeholder">LO</div>')+'<span>'+escapeHTML(work.titleAr || work.title || row.work_id)+'</span></a>';
   }).join("") : '<p class="account-public-empty">لم تضف أعمالاً إلى مكتبتك بعد.</p>';
+  const collectionHost=$("#accountPublicCollections");
+  if(collectionHost)collectionHost.innerHTML=publicCollections.length?publicCollections.map(row=>'<a class="account-public-collection" href="collections.html?collection='+encodeURIComponent(row.id)+'"><span class="account-public-collection-icon">▤</span><span><b>'+escapeHTML(row.name)+'</b><small>'+escapeHTML(row.description||'مجموعة عامة')+' · '+(row.items||[]).length+' أعمال</small></span><i>←</i></a>').join(""):'<p class="account-public-empty">لا توجد مجموعات عامة بعد.</p>';
   const labels = {watching:"يشاهده حالياً",reading:"يقرأه حالياً",completed:"مكتمل",paused:"متوقف مؤقتاً",planned:"ضمن خطته"};
   $("#accountPublicProgressCount").textContent = progress.length+" عمل";
   $("#accountPublicProgress").innerHTML = progress.length ? progress.map(row => {
