@@ -139,7 +139,7 @@ async function loadAccountPublicProfile(user,preserveCoverPreview=false) {
   await cloud.ready;
   const [profile, activity, catalog, publicCollections] = await Promise.all([
     cloud.getPublicProfile(user.id), cloud.getMemberActivity(user.id),
-    cloud.getCatalog(), cloud.getPublicCollections(user.id)
+    cloud.getCatalog(), cloud.getPublicCollections(user.id).catch(error=>{console.warn('Public collections unavailable:',error);return [];})
   ]);
   if (!profile) throw new Error("لم نعثر على بيانات الملف الشخصي.");
   const works = new Map((window.LOANIME_WORKS || []).map(work => [work.id, work]));
