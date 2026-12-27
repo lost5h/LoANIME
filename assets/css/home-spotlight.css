@@ -1,64 +1,64 @@
-/* LOANIME — AURORA / complete spotlight rebuild */
-.hero{padding:24px 0 30px}
-#homeHero.slider{height:clamp(470px,43vw,590px)!important;position:relative!important;overflow:hidden!important;border:1px solid rgba(147,211,255,.18)!important;border-radius:30px!important;background:#071321!important;box-shadow:0 26px 75px rgba(0,0,0,.34)!important;isolation:isolate}
+/* LOANIME — AURORA AIR / spacious editorial hero */
+.hero{padding:28px 0 34px}
+#homeHero.slider{height:clamp(520px,48vw,640px)!important;position:relative!important;overflow:hidden!important;border:1px solid rgba(147,211,255,.18)!important;border-radius:32px!important;background:#071321!important;box-shadow:0 26px 75px rgba(0,0,0,.34)!important;isolation:isolate}
 #homeHero .aurora-slide{position:absolute!important;inset:0!important;overflow:hidden!important;isolation:isolate!important;background:#071321!important;opacity:0;visibility:hidden;transition:opacity .8s ease,visibility .8s ease}
 #homeHero .aurora-slide.active{opacity:1;visibility:visible}
-#homeHero .aurora-bg{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center 32%!important;filter:saturate(1.12) contrast(1.04)!important;transform:scale(1.025);animation:aurora-drift 12s ease-in-out infinite alternate;z-index:0}
-@keyframes aurora-drift{from{transform:scale(1.025)}to{transform:scale(1.105)}}
-#homeHero .aurora-shade{position:absolute!important;inset:0!important;z-index:1!important;background:linear-gradient(90deg,rgba(4,12,23,.10) 0%,rgba(4,12,23,.18) 27%,rgba(4,12,23,.68) 58%,rgba(4,12,23,.94) 100%),linear-gradient(0deg,rgba(3,10,20,.72) 0%,transparent 56%),radial-gradient(ellipse at 78% 40%,rgba(45,154,203,.13),transparent 44%)!important}
-#homeHero .aurora-content{position:absolute!important;z-index:3!important;right:clamp(34px,7vw,100px)!important;top:50%!important;transform:translateY(-50%)!important;width:min(48%,620px)!important;max-width:620px!important;text-align:right!important}
-#homeHero .aurora-kicker{display:inline-flex;align-items:center;gap:9px;padding:8px 14px;border:1px solid rgba(156,224,255,.27);border-radius:999px;background:rgba(8,28,47,.42);color:#d7f3ff;font-size:11px;font-weight:700;letter-spacing:.2px;backdrop-filter:blur(16px);box-shadow:inset 0 1px rgba(255,255,255,.08)}
+#homeHero .aurora-bg{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center 32%!important;filter:saturate(1.08) contrast(1.03)!important;transform:scale(1.02);animation:aurora-drift 16s ease-in-out infinite alternate;z-index:0}
+@keyframes aurora-drift{from{transform:scale(1.02)}to{transform:scale(1.075)}}
+#homeHero .aurora-shade{position:absolute!important;inset:0!important;z-index:1!important;background:linear-gradient(90deg,rgba(3,11,22,.04) 0%,rgba(3,11,22,.18) 32%,rgba(3,11,22,.72) 61%,rgba(3,11,22,.94) 100%),linear-gradient(0deg,rgba(3,10,20,.72) 0%,transparent 57%),radial-gradient(ellipse at 78% 38%,rgba(45,154,203,.13),transparent 44%)!important}
+#homeHero .aurora-content{position:absolute!important;z-index:3!important;right:clamp(38px,7.5vw,112px)!important;top:50%!important;transform:translateY(-50%)!important;width:min(43%,560px)!important;max-width:560px!important;text-align:right!important;display:flex;flex-direction:column;align-items:flex-start;gap:0}
+#homeHero .aurora-kicker{display:inline-flex;align-items:center;gap:10px;padding:9px 16px;border:1px solid rgba(156,224,255,.27);border-radius:999px;background:rgba(8,28,47,.48);color:#d7f3ff;font-size:11px;font-weight:700;letter-spacing:.2px;backdrop-filter:blur(16px);box-shadow:inset 0 1px rgba(255,255,255,.08)}
 #homeHero .aurora-kicker-dot{width:7px;height:7px;border-radius:50%;background:#7ce3ff;box-shadow:0 0 13px #65d8ff}
 #homeHero .aurora-kicker-sep{opacity:.45}
-#homeHero .aurora-overline{margin-top:25px;color:#8cddf6;font-size:12px;font-weight:700;letter-spacing:1.2px}
-#homeHero .aurora-content h1{margin:8px 0 13px!important;color:#fff!important;font-size:clamp(38px,5.2vw,68px)!important;font-weight:800!important;line-height:1.16!important;letter-spacing:-1.1px;text-wrap:balance;text-shadow:0 5px 32px rgba(0,0,0,.35)}
-#homeHero .aurora-meta{display:inline-flex;align-items:center;gap:9px;margin:0 0 15px;padding:7px 12px;border-radius:9px;background:rgba(225,245,255,.09);border:1px solid rgba(225,245,255,.12);color:#d5e8f4;font-size:11px;font-weight:600;direction:rtl;backdrop-filter:blur(10px)}
-#homeHero .aurora-content p{margin:0 0 24px!important;max-width:570px!important;color:rgba(238,247,255,.83)!important;font-size:14px!important;line-height:2!important;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-#homeHero .aurora-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-#homeHero .aurora-watch{min-height:49px;display:inline-flex;align-items:center;justify-content:center;gap:24px;padding:0 19px;border-radius:13px;background:linear-gradient(115deg,#8be6f5,#78aaff 58%,#8d8bff);color:#071727;font-size:12px;font-weight:800;box-shadow:0 10px 30px rgba(67,174,224,.25);transition:transform .2s,box-shadow .2s}
+#homeHero .aurora-overline{margin-top:30px;color:#8cddf6;font-size:12px;font-weight:700;letter-spacing:1.1px}
+#homeHero .aurora-content h1{margin:13px 0 22px!important;color:#fff!important;font-size:clamp(34px,4.2vw,58px)!important;font-weight:800!important;line-height:1.38!important;letter-spacing:-.5px;text-wrap:pretty;text-shadow:0 5px 32px rgba(0,0,0,.4);max-width:100%}
+#homeHero .aurora-meta{display:inline-flex;align-items:center;gap:11px;margin:0 0 22px;padding:9px 14px;border-radius:11px;background:rgba(225,245,255,.09);border:1px solid rgba(225,245,255,.14);color:#d5e8f4;font-size:11px;font-weight:600;direction:rtl;backdrop-filter:blur(10px)}
+#homeHero .aurora-content p{margin:0 0 30px!important;max-width:510px!important;color:rgba(238,247,255,.86)!important;font-size:14px!important;line-height:2.25!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#homeHero .aurora-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:2px}
+#homeHero .aurora-watch{min-height:52px;display:inline-flex;align-items:center;justify-content:center;gap:25px;padding:0 23px;border-radius:14px;background:linear-gradient(115deg,#8be6f5,#78aaff 58%,#8d8bff);color:#071727;font-size:12px;font-weight:800;box-shadow:0 10px 30px rgba(67,174,224,.25);transition:transform .2s,box-shadow .2s}
 #homeHero .aurora-watch b{font-size:18px;font-weight:500}
-#homeHero .aurora-browse{min-height:47px;display:inline-flex;align-items:center;padding:0 18px;border-radius:13px;border:1px solid rgba(235,247,255,.23);background:rgba(255,255,255,.07);color:#f1f8ff;font-size:11px;font-weight:700;backdrop-filter:blur(12px);transition:background .2s,transform .2s}
+#homeHero .aurora-browse{min-height:50px;display:inline-flex;align-items:center;padding:0 21px;border-radius:14px;border:1px solid rgba(235,247,255,.25);background:rgba(255,255,255,.08);color:#f1f8ff;font-size:11px;font-weight:700;backdrop-filter:blur(12px);transition:background .2s,transform .2s}
 #homeHero .aurora-watch:hover,#homeHero .aurora-browse:hover{transform:translateY(-3px)}
-#homeHero .aurora-browse:hover{background:rgba(255,255,255,.14)}
-#homeHero .aurora-index{position:absolute;z-index:4;left:clamp(22px,4vw,56px);bottom:29px;display:flex;align-items:center;gap:10px;color:#f0faff;direction:ltr}
-#homeHero .aurora-index span{font:700 19px Outfit,sans-serif}
-#homeHero .aurora-index i{display:block;width:48px;height:1px;background:rgba(220,242,255,.58)}
+#homeHero .aurora-browse:hover{background:rgba(255,255,255,.15)}
+#homeHero .aurora-index{position:absolute;z-index:4;left:clamp(25px,4vw,60px);bottom:34px;display:flex;align-items:center;gap:12px;color:#f0faff;direction:ltr}
+#homeHero .aurora-index span{font:700 20px Outfit,sans-serif}
+#homeHero .aurora-index i{display:block;width:56px;height:1px;background:rgba(220,242,255,.58)}
 #homeHero .aurora-index small{font:500 10px Outfit,sans-serif;color:rgba(230,245,255,.55)}
-#homeHero .controls{z-index:5!important;left:auto!important;right:clamp(22px,4vw,56px)!important;bottom:23px!important;display:flex;align-items:center;gap:9px!important}
-#homeHero .arrow{width:38px!important;height:38px!important;border-radius:12px!important;background:rgba(5,18,32,.52)!important;border:1px solid rgba(218,241,255,.2)!important;color:#f3fbff!important;backdrop-filter:blur(14px);font-size:19px!important;transition:background .2s,transform .2s}
+#homeHero .controls{z-index:5!important;left:auto!important;right:clamp(25px,4vw,60px)!important;bottom:25px!important;display:flex;align-items:center;gap:11px!important}
+#homeHero .arrow{width:40px!important;height:40px!important;border-radius:13px!important;background:rgba(5,18,32,.58)!important;border:1px solid rgba(218,241,255,.22)!important;color:#f3fbff!important;backdrop-filter:blur(14px);font-size:19px!important;transition:background .2s,transform .2s}
 #homeHero .arrow:hover{background:rgba(89,180,220,.25)!important;transform:translateY(-2px)}
-#homeHero .dots{display:flex;align-items:center;gap:6px!important;padding:0 5px}
-#homeHero .dot{width:6px!important;height:6px!important;border:0!important;border-radius:10px!important;background:rgba(226,245,255,.42)!important;padding:0!important;transition:width .25s,background .25s}
-#homeHero .dot.active{width:22px!important;background:#8be6f5!important}
+#homeHero .dots{display:flex;align-items:center;gap:7px!important;padding:0 6px}
+#homeHero .dot{width:7px!important;height:7px!important;border:0!important;border-radius:10px!important;background:rgba(226,245,255,.42)!important;padding:0!important;transition:width .25s,background .25s}
+#homeHero .dot.active{width:24px!important;background:#8be6f5!important}
 #homeHero .loading{z-index:2}
 @media(max-width:850px){
- #homeHero.slider{height:490px!important}
- #homeHero .aurora-content{right:5%!important;width:55%!important;max-width:55%!important}
- #homeHero .aurora-content h1{font-size:clamp(32px,5vw,48px)!important}
- #homeHero .aurora-shade{background:linear-gradient(90deg,rgba(4,12,23,.12),rgba(4,12,23,.36) 36%,rgba(4,12,23,.88) 72%,rgba(4,12,23,.97)),linear-gradient(0deg,rgba(3,10,20,.7),transparent 60%)!important}
+ #homeHero.slider{height:540px!important}
+ #homeHero .aurora-content{right:5.5%!important;width:49%!important;max-width:49%!important}
+ #homeHero .aurora-content h1{font-size:clamp(31px,4.5vw,46px)!important;line-height:1.4!important}
+ #homeHero .aurora-shade{background:linear-gradient(90deg,rgba(4,12,23,.08),rgba(4,12,23,.42) 40%,rgba(4,12,23,.91) 75%,rgba(4,12,23,.97)),linear-gradient(0deg,rgba(3,10,20,.72),transparent 62%)!important}
 }
 @media(max-width:650px){
- .hero{padding:13px 0 22px}
- #homeHero.slider{height:550px!important;border-radius:22px!important}
- #homeHero .aurora-bg{object-position:center 28%!important}
- #homeHero .aurora-shade{background:linear-gradient(180deg,rgba(3,10,20,.03) 0%,rgba(3,10,20,.10) 28%,rgba(3,10,20,.82) 53%,rgba(3,10,20,.98) 100%)!important}
- #homeHero .aurora-content{right:20px!important;left:20px!important;top:auto!important;bottom:70px!important;transform:none!important;width:auto!important;max-width:none!important;text-align:center!important}
- #homeHero .aurora-kicker{font-size:9px;padding:6px 11px}
- #homeHero .aurora-overline{margin-top:15px;font-size:10px}
- #homeHero .aurora-content h1{font-size:clamp(28px,8vw,38px)!important;margin:6px 0 9px!important}
- #homeHero .aurora-meta{font-size:9px;margin-bottom:10px;padding:6px 9px}
- #homeHero .aurora-content p{font-size:10px!important;line-height:1.75!important;-webkit-line-clamp:2;margin:0 auto 14px!important;max-width:480px!important}
- #homeHero .aurora-actions{justify-content:center;gap:8px}
- #homeHero .aurora-watch{min-height:42px;padding:0 15px;gap:15px;font-size:10px}
- #homeHero .aurora-browse{min-height:41px;padding:0 13px;font-size:10px}
- #homeHero .aurora-index{left:17px;bottom:17px;gap:7px}
+ .hero{padding:14px 0 23px}
+ #homeHero.slider{height:620px!important;border-radius:24px!important}
+ #homeHero .aurora-bg{object-position:center 25%!important}
+ #homeHero .aurora-shade{background:linear-gradient(180deg,rgba(3,10,20,.02) 0%,rgba(3,10,20,.08) 24%,rgba(3,10,20,.64) 43%,rgba(3,10,20,.97) 100%)!important}
+ #homeHero .aurora-content{right:23px!important;left:23px!important;top:auto!important;bottom:82px!important;transform:none!important;width:auto!important;max-width:none!important;text-align:center!important;align-items:center!important}
+ #homeHero .aurora-kicker{font-size:10px;padding:8px 13px}
+ #homeHero .aurora-overline{margin-top:21px;font-size:10px}
+ #homeHero .aurora-content h1{font-size:clamp(29px,7.8vw,37px)!important;line-height:1.45!important;margin:10px 0 15px!important}
+ #homeHero .aurora-meta{font-size:10px;margin-bottom:16px;padding:8px 11px}
+ #homeHero .aurora-content p{font-size:11px!important;line-height:2.1!important;-webkit-line-clamp:2;margin:0 auto 22px!important;max-width:460px!important}
+ #homeHero .aurora-actions{justify-content:center;gap:10px;width:100%}
+ #homeHero .aurora-watch{min-height:46px;padding:0 18px;gap:17px;font-size:10px}
+ #homeHero .aurora-browse{min-height:44px;padding:0 16px;font-size:10px}
+ #homeHero .aurora-index{left:18px;bottom:19px;gap:8px}
  #homeHero .aurora-index span{font-size:15px}
- #homeHero .aurora-index i{width:25px}
+ #homeHero .aurora-index i{width:28px}
  #homeHero .aurora-index small{font-size:9px}
- #homeHero .controls{right:13px!important;bottom:12px!important;gap:6px!important}
- #homeHero .arrow{width:30px!important;height:30px!important;border-radius:9px!important;font-size:15px!important}
- #homeHero .dots{gap:4px!important}
+ #homeHero .controls{right:14px!important;bottom:12px!important;gap:6px!important}
+ #homeHero .arrow{width:31px!important;height:31px!important;border-radius:10px!important;font-size:15px!important}
+ #homeHero .dots{gap:5px!important}
  #homeHero .dot{width:5px!important;height:5px!important}
- #homeHero .dot.active{width:16px!important}
+ #homeHero .dot.active{width:17px!important}
 }
 @media(prefers-reduced-motion:reduce){#homeHero .aurora-bg{animation:none!important}#homeHero .aurora-slide{transition:none!important}}
