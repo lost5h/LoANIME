@@ -32,7 +32,7 @@ function renderAnimeInsights(meta){
  const fmt=({TV:'مسلسل تلفزيوني',TV_SHORT:'حلقات قصيرة',MOVIE:'فيلم',OVA:'OVA',ONA:'ONA',SPECIAL:'عمل خاص',MUSIC:'فيديو موسيقي'})[meta.format]||meta.format||'غير محدد';
  const status=({FINISHED:'مكتمل',RELEASING:'مستمر',NOT_YET_RELEASED:'لم يصدر بعد',CANCELLED:'ملغى',HIATUS:'متوقف مؤقتاً'})[meta.status]||'غير محدد';
  const season=meta.season?({WINTER:'الشتاء',SPRING:'الربيع',SUMMER:'الصيف',FALL:'الخريف'})[meta.season]||meta.season:'';
- const date=meta.startDate?.year?[meta.startDate.year,meta.startDate.month,meta.startDate.day].filter(Boolean).join('/'):meta.seasonYear||'غير متوفر';
+ const date=meta.startDate?String(meta.startDate).slice(0,10):meta.seasonYear||'غير متوفر';
  const studios=(meta.studios?.nodes||[]).filter(x=>x.isAnimationStudio).map(x=>x.name);
  const ranking=(meta.rankings||[]).filter(x=>x.rank).slice(0,3).map(x=>'#'+x.rank+' '+(x.context||'تصنيف Kitsu'));
  const stats=[['تقييم Kitsu',meta.averageScore?(meta.averageScore/10).toFixed(1)+'/10':'غير متوفر'],['التقييم المتوسط',meta.meanScore?(meta.meanScore/10).toFixed(1)+'/10':'غير متوفر'],['الشعبية',Number(meta.popularity||0).toLocaleString('ar-IQ')],['المفضلة',Number(meta.favourites||0).toLocaleString('ar-IQ')],['الحلقات',meta.episodes||'غير محدد'],['مدة الحلقة',meta.duration?meta.duration+' دقيقة':'غير محددة']];
@@ -55,7 +55,7 @@ async function setupSeasons(id,details){
   let html='';
   if(seasons.length)html+='<section class="season-group"><h3 class="season-group-title">المواسم والأجزاء <span>'+seasons.length+' أجزاء</span></h3><div class="season-group-grid">'+seasons.map((item,index)=>card(item,'season',index)).join('')+'</div></section>';
   if(movies.length)html+='<section class="season-group"><h3 class="season-group-title">الأفلام المرتبطة <span>'+movies.length+' أفلام</span></h3><div class="season-group-grid">'+movies.map((item,index)=>card(item,'movie',index)).join('')+'</div></section>';
-  groups.innerHTML=html||'<p class="season-empty">لم تُسجّل Kitsu علاقات مباشرة لهذا العمل. جرّب تحديث القائمة لاحقاً.</p>';
+  groups.innerHTML=html||'<p class="season-empty">لم تُسجّل Kitsu أجزاء أو مواسم مرتبطة بهذا العمل.</p>';
   if(!groups.dataset.bound){
    groups.dataset.bound='1';
    groups.addEventListener('click',event=>{
