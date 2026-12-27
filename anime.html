@@ -98,7 +98,7 @@ async function setupSeasons(id){
    groups.dataset.bound='1';
    groups.addEventListener('click',event=>{
     const button=event.target.closest('[data-related-id]');if(!button)return;
-    const targetId=Number(button.dataset.relatedId);if(!targetId||targetId===Number(id))return;
+    const targetId=String(button.dataset.relatedId||'');if(!targetId||targetId===String(id))return;
     location.href='anime.html?anilist='+encodeURIComponent(targetId);
    });
   }
