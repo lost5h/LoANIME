@@ -17,20 +17,25 @@ async function getJikanSeasonRelations(titleName){
  if(!searchResponse.ok)throw Error('AniList غير متاح، كما تعذر الوصول إلى مصدر المواسم البديل.');
  const searchData=await searchResponse.json(),match=searchData.data?.[0];
  if(!match)throw Error('لم يعثر المصدر البديل على هذا الأنمي.');
- const relationResponse=await fetch('https://api.jikan.moe/v4/anime/'+match.mal_id+'/relations',{headers:{Accept:'application/json'}});
- if(!relationResponse.ok)throw Error('تعذر جلب علاقات المواسم من المصدر البديل.');
- const relationData=await relationResponse.json(),seasons=[],movies=[];
- const kindName={Prequel:'عمل سابق',Sequel:'تكملة',Side story:'قصة جانبية',Spin-off:'عمل فرعي',Alternative version:'نسخة بديلة',Alternative setting:'عالم بديل',Summary:'ملخص',Other:'عمل مرتبط'};
- for(const group of relationData.data||[]){
-  for(const entry of group.entry||[]){
-   if(entry.type!=='anime'||!entry.mal_id)continue;
-   const item={id:'mal-'+entry.mal_id,title:entry.name||'عمل مرتبط',year:null,format:kindName[group.relation]||group.relation||'جزء مرتبط',image:'',episodes:0};
-   if(/movie/i.test(entry.name||''))movies.push(item);else seasons.push(item);
+ const seasons=new Map(),movies=new Map(),visited=new Set(),queue=[match.mal_id];
+ const root={id:'mal-'+match.mal_id,title:{english:match.title||name},format:match.type||'TV',seasonYear:match.year||null,averageScore:match.score?match.score*10:null,coverImage:{large:match.images?.jpg?.image_url||''}};
+ seasons.set(root.id,{id:root.id,title:match.title||name,year:match.year||null,format:match.type||'TV',image:match.images?.jpg?.image_url||'',episodes:match.episodes||0});
+ const relationNames={Prequel:'عمل سابق',Sequel:'تكملة','Side story':'قصة جانبية','Spin-off':'عمل فرعي','Alternative version':'نسخة بديلة','Alternative setting':'عالم بديل',Summary:'ملخص',Other:'عمل مرتبط'};
+ let calls=0;
+ while(queue.length&&visited.size<24&&calls<24){
+  const malId=queue.shift();if(visited.has(malId))continue;visited.add(malId);
+  if(calls>0)await new Promise(resolve=>setTimeout(resolve,450));
+  const response=await fetch('https://api.jikan.moe/v4/anime/'+malId+'/relations',{headers:{Accept:'application/json'}});
+  calls++;if(!response.ok)continue;
+  const data=await response.json();
+  for(const group of data.data||[])for(const entry of group.entry||[]){
+   if(entry.type!=='anime'||!entry.mal_id||visited.has(entry.mal_id))continue;
+   const item={id:'mal-'+entry.mal_id,title:entry.name||'عمل مرتبط',year:null,format:relationNames[group.relation]||group.relation||'جزء مرتبط',image:'',episodes:0};
+   if(/movie/i.test(entry.name||''))movies.set(item.id,item);else seasons.set(item.id,item);
+   if(queue.length<24)queue.push(entry.mal_id);
   }
  }
- const root={id:match.mal_id,title:{english:match.title||name},format:match.type||'TV',seasonYear:match.year||null,averageScore:match.score?match.score*10:null,coverImage:{large:match.images?.jpg?.image_url||''},relations:{edges:[]}};
- seasons.unshift({id:'mal-'+match.mal_id,title:match.title||name,year:match.year||null,format:match.type||'TV',image:match.images?.jpg?.image_url||'',episodes:match.episodes||0});
- return{seasons,movies,metadata:root,fallback:true};
+ return{seasons:[...seasons.values()],movies:[...movies.values()],metadata:root,fallback:true};
 }
 async function getSeasonRelations(id){
  const rootQuery='query ($id:Int){Media(id:$id,type:ANIME){id title{romaji english native} format season seasonYear episodes duration countryOfOrigin source status startDate{year month day} endDate{year month day} averageScore meanScore popularity favourites rankings{rank type year season allTime context} studios{nodes{name isAnimationStudio}} genres tags{name rank} coverImage{large} relations{edges{relationType node{id type format seasonYear episodes coverImage{large} title{romaji english native}}}}}}';
