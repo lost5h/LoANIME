@@ -179,6 +179,9 @@ async function getProfile() {
     .eq("id", user.id).maybeSingle();
   if (error) {
     if(!["42703","PGRST204"].includes(error.code)&&!/column .* does not exist|schema cache/i.test(error.message||""))throw error;
+    // Preserve cover_url when only another optional profile column is missing.
+    const withCover=await client.from("profiles").select("id,display_name,bio,avatar_url,cover_url,role,created_at").eq("id",user.id).maybeSingle();
+    if(!withCover.error)return {...(withCover.data||{}),favorite_work_ids:[],library_public:true,progress_public:true};
     const legacy=await client.from("profiles").select("id,display_name,bio,avatar_url,role,created_at").eq("id",user.id).maybeSingle();
     if(legacy.error)throw legacy.error;
     return {...(legacy.data||{}),cover_url:"",favorite_work_ids:[],library_public:true,progress_public:true};
@@ -243,6 +246,9 @@ async function getPublicProfile(profileId) {
     .eq("id",profileId).maybeSingle();
   if(error){
     if(!["42703","PGRST204"].includes(error.code)&&!/column .* does not exist|schema cache/i.test(error.message||""))throw error;
+    // Keep the saved cover even if a different optional profile field is absent.
+    const withCover=await client.from("profiles").select("id,display_name,bio,avatar_url,cover_url,created_at").eq("id",profileId).maybeSingle();
+    if(!withCover.error)return {...(withCover.data||{}),favorite_work_ids:[],library_public:true,progress_public:true};
     const legacy=await client.from("profiles").select("id,display_name,bio,avatar_url,created_at").eq("id",profileId).maybeSingle();
     if(legacy.error)throw legacy.error;
     return {...(legacy.data||{}),cover_url:"",favorite_work_ids:[],library_public:true,progress_public:true};
