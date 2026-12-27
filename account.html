@@ -70,7 +70,7 @@ footer{border-top:1px solid var(--line);padding:20px 0;color:#77736b;font-size:1
             <small class="profile-upload-hint">PNG أو JPG أو WEBP أو GIF — حتى 5 ميغابايت.</small>
           </div>
         </div>
-        <div class="wide cover-picker-card"><div><strong>غلاف ملفك الشخصي</strong><small>أضف صورة عريضة تمنح ملفك طابعاً خاصاً.</small></div><label class="avatar-picker-button" for="profileCoverFile">✦ اختيار غلاف</label><input id="profileCoverFile" type="file" accept="image/png,image/jpeg,image/webp" hidden><small id="coverFileName">لم يتم اختيار غلاف جديد</small></div>
+        <div class="wide cover-picker-card"><div><strong>غلاف ملفك الشخصي</strong><small>أضف صورة عريضة تمنح ملفك طابعاً خاصاً.</small></div><label class="avatar-picker-button" for="profileCoverFile">✦ اختيار غلاف</label><input id="profileCoverFile" type="file" accept="image/png,image/jpeg,image/webp,video/mp4,video/webm" hidden><small id="coverFileName">صورة حتى 5MB أو فيديو MP4/WebM حتى 10MB · مدة العرض 5 ثوانٍ</small></div>
         <label class="wide">نبذة عنك<textarea id="profileBio" maxlength="240" placeholder="اكتب نبذة قصيرة عن اهتماماتك..."></textarea><small class="account-char-hint">240 حرفاً كحد أقصى.</small></label>
         <div class="wide profile-privacy-box"><strong>خصوصية ملفك</strong><label><input id="libraryPublicToggle" type="checkbox" checked> إظهار مكتبتي في الملف العام</label><label><input id="progressPublicToggle" type="checkbox" checked> إظهار سجل التقدم في الملف العام</label></div>
         <div class="account-save-row"><button type="button" id="saveProfile">حفظ التغييرات</button><span class="neo-review-message" id="profileSaveMessage" aria-live="polite"></span></div>
