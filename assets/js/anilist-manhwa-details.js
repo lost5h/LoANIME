@@ -21,11 +21,30 @@ const css=`<style>
 .external-error{text-align:center;padding:55px 12px;color:#c9dbe8}.external-error button{margin-top:12px}
 @media(max-width:620px){.external-hero{grid-template-columns:1fr;padding:15px}.external-poster{width:min(70%,230px);margin:auto}.external-section{padding:15px}}
 </style>`;
+async function bindFavorite(buttonId,favoriteId){
+ try{await import('./cloud-library.js');await window.LOANIME_CLOUD.ready;const cloud=window.LOANIME_CLOUD,button=document.getElementById(buttonId),ids=await cloud.getFavoriteIds();if(!button)return;button.textContent=ids.includes(favoriteId)?'★ في المفضلة':'☆ أضف للمفضلة';button.addEventListener('click',async()=>{button.disabled=true;try{const saved=await cloud.toggleFavorite(favoriteId);button.textContent=saved.favorite?'★ في المفضلة':'☆ أضف للمفضلة'}catch(error){button.textContent=error.message||'تعذر التحديث'}finally{button.disabled=false}})}catch(error){console.warn('LOANIME favorite integration:',error)}
+}
+async function loadLegacyKitsu(){
+ const external=rawId.replace(/^anilist-/,'');
+ if(!/^\\d{1,12}$/.test(external))throw Error('معرّف العمل القديم غير صالح.');
+ const u=new URL('/api/kitsu',location.origin);u.searchParams.set('mode','mapping');u.searchParams.set('type','manga');u.searchParams.set('id',external);u.searchParams.set('site','anilist/manga');
+ const response=await fetch(u);const result=await response.json().catch(()=>({}));
+ if(!response.ok||!result.data)throw Error('لم نعثر على ربط Kitsu لهذا العمل القديم.');
+ const item=result.data,title=item.title?.english||item.title?.romaji||item.title?.native||'مانهوا';
+ const description=await translate(item.description||'');
+ const cover=item.coverImage?.extraLarge||item.coverImage?.large||'';
+ const label=origin==='KR'?'مانهوا كورية':origin==='CN'?'مانها صينية':'مانهوا';
+ const stats=[['عدد الفصول',item.chapters||'غير محدد'],['عدد المجلدات',item.volumes||'غير محدد'],['التقييم العام',item.averageScore?(item.averageScore/10).toFixed(1)+'/10':'غير متوفر'],['الحالة',item.status||'غير محددة']];
+ app.innerHTML=css+'<div class="crumb"><a href="index.html">الرئيسية</a> / <a href="category.html?type=manhwa">المانهوا</a> / '+esc(title)+'</div><div class="external-detail"><section class="external-hero"><img class="external-poster" src="'+esc(cover||'assets/images/placeholder.webp')+'" alt="'+esc(title)+'"><div><div class="external-original">LOANIME / LEGACY TITLE</div><h1>'+esc(title)+'</h1><div class="external-tags"><span>'+label+'</span></div><p>'+esc(description)+'</p><div class="external-actions"><button id="comickFavorite" type="button">☆ أضف للمفضلة</button><a href="category.html?type=manhwa">العودة إلى المانهوا</a></div></div></section><section class="external-section"><h2>معلومات العمل</h2><div class="external-stats">'+stats.map(x=>'<article class="external-stat"><small>'+esc(x[0])+'</small><b>'+esc(x[1])+'</b></article>').join('')+'</div><p class="external-muted">هذا عمل محفوظ سابقاً في LOANIME. عُرضت بياناته عبر ربط Kitsu للحفاظ على وصولك إلى قائمتك القديمة.</p></section></div>';
+ await bindFavorite('comickFavorite',legacy||('anilist-'+external));document.title=title+' | LOANIME';
+}
 function fail(message){app.innerHTML=css+'<div class="external-error"><h2>تعذر تحميل تفاصيل المانهوا</h2><p>'+esc(message)+'</p><button id="retryComick">إعادة المحاولة</button></div>';document.querySelector('#retryComick')?.addEventListener('click',load)}
 async function load(){
- app.innerHTML=css+'<div class="missing">جارٍ تحميل تفاصيل المانهوا من Comick…</div>';
+ app.innerHTML=css+'<div class="missing">جارٍ تحميل تفاصيل المانهوا…</div>';
  try{
+  if(!p.get('slug')&&!rawId.startsWith('comick-')){await loadLegacyKitsu();return;}
   if(!slug||slug.length>160)throw Error('معرّف العمل غير صالح.');
+  app.innerHTML=css+'<div class="missing">جارٍ تحميل تفاصيل المانهوا من Comick…</div>';
   const url=new URL('/api/comick',location.origin);url.searchParams.set('mode','details');url.searchParams.set('slug',slug);
   const response=await fetch(url);const result=await response.json().catch(()=>({}));
   if(!response.ok)throw Error(result.message||result.error||'Comick HTTP '+response.status);
@@ -48,7 +67,7 @@ async function load(){
   const related=relations.map(x=>{const c=x.comic||x;const s=c.slug||c.hid;return s?'<a class="external-related" href="work.html?type=manhwa&id=comick-'+encodeURIComponent(c.hid||s)+'&slug='+encodeURIComponent(s)+'&origin='+encodeURIComponent(country)+'"><b>'+esc(c.title||'عمل مرتبط')+'</b></a>':''}).join('');
   app.innerHTML=css+'<div class="crumb"><a href="index.html">الرئيسية</a> / <a href="category.html?type=manhwa">المانهوا</a> / '+esc(title)+'</div><div class="external-detail"><section class="external-hero"><img class="external-poster" src="'+esc(cover||'assets/images/placeholder.webp')+'" alt="'+esc(title)+'"><div><div class="external-original">LOANIME / COMICK CATALOG</div><h1>'+esc(title)+'</h1><div class="external-tags">'+facts.map(x=>'<span>'+esc(x)+'</span>').join('')+genres.map(x=>'<span>'+esc(x)+'</span>').join('')+'</div><p>'+esc(description)+'</p><div class="external-actions"><button id="comickFavorite" type="button">☆ أضف للمفضلة</button><a href="category.html?type=manhwa">العودة إلى المانهوا</a></div></div></section><section class="external-section"><h2>معلومات العمل</h2><div class="external-stats">'+stats.map(x=>'<article class="external-stat"><small>'+esc(x[0])+'</small><b>'+esc(x[1])+'</b></article>').join('')+'</div><p class="external-muted">آخر فصل منشور ليس بالضرورة العدد النهائي لفصول العمل؛ لا نعرضه على أنه إجمالي الفصول.</p></section><section class="external-section"><h2>المؤلف والرسام</h2><p>المؤلف: '+esc(authors.join('، ')||'غير متوفر')+'</p><p>الرسام: '+esc(artists.join('، ')||'غير متوفر')+'</p></section>'+(related?'<section class="external-section"><h2>أعمال مرتبطة</h2><div class="external-related-list">'+related+'</div></section>':'')+'<p class="external-muted">البيانات الوصفية والأغلفة من Comick. لا يتم تشغيل أو استضافة فصول القراءة من هذه الصفحة.</p></div>';
   const favoriteId=legacy||('comick-'+String(comic.hid||slug));
-  try{await import('./cloud-library.js');await window.LOANIME_CLOUD.ready;const cloud=window.LOANIME_CLOUD,button=document.querySelector('#comickFavorite'),ids=await cloud.getFavoriteIds();button.textContent=ids.includes(favoriteId)?'★ في المفضلة':'☆ أضف للمفضلة';button.addEventListener('click',async()=>{button.disabled=true;try{const saved=await cloud.toggleFavorite(favoriteId);button.textContent=saved.favorite?'★ في المفضلة':'☆ أضف للمفضلة'}catch(error){button.textContent=error.message||'تعذر تحديث المفضلة'}finally{button.disabled=false}})}catch(error){console.warn('Comick favorite integration:',error)}
+  await bindFavorite('comickFavorite',favoriteId);
   document.title=title+' | LOANIME';
  }catch(error){console.error('LOANIME Comick details:',error);fail(error.message||'تعذر الاتصال بالمصدر')}
 }
