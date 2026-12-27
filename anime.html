@@ -17,7 +17,7 @@ async function getSeasonRelations(id){
   let lastError;
   for(let attempt=0;attempt<4;attempt++){
    try{
-    const response=await fetch(ANILIST_API,{method:'POST',headers,body:JSON.stringify({query:q,variables:{id:Number(mediaId)}})});
+    const response=await fetch('/api/anilist',{method:'POST',headers,body:JSON.stringify({query:q,variables:{id:Number(mediaId)}})});
     if(response.status===429){await new Promise(resolve=>setTimeout(resolve,900*(attempt+1)));continue}
     if(!response.ok)throw Error('AniList HTTP '+response.status);
     const payload=await response.json();
