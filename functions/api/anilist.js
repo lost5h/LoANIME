@@ -1,7 +1,8 @@
 const API='https://graphql.anilist.co';
 let queue=Promise.resolve();
 let blockedUntil=0;
-let blockedStatus=0;\nlet lastUpstreamAt=0;
+let blockedStatus=0;
+let lastUpstreamAt=0;
 async function digest(value){
  const bytes=new TextEncoder().encode(value);
  const hash=await crypto.subtle.digest('SHA-256',bytes);
@@ -19,8 +20,9 @@ export async function onRequestPost({request}){
  if(cache){const hit=await cache.match(cacheKey);if(hit)return new Response(hit.body,{status:200,headers:{'Content-Type':'application/json; charset=utf-8','X-LOANIME-Cache':'HIT','Cache-Control':'public, max-age=60'}})}
  if(Date.now()<blockedUntil)return json({errors:[{message:blockedStatus===403?'AniList is temporarily denying requests. Please retry later.':'AniList rate limit reached. Please retry later.'}],upstreamStatus:blockedStatus,cooldownMs:blockedUntil-Date.now()},503,{'Retry-After':String(Math.max(5,Math.ceil((blockedUntil-Date.now())/1000)))});
  let release;const previous=queue;queue=new Promise(resolve=>release=resolve);await previous;
- try{
+  if(cache){const queuedHit=await cache.match(cacheKey);if(queuedHit)return new Response(queuedHit.body,{status:200,headers:{'Content-Type':'application/json; charset=utf-8','X-LOANIME-Cache':'HIT','Cache-Control':'public, max-age=60'}})}
   if(Date.now()<blockedUntil)return json({errors:[{message:'AniList temporary cooldown'}],upstreamStatus:blockedStatus},503,{'Retry-After':'15'});
+  const wait=Math.max(0,1100-(Date.now()-lastUpstreamAt));if(wait)await new Promise(resolve=>setTimeout(resolve,wait));lastUpstreamAt=Date.now();
   const response=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json','User-Agent':'LOANIME/1.0 (https://loanime.pages.dev)'},body:JSON.stringify({query,variables})});
   const raw=await response.text();
   if(response.status===429||response.status===403){blockedStatus=response.status;blockedUntil=Date.now()+(response.status===403?120000:20000);return json({errors:[{message:response.status===403?'AniList denied this request (403).':'AniList rate limit reached (429).'}],upstreamStatus:response.status,cooldownMs:blockedUntil-Date.now()},503,{'Retry-After':String(response.status===403?120:20)})}
