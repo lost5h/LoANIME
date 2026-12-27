@@ -5,7 +5,7 @@ const app=document.querySelector('#app');if(!app)return;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const arDate=v=>v?new Date(v+'T00:00:00').toLocaleDateString('ar-IQ',{year:'numeric',month:'long',day:'numeric'}):'غير متوفر';
 const statusNames={Returning:'مستمر',Ended:'منتهٍ',Canceled:'ملغى',Canceled:'ملغى',ongoing:'مستمر',completed:'مكتمل',hiatus:'متوقف',cancelled:'ملغى',releasing:'يُنشر حالياً',finished:'مكتمل'};
-const css='<style>
+const css=`<style>
 .external-detail{max-width:1180px;margin:0 auto;padding:24px 0 60px;overflow:hidden}
 .external-hero{display:grid;grid-template-columns:minmax(190px,270px) minmax(0,1fr);align-items:start;gap:clamp(18px,3vw,32px);padding:20px;margin:12px 0 24px;border:1px solid rgba(105,217,255,.2);border-radius:22px;background:radial-gradient(ellipse at 100% 0%,rgba(25,131,177,.17),transparent 48%),linear-gradient(145deg,#10253b,#091725 78%);box-shadow:0 18px 45px #0004}
 .external-poster{display:block;width:100%;max-height:420px;object-fit:cover;object-position:center;border:1px solid #28516a;border-radius:15px;background:#0b1a28}
@@ -35,7 +35,7 @@ const css='<style>
 @media(max-width:760px){.external-hero{grid-template-columns:minmax(130px,190px) minmax(0,1fr);gap:15px;padding:15px}.external-poster{max-height:300px}.external-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.external-hero{grid-template-columns:1fr}.external-poster{width:min(68%,230px);max-height:330px;margin:0 auto}.external-stats,.external-release-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.external-cast-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.external-stat{min-height:78px;padding:11px}.external-section{padding:15px;border-radius:15px}}
 @media(max-width:350px){.external-stats,.external-release-grid,.external-cast-grid{grid-template-columns:1fr}}
-</style>'
+</style>`
 function fail(msg){app.innerHTML=css+'<div class="external-error"><h1>تعذر تحميل تفاصيل العمل</h1><p>'+esc(msg)+'</p><button id="retryExternal">إعادة المحاولة</button></div>';document.querySelector('#retryExternal').onclick=load}
 async function load(){app.innerHTML=css+'<div class="missing">جارٍ تحميل تفاصيل العمل من المصدر…</div>';try{
  let data,heading,poster,genres=[],facts=[],sections='',sourceUrl='';
