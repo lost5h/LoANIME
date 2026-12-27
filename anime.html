@@ -18,9 +18,9 @@ async function getSeasonRelations(id){
   for(let attempt=0;attempt<4;attempt++){
    try{
     const response=await fetch('/api/anilist',{method:'POST',headers,body:JSON.stringify({query:q,variables:{id:Number(mediaId)}})});
-    if(response.status===429){await new Promise(resolve=>setTimeout(resolve,900*(attempt+1)));continue}
-    if(!response.ok)throw Error('AniList HTTP '+response.status);
-    const payload=await response.json();
+    const payload=await response.json().catch(()=>({}));
+    if(response.status===429||response.status===502||response.status===503){lastError=Error(payload.errors?.[0]?.message||'AniList HTTP '+response.status);if(attempt<3){await new Promise(resolve=>setTimeout(resolve,900*(attempt+1)));continue}}
+    if(!response.ok)throw Error((payload.errors?.[0]?.message||'AniList HTTP '+response.status)+(payload.errors?.[0]?.detail?' — '+payload.errors[0].detail:''));
     if(payload.errors?.length)throw Error(payload.errors.map(x=>x.message).join('، '));
     return payload.data?.Media||null;
    }catch(error){lastError=error;if(attempt<3)await new Promise(resolve=>setTimeout(resolve,400*(attempt+1)))}
