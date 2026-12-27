@@ -2,7 +2,6 @@
 'use strict';
 const $ = (s) => document.querySelector(s);
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const API = '/api/anilist';
 let slideIndex = 0, slideTimer = null, slideCount = 0;
 
 function currentSeason() {
