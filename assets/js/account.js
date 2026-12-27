@@ -100,7 +100,7 @@ function showAccount(user) {
     $("#accountPublicHero").innerHTML = '<div class="account-public-empty">تعذر تحميل ملفك العام. حاول تحديث الصفحة.</div>';
   });
 }
-async function loadAccountPublicProfile(user) {
+async function loadAccountPublicProfile(user,preserveCoverPreview=false) {
   await import("./cloud-library.js");
   const cloud = window.LOANIME_CLOUD;
   await cloud.ready;
@@ -190,7 +190,7 @@ async function loadMemberProfile(user) {
   $("#profileBio").value = profile.bio || "";
   $("#libraryPublicToggle").checked = profile.library_public !== false;
   $("#progressPublicToggle").checked = profile.progress_public !== false;
-  mountCoverMedia($("#accountCover"),profile.cover_url||"");
+  if(!preserveCoverPreview) mountCoverMedia($("#accountCover"),profile.cover_url||"");
   $("#coverFileName").textContent = profile.cover_url ? "يوجد غلاف محفوظ" : "لم يتم اختيار غلاف جديد";
   const fileInput = $("#profileAvatarFile");
   if (fileInput) fileInput.value = "";
@@ -422,11 +422,15 @@ $("#saveProfile").addEventListener("click", async () => {
     }
     await supabase.auth.updateUser({ data: { display_name } });
     $("#profileName").textContent = display_name;
-    mountCoverMedia($("#accountCover"),cover_url,!!coverFile&&coverFile.type.startsWith("video/"));
+    // Keep the already-playing local preview in place after save. Replacing it immediately
+    // with the remote Storage URL can make Safari briefly show an empty cover while it
+    // reconnects to the uploaded video.
+    if(!coverFile) mountCoverMedia($("#accountCover"),cover_url);
     if(coverFileInput)coverFileInput.value="";
     $("#coverFileName").textContent=cover_url?"تم حفظ الغلاف":"لم يتم اختيار غلاف جديد";
-    if(selectedCoverPreviewUrl){URL.revokeObjectURL(selectedCoverPreviewUrl);selectedCoverPreviewUrl="";}
-    loadAccountPublicProfile(user).catch(error => console.warn("Public profile refresh failed:", error));
+    // Do not revoke selectedCoverPreviewUrl here: the visible video may still be using it.
+    // It is released when another cover is selected or the page is closed.
+    loadAccountPublicProfile(user,!!coverFile).catch(error => console.warn("Public profile refresh failed:", error));
     if (avatar_url && /^https:\/\//i.test(avatar_url)) {
       const safeAvatarUrl = escapeHTML(avatar_url);
       $("#avatar").innerHTML = '<img src="' + safeAvatarUrl + '" alt="">';
