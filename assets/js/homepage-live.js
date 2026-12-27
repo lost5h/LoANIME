@@ -78,15 +78,25 @@ function buildSlides(animeItems,movieItems,tvItems) {
  pool.forEach((entry,index)=>{
   const item=entry.x,isAnime=entry.kind==='anime',isMovie=entry.kind==='movie';
   const title=isAnime?(item.title?.english||item.title?.romaji||item.title?.native):(item.title||item.name||'عمل جديد');
-  const banner=isAnime?(item.bannerImage||''):(item.backdrop_path?'https://image.tmdb.org/t/p/original'+item.backdrop_path:'');
-  const poster=isAnime?(item.coverImage?.extraLarge||item.coverImage?.large||''):(item.poster_path?'https://image.tmdb.org/t/p/w780'+item.poster_path:'');
+  const backdrop=isAnime?(item.bannerImage||item.coverImage?.extraLarge||item.coverImage?.large||''):(item.backdrop_path?'https://image.tmdb.org/t/p/original'+item.backdrop_path:(item.poster_path?'https://image.tmdb.org/t/p/w780'+item.poster_path:''));
   const href=isAnime?'anime.html?kitsu='+item.id:'work.html?type=cinema&media='+(isMovie?'movie':'tv')+'&id='+encodeURIComponent(item.id);
   const type=isAnime?'أنمي':isMovie?'فيلم':'مسلسل';
-  const description=isAnime?[item.seasonYear,item.format,item.episodes?item.episodes+' حلقة':''].filter(Boolean).join(' · '):(item.overview||'');
+  const meta=isAnime?[item.seasonYear,item.format,item.episodes?item.episodes+' حلقة':''].filter(Boolean).join(' • '):[(item.release_date||item.first_air_date||'').slice(0,4),item.vote_average?'★ '+Number(item.vote_average).toFixed(1):''].filter(Boolean).join(' • ');
+  const description=isAnime?(item.synopsis||item.description||'اكتشف تفاصيل هذا العمل وانضم إلى عالمه.'):(item.overview||'اكتشف تفاصيل هذا العمل وانضم إلى عالمه.');
   const slide=document.createElement('article');
-  slide.className='slide'+(index===0?' active':'')+(banner?' has-banner':'');
-  const mediaMarkup=(banner?'<img class="slide-art-blur" src="'+esc(banner)+'" alt="" loading="eager"><img class="slide-backdrop" src="'+esc(banner)+'" alt="" loading="eager">':'')+(poster?'<img class="slide-artwork" src="'+esc(poster)+'" alt="غلاف '+esc(title)+'" loading="eager">':'');
-  slide.innerHTML=mediaMarkup+'<div class="slide-copy"><span class="eyebrow">✦ '+type+' · LOANIME SPOTLIGHT</span><h1>'+esc(title)+'</h1><p>'+esc(description||'اكتشف تفاصيل هذا العمل وانضم إلى عالمه.')+'</p><div class="actions"><a class="primary" href="'+esc(href)+'">اكتشف العمل ←</a><a class="secondary" href="'+(isAnime?'category.html?type=anime':'category.html?type=cinema')+'">تصفح المزيد</a></div></div>';
+  slide.className='slide aurora-slide'+(index===0?' active':'');
+  const visual=backdrop?'<img class="aurora-bg" src="'+esc(backdrop)+'" alt="" loading="'+(index===0?'eager':'lazy')+'">':'';
+  slide.innerHTML=visual+
+   '<div class="aurora-shade"></div>'+
+   '<div class="aurora-content">'+
+    '<div class="aurora-kicker"><span class="aurora-kicker-dot"></span> اختيار LOANIME <span class="aurora-kicker-sep">/</span> '+esc(type)+'</div>'+
+    '<div class="aurora-overline">اكتشف عالماً جديداً</div>'+
+    '<h1>'+esc(title)+'</h1>'+
+    (meta?'<div class="aurora-meta">'+esc(meta)+'</div>':'')+
+    '<p>'+esc(description)+'</p>'+
+    '<div class="aurora-actions"><a class="aurora-watch" href="'+esc(href)+'"><span>استكشف العمل</span><b>←</b></a><a class="aurora-browse" href="'+(isAnime?'category.html?type=anime':'category.html?type=cinema')+'">تصفح القسم</a></div>'+
+   '</div>'+
+   '<div class="aurora-index"><span>0'+(index+1)+'</span><i></i><small>0'+pool.length+'</small></div>';
   hero.insertBefore(slide,$('#heroControls'));
  });
  slideCount=pool.length;
@@ -94,7 +104,7 @@ function buildSlides(animeItems,movieItems,tvItems) {
   $('#heroControls').hidden=false;
   showSlide();
   clearInterval(slideTimer);
-  slideTimer=setInterval(()=>{slideIndex=(slideIndex+1)%slideCount;showSlide();},6500);
+  slideTimer=setInterval(()=>{slideIndex=(slideIndex+1)%slideCount;showSlide();},7000);
  } else {
   $('#heroLoading').textContent='تعذر تحميل العروض حالياً.';
  }
