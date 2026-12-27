@@ -13,12 +13,17 @@ export async function onRequestGet({request}){
  }
  if(mode!=='search')return json({error:'Invalid Comick request'},400);
  const sort=sortRaw==='createdAt'?'created_at':sortRaw==='updatedAt'?'uploaded':sortRaw==='followedCount'?'user_follow_count':'view';
- const params=new URLSearchParams({type:'comic',page:String(page),limit:String(limit),sort,tachiyomi:'true',t:'true',showall:'true',content_rating:'safe'});
- if(origin==='ko')params.append('country[]','kr');else if(origin==='zh')params.append('country[]','cn');else{params.append('country[]','kr');params.append('country[]','cn');}
+ const params=new URLSearchParams({type:'comic',page:String(page),limit:String(limit),sort,tachiyomi:'true',showall:'true'});
  if(query)params.set('q',query);
  try{
-  const response=await fetch(BASE+'/v1.0/search/?'+params.toString(),{headers:{Accept:'application/json','User-Agent':'LOANIME/2.0'}});
-  const raw=await response.text();let payload;try{payload=raw?JSON.parse(raw):{}}catch{payload={message:raw.slice(0,200)}}
+  let response=await fetch(BASE+'/v1.0/search/?'+params.toString(),{headers:{Accept:'application/json','User-Agent':'LOANIME/2.0'}});
+  let raw=await response.text(),payload;try{payload=raw?JSON.parse(raw):{}}catch{payload={message:raw.slice(0,200)}}
+  if(!response.ok&&response.status>=400&&response.status<500){
+   const fallback=new URLSearchParams({type:'comic',page:String(page),limit:String(limit),sort:'view',showall:'true',tachiyomi:'true'});
+   if(query)fallback.set('q',query);
+   response=await fetch(BASE+'/v1.0/search/?'+fallback.toString(),{headers:{Accept:'application/json','User-Agent':'LOANIME/2.0'}});
+   raw=await response.text();try{payload=raw?JSON.parse(raw):{}}catch{payload={message:raw.slice(0,200)}}
+  }
   if(!response.ok)return json({error:'Comick upstream HTTP '+response.status,message:payload.message||payload.error||'Catalog search unavailable'},502);
   const rawRows=Array.isArray(payload)?payload:(Array.isArray(payload.data)?payload.data:Array.isArray(payload.results)?payload.results:Array.isArray(payload.comics)?payload.comics:[]);
   const all=rawRows.map(x=>x?.comic||x).filter(Boolean);
