@@ -38,7 +38,7 @@ function renderAnimeInsights(meta){
  const date=meta.startDate?.year?[meta.startDate.year,meta.startDate.month,meta.startDate.day].filter(Boolean).join('/'):meta.seasonYear||'غير متوفر';
  const studios=(meta.studios?.nodes||[]).filter(x=>x.isAnimationStudio).map(x=>x.name);
  const ranking=(meta.rankings||[]).filter(x=>x.rank).slice(0,3).map(x=>'#'+x.rank+' '+(x.context||'تصنيف AniList'));
- const stats=[['تقييم AniList',meta.averageScore?(meta.averageScore/10).toFixed(1)+'/10':'غير متوفر'],['التقييم المتوسط',meta.meanScore?(meta.meanScore/10).toFixed(1)+'/10':'غير متوفر'],['الشعبية',Number(meta.popularity||0).toLocaleString('ar-IQ')],['المفضلة',Number(meta.favourites||0).toLocaleString('ar-IQ')],['الحلقات',meta.episodes||'غير محدد'],['مدة الحلقة',meta.duration?meta.duration+' دقيقة':'غير محددة']]];
+ const stats=[['تقييم AniList',meta.averageScore?(meta.averageScore/10).toFixed(1)+'/10':'غير متوفر'],['التقييم المتوسط',meta.meanScore?(meta.meanScore/10).toFixed(1)+'/10':'غير متوفر'],['الشعبية',Number(meta.popularity||0).toLocaleString('ar-IQ')],['المفضلة',Number(meta.favourites||0).toLocaleString('ar-IQ')],['الحلقات',meta.episodes||'غير محدد'],['مدة الحلقة',meta.duration?meta.duration+' دقيقة':'غير محددة']];
  const rows=[['التصنيف',fmt],['الحالة',status],['الموسم',season||'غير محدد'],['تاريخ العرض',date],['بلد الإنتاج',meta.countryOfOrigin||'غير محدد'],['المصدر الأصلي',meta.source||'غير محدد'],['استوديو التحريك',studios.join('، ')||'غير متوفر']];
  const escv=esc;
  const section=document.createElement('section');section.id='animeInsights';section.className='anime-insights';
