@@ -8,7 +8,7 @@ function normalize(resource,included=[]){
  const ani=mappings.find(x=>x.externalSite==='anilist/anime')?.externalId||'';
  const cats=included.filter(x=>x.type==='categories'&&x.attributes).map(x=>x.attributes.title||x.attributes.slug).filter(Boolean);
  const score=Number(a.averageRating||0);
- return {id,idMal:mal,legacyId:ani?('anilist-'+ani):'',title:pickTitle(a),description:a.description||a.synopsis||'',coverImage:{extraLarge:a.posterImage?.large||a.posterImage?.original||'',large:a.posterImage?.medium||a.posterImage?.large||''},bannerImage:a.coverImage?.large||'',averageScore:Number.isFinite(score)?score:0,popularity:Number(a.userCount||0),seasonYear:Number((a.startDate||'').slice(0,4))||null,format:String(a.subtype||'').toUpperCase(),episodes:Number(a.episodeCount||0),status:a.status==='current'?'RELEASING':a.status==='upcoming'?'NOT_YET_RELEASED':a.status==='finished'?'FINISHED':a.status||'',startDate:a.startDate||null,endDate:a.endDate||null,ageRating:a.ageRating||'',genres:cats,slug:a.slug||''};
+ return {id,idMal:mal,legacyId:ani?('anilist-'+ani):'',title:pickTitle(a),description:a.description||a.synopsis||'',coverImage:{extraLarge:a.posterImage?.large||a.posterImage?.original||'',large:a.posterImage?.medium||a.posterImage?.large||''},bannerImage:a.coverImage?.large||'',averageScore:Number.isFinite(score)?score:0,popularity:Number(a.userCount||0),seasonYear:Number((a.startDate||'').slice(0,4))||null,season:String(a.season||'').toUpperCase(),format:String(a.subtype||'').toUpperCase(),episodes:Number(a.episodeCount||0),duration:Number(a.episodeLength||0),favourites:Number(a.favoritesCount||0),status:a.status==='current'?'RELEASING':a.status==='upcoming'?'NOT_YET_RELEASED':a.status==='finished'?'FINISHED':a.status||'',startDate:a.startDate||null,endDate:a.endDate||null,ageRating:a.ageRating||'',genres:cats,slug:a.slug||''};
 }
 async function upstream(path,signal){
  const response=await fetch(BASE+path,{headers:{Accept:'application/vnd.api+json','Content-Type':'application/vnd.api+json','User-Agent':'LOANIME/2.0'},signal});
@@ -32,7 +32,7 @@ export async function onRequestGet({request}){
    const itemRef=(payload.data||[]).map(x=>x.relationships?.item?.data).find(Boolean);
    const item=itemRef?included.find(x=>x.type==='anime'&&String(x.id)===String(itemRef.id)):null;
    if(!item)return json({data:null},404);
-   const all=await upstream('/anime/'+encodeURIComponent(item.id)+'?include=mappings,categories,mediaRelationships.destination');
+   const all=await upstream('/anime/'+encodeURIComponent(item.id)+'?include=mappings,categories,mediaRelationships.source,mediaRelationships.destination');
    return json({data:normalize(all.data,all.included||[]),mappings:(all.included||[]).filter(x=>x.type==='mappings').map(x=>x.attributes||{}),relations:[]});
   }
   if(mode==='details'||mode==='relations'){
