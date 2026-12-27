@@ -484,7 +484,7 @@ async function getCollections(){
  await requireReady();if(!user)return localCollections();
  const {data,error}=await client.from("user_collections").select("id,user_id,name,description,cover_url,is_public,created_at,updated_at").eq("user_id",user.id).order("updated_at",{ascending:false}).limit(100);
  if(error)throw error;const ids=(data||[]).map(x=>x.id);let items=[];
- if(ids.length){const result=await client.from("user_collection_items").select("id,collection_id,work_id,created_at").in("collection_id",ids).order("created_at",{ascending:false});if(result.error)throw result.error;items=result.data||[];}
+ if(ids.length){const result=await client.from("user_collection_items").select("id,collection_id,work_id,work_data,created_at").in("collection_id",ids).order("created_at",{ascending:false});if(result.error)throw result.error;items=result.data||[];}
  return (data||[]).map(row=>({...row,items:items.filter(item=>item.collection_id===row.id)}));
 }
 async function getPublicCollections(profileId){
@@ -511,11 +511,12 @@ async function updateCollection(id,values={}){
  if(error)throw error;emit();return data;
 }
 async function deleteCollection(id){await requireReady();if(!user)throw new Error("سجّل الدخول أولاً.");const {error}=await client.from("user_collections").delete().eq("id",id).eq("user_id",user.id);if(error)throw error;emit();return true;}
-async function addToCollection(collectionId,workId){
+async function addToCollection(collectionId,workId,workData={}){
  await requireReady();if(!user)throw new Error("سجّل الدخول لإضافة الأعمال إلى مجموعاتك.");const id=String(workId||"").trim();if(!id)throw new Error("معرّف العمل غير صحيح.");
  const {data:owner,error:ownerError}=await client.from("user_collections").select("id").eq("id",collectionId).eq("user_id",user.id).maybeSingle();
  if(ownerError)throw ownerError;if(!owner)throw new Error("هذه المجموعة غير متاحة لحسابك.");
- const {error}=await client.from("user_collection_items").upsert({collection_id:collectionId,work_id:id},{onConflict:"collection_id,work_id",ignoreDuplicates:true});if(error)throw error;
+ const metadata={title:String(workData.title||"").slice(0,180),titleAr:String(workData.titleAr||workData.title||"").slice(0,180),image:/^https?:\/\//i.test(String(workData.image||""))?String(workData.image).slice(0,700):"",type:String(workData.type||"").slice(0,30),kitsuId:String(workData.kitsuId||"").slice(0,30),anilistId:String(workData.anilistId||"").slice(0,30),url:String(workData.url||"").slice(0,300)};
+ const {error}=await client.from("user_collection_items").upsert({collection_id:collectionId,work_id:id,work_data:metadata},{onConflict:"collection_id,work_id"});if(error)throw error;
  await client.from("user_collections").update({updated_at:new Date().toISOString()}).eq("id",collectionId).eq("user_id",user.id);emit();return true;
 }
 async function removeFromCollection(collectionId,workId){
