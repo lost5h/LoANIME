@@ -176,7 +176,7 @@ async function loadAccountPublicProfile(user,preserveCoverPreview=false) {
     return '<article class="account-public-progress-row">'+(work.image?'<img src="'+escapeHTML(work.image)+'" alt="">':'<div class="account-public-placeholder">LO</div>')+'<div><b><a href="'+url+'">'+escapeHTML(work.titleAr||work.title||row.work_id)+'</a></b><small>'+escapeHTML(labels[row.status]||row.status)+' · '+value+' '+unit+(total?' من '+total:'')+'</small><div class="account-public-meter"><i style="width:'+percent+'%"></i></div></div></article>';
   }).join("") : '<p class="account-public-empty">لم تسجل تقدماً في المشاهدة أو القراءة بعد.</p>';
 }
-async function loadMemberProfile(user) {
+async function loadMemberProfile(user,preserveCoverPreview=false) {
   if (!supabase || !user) return;
   let { data, error } = await supabase.from("profiles")
     .select("display_name,bio,avatar_url,cover_url,favorite_work_ids,library_public,progress_public,role").eq("id", user.id).maybeSingle();
