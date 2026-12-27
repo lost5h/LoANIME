@@ -12,58 +12,38 @@ function mountCoverMedia(container,url,videoHint=false){
   container.querySelectorAll(':scope > .account-cover-video').forEach(node=>node.remove());
   container.style.backgroundImage='';
   if(!url)return;
-  if(videoHint||isVideoCover(url)){
+  const mediaUrl=String(url);
+  const videoFile=videoHint||/\.(mp4|webm)(?:$|[?#])/i.test(mediaUrl.split('/').pop()||'');
+  if(videoFile){
     const video=document.createElement('video');
     video.className='account-cover-video';
-    video.src=url;
-    video.muted=true;
-    video.defaultMuted=true;
-    video.autoplay=false;
-    video.playsInline=true;
-    video.setAttribute('playsinline','');
-    video.setAttribute('muted','');
-    // Metadata must load before duration can be checked; 'none' prevented
-    // loadedmetadata from firing until after play(), creating a deadlock.
-    video.preload='metadata';
-    video.loop=false;
-    let observer=null;
-    const start=()=>{
-      if(!video.isConnected||document.hidden||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
-      const play=video.play();
-      if(play?.catch)play.catch(()=>{});
+    video.muted=true;video.defaultMuted=true;video.autoplay=true;video.loop=false;
+    video.playsInline=true;video.setAttribute('playsinline','');video.setAttribute('webkit-playsinline','');video.setAttribute('muted','');
+    video.preload='auto';video.disablePictureInPicture=true;
+    let observer=null,visible=true;
+    const play=()=>{
+      if(!video.isConnected||!visible||document.hidden||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
+      // Calling play() starts the media fetch on Safari; waiting for loadedmetadata first can stall.
+      const attempt=video.play();if(attempt?.catch)attempt.catch(()=>{});
     };
-    video.addEventListener('loadedmetadata',()=>{
-      if(Number.isFinite(video.duration)&&video.duration<=5.05)video.loop=true;
-      start();
-    },{once:true});
+    video.addEventListener('loadedmetadata',()=>{if(Number.isFinite(video.duration)&&video.duration>0&&video.duration<=5.05)video.loop=true;});
     video.addEventListener('timeupdate',()=>{
-      if(!video.loop&&video.currentTime>=5){
-        video.pause();
-        try{video.currentTime=0;}catch{}
-        start();
-      }
+      if(!video.loop&&video.currentTime>=5){video.pause();try{video.currentTime=0;}catch{}play();}
     });
-    video.addEventListener('error',()=>{
-      video.remove();
-      container.classList.add('cover-media-error');
-      observer?.disconnect();
-    });
+    video.addEventListener('ended',()=>{try{video.currentTime=0;}catch{}play();});
+    video.addEventListener('error',()=>{container.classList.add('cover-media-error');observer?.disconnect();});
+    video.src=mediaUrl;
     container.prepend(video);
     if('IntersectionObserver' in window){
-      observer=new IntersectionObserver(entries=>{
-        for(const entry of entries){
-          if(entry.isIntersecting)start();
-          else video.pause();
-        }
-      },{threshold:.05});
+      observer=new IntersectionObserver(entries=>entries.forEach(entry=>{visible=entry.isIntersecting;if(visible)play();else video.pause();}),{threshold:0.01});
       observer.observe(container);
-    }else start();
-    document.addEventListener('visibilitychange',()=>{
-      if(document.hidden)video.pause();
-      else if(container.getBoundingClientRect().bottom>0&&container.getBoundingClientRect().top<innerHeight)start();
-    });
-  }else if(/^(https:\/\/|blob:)/i.test(url)){
-    container.style.backgroundImage='linear-gradient(90deg,#08071188,#08071122),url("'+String(url).replace(/["\\]/g,'')+'")';
+    }else play();
+    // Also retry after the account view becomes visible again (SPA/tab navigation).
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)video.pause();else play();});
+    window.addEventListener('pageshow',play);
+    requestAnimationFrame(()=>{if(container.getBoundingClientRect().width&&container.getBoundingClientRect().height)play();});
+  }else if(/^(https:\/\/|blob:)/i.test(mediaUrl)){
+    container.style.backgroundImage='linear-gradient(90deg,#08071188,#08071122),url("'+mediaUrl.replace(/["\\]/g,'')+'")';
   }
 }
 
