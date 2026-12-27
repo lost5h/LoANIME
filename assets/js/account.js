@@ -6,6 +6,27 @@ const configured = config.url && config.anonKey &&
   !config.anonKey.includes("YOUR_SUPABASE");
 const $ = (selector) => document.querySelector(selector);
 const escapeHTML = value => String(value ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/\x27/g,"&#39;");
+function isVideoCover(url){return /\.(mp4|webm)(?:[?#]|$)/i.test(String(url||''));}
+function mountCoverMedia(container,url){
+  if(!container)return;
+  container.querySelectorAll(':scope > .account-cover-video').forEach(node=>node.remove());
+  container.style.backgroundImage='';
+  if(!url)return;
+  if(isVideoCover(url)){
+    const video=document.createElement('video');video.className='account-cover-video';video.src=url;video.muted=true;video.defaultMuted=true;video.autoplay=true;video.playsInline=true;video.setAttribute('playsinline','');video.setAttribute('muted','');video.preload='none';video.loop=false;
+    let observer=null;
+    const start=()=>{if(!video.isConnected)return;const play=video.play();if(play?.catch)play.catch(()=>{});};
+    video.addEventListener('loadedmetadata',()=>{if(Number.isFinite(video.duration)&&video.duration<=5.05)video.loop=true;start();},{once:true});
+    video.addEventListener('timeupdate',()=>{if(!video.loop&&video.currentTime>=5){video.currentTime=0;start();}});
+    container.prepend(video);
+    if('IntersectionObserver' in window){observer=new IntersectionObserver(entries=>{for(const entry of entries){if(entry.isIntersecting)start();else video.pause();}},{threshold:.05});observer.observe(container);}
+    else start();
+    video.addEventListener('error',()=>{video.remove();container.classList.add('cover-media-error');});
+  }else if(/^https:\/\//i.test(url)){
+    container.style.backgroundImage='linear-gradient(90deg,#08071188,#08071122),url("'+String(url).replace(/["\\]/g,'')+'")';
+  }
+}
+
 const form = $("#authForm");
 const message = $("#formMessage");
 const authLayout = $("#authLayout");
@@ -94,13 +115,15 @@ async function loadAccountPublicProfile(user) {
   };
   const workUrl=(id,work)=>String(id).startsWith("anilist-")&&["manga","manhwa","manhua"].includes(String(work?.type||"").toLowerCase())?"work.html?type=manhwa&id="+encodeURIComponent(String(id).slice(7)):String(id).startsWith("anilist-")?"anime.html?anilist="+encodeURIComponent(String(id).slice(7)):"work.html?id="+encodeURIComponent(id);
   const name = profile.display_name || user.user_metadata?.display_name || "عضو LOANIME";
-  $("#accountCover").style.backgroundImage = profile.cover_url ? 'linear-gradient(90deg,#08071188,#08071122),url("'+escapeHTML(profile.cover_url)+'")' : "";
+  mountCoverMedia($("#accountCover"),profile.cover_url||"");
+  const publicHero=$("#accountPublicHero");publicHero.style.backgroundImage=profile.cover_url&&!isVideoCover(profile.cover_url)?'linear-gradient(90deg,#08071188,#08071122),url("'+escapeHTML(profile.cover_url)+'")':"";
   $("#libraryPublicToggle").checked = profile.library_public !== false;
   $("#progressPublicToggle").checked = profile.progress_public !== false;
   const avatar = profile.avatar_url && /^https:\/\//i.test(profile.avatar_url)
     ? '<img src="'+escapeHTML(profile.avatar_url)+'" alt="">'
     : escapeHTML(Array.from(name)[0] || "L");
   $("#accountPublicHero").innerHTML = '<div class="account-public-avatar">'+avatar+'</div><div class="account-public-identity"><h3>'+escapeHTML(name)+'</h3><p>'+escapeHTML(profile.bio || "لم يضف نبذة شخصية بعد.")+'</p><small>عضو منذ '+new Date(profile.created_at || user.created_at || Date.now()).toLocaleDateString("ar-IQ",{year:"numeric",month:"long"})+'</small></div>';
+  if(isVideoCover(profile.cover_url))mountCoverMedia($("#accountPublicHero"),profile.cover_url);
   const progress = activity.progress || [];
   const anime = progress.filter(row => info(row.work_id).type === "anime");
   const manga = progress.filter(row => ["manga","MANGA"].includes(info(row.work_id).type));
@@ -145,7 +168,7 @@ async function loadMemberProfile(user) {
   $("#profileBio").value = profile.bio || "";
   $("#libraryPublicToggle").checked = profile.library_public !== false;
   $("#progressPublicToggle").checked = profile.progress_public !== false;
-  $("#accountCover").style.backgroundImage = profile.cover_url ? 'linear-gradient(90deg,#08071188,#08071122),url("'+escapeHTML(profile.cover_url)+'")' : "";
+  mountCoverMedia($("#accountCover"),profile.cover_url||"");
   $("#coverFileName").textContent = profile.cover_url ? "يوجد غلاف محفوظ" : "لم يتم اختيار غلاف جديد";
   const fileInput = $("#profileAvatarFile");
   if (fileInput) fileInput.value = "";
@@ -289,13 +312,13 @@ coverFileInput?.addEventListener("change",()=>{
   const name=$("#coverFileName");
   if(selectedCoverPreviewUrl){URL.revokeObjectURL(selectedCoverPreviewUrl);selectedCoverPreviewUrl="";}
   if(!file){name.textContent="لم يتم اختيار غلاف جديد";return;}
-  if(!["image/png","image/jpeg","image/webp"].includes(file.type)||file.size>5*1024*1024){
-    coverFileInput.value="";name.textContent="صيغة أو حجم الصورة غير مدعوم";
-    $("#profileSaveMessage").textContent="اختر غلاف PNG أو JPG أو WEBP بحجم لا يتجاوز 5 ميغابايت.";return;
+  if(!["image/png","image/jpeg","image/webp","video/mp4","video/webm"].includes(file.type)||file.size>(file.type.startsWith("video/")?10:5)*1024*1024){
+    coverFileInput.value="";name.textContent="صيغة أو حجم الملف غير مدعوم";
+    $("#profileSaveMessage").textContent="الصورة حتى 5 ميغابايت، والفيديو MP4 أو WebM حتى 10 ميغابايت.";return;
   }
   selectedCoverPreviewUrl=URL.createObjectURL(file);
-  $("#accountCover").style.backgroundImage='linear-gradient(90deg,#08071155,#08071111),url("'+selectedCoverPreviewUrl+'")';
-  name.textContent=file.name+" · معاينة الغلاف";
+  mountCoverMedia($("#accountCover"),selectedCoverPreviewUrl);
+  name.textContent=file.name+(file.type.startsWith("video/")?" · معاينة فيديو (أول 5 ثوانٍ)":" · معاينة الغلاف");
 });
 let selectedCoverPreviewUrl="";
 const avatarPreviewWrap = $("#avatarPreviewWrap");
@@ -354,11 +377,12 @@ $("#saveProfile").addEventListener("click", async () => {
       avatar_url = publicUrlData.publicUrl;
     }
     if(coverFile&&profileSchemaReady){
-      if(!["image/png","image/jpeg","image/webp"].includes(coverFile.type)||coverFile.size>5*1024*1024)throw new Error("اختر غلاف PNG أو JPG أو WEBP بحجم لا يتجاوز 5 ميغابايت.");
-      const ext=({"image/png":"png","image/jpeg":"jpg","image/webp":"webp"})[coverFile.type],path=user.id+"/cover-"+Date.now()+"."+ext;
-      const {error:coverError}=await supabase.storage.from("avatars").upload(path,coverFile,{cacheControl:"3600",upsert:true,contentType:coverFile.type});
+      const allowed=["image/png","image/jpeg","image/webp","video/mp4","video/webm"];
+      if(!allowed.includes(coverFile.type)||coverFile.size>(coverFile.type.startsWith("video/")?10:5)*1024*1024)throw new Error("الصورة حتى 5 ميغابايت، والفيديو MP4 أو WebM حتى 10 ميغابايت.");
+      const ext=({"image/png":"png","image/jpeg":"jpg","image/webp":"webp","video/mp4":"mp4","video/webm":"webm"})[coverFile.type],path=user.id+"/cover-"+Date.now()+"."+ext;
+      const {error:coverError}=await supabase.storage.from("profile-covers").upload(path,coverFile,{cacheControl:"3600",upsert:true,contentType:coverFile.type});
       if(coverError)throw coverError;
-      cover_url=supabase.storage.from("avatars").getPublicUrl(path).data.publicUrl;
+      cover_url=supabase.storage.from("profile-covers").getPublicUrl(path).data.publicUrl;
     }
     const profilePayload={display_name,bio,avatar_url,updated_at:new Date().toISOString()};
     if(profileSchemaReady)Object.assign(profilePayload,{cover_url,favorite_work_ids,library_public:$("#libraryPublicToggle").checked,progress_public:$("#progressPublicToggle").checked});
@@ -366,7 +390,7 @@ $("#saveProfile").addEventListener("click", async () => {
     if (error) throw error;
     await supabase.auth.updateUser({ data: { display_name } });
     $("#profileName").textContent = display_name;
-    $("#accountCover").style.backgroundImage = cover_url ? 'linear-gradient(90deg,#08071188,#08071122),url("'+escapeHTML(cover_url)+'")' : "";
+    mountCoverMedia($("#accountCover"),cover_url);
     if(coverFileInput)coverFileInput.value="";
     $("#coverFileName").textContent=cover_url?"تم حفظ الغلاف":"لم يتم اختيار غلاف جديد";
     if(selectedCoverPreviewUrl){URL.revokeObjectURL(selectedCoverPreviewUrl);selectedCoverPreviewUrl="";}
