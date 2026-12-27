@@ -19,7 +19,7 @@ function mountCoverMedia(container,url,videoHint=false){
     video.addEventListener('loadedmetadata',()=>{if(Number.isFinite(video.duration)&&video.duration<=5.05)video.loop=true;start();},{once:true});
     video.addEventListener('timeupdate',()=>{if(!video.loop&&video.currentTime>=5){video.currentTime=0;start();}});
     container.prepend(video);
-    if('IntersectionObserver' in window){observer=new IntersectionObserver(entries=>{for(const entry of entries){if(entry.isIntersecting)start();else video.pause();}},{threshold:.05});observer.observe(container);}
+    if('IntersectionObserver' in window){const observer=new IntersectionObserver(entries=>{for(const entry of entries){if(entry.isIntersecting)start();else video.pause();}},{threshold:.05});observer.observe(container);}
     else start();
     video.addEventListener('error',()=>{video.remove();container.classList.add('cover-media-error');});
   }else if(/^(https:\/\/|blob:)/i.test(url)){
