@@ -153,31 +153,47 @@ try{
  $('#animeHero').innerHTML='<img class="poster" src="'+esc(poster)+'" alt=""><div><div class="en">'+esc(meta.title?.native||meta.title?.romaji||title.nativeTitle||title.title)+'</div><h1>'+esc(displayTitle)+'</h1><div class="tags">'+(meta.genres||[]).map(g=>'<span>'+esc(g)+'</span>').join('')+'</div><p class="synopsis">'+esc(synopsis)+'</p><p class="muted">'+esc([meta.seasonYear,meta.format,meta.status,meta.episodes?(meta.episodes+' حلقة'):'',meta.averageScore?'التقييم '+(meta.averageScore/10).toFixed(1):''].filter(Boolean).join(' · '))+'</p><div class="actions"></div></div>';$('#animeHero').querySelector('.actions').insertAdjacentHTML('afterbegin','<button class="btn primary" id="animeSaveWork" type="button">♡ أضف إلى قائمتي</button><button class="btn" id="animeFavoriteWork" type="button">☆ أضف للمفضلة</button>');$('#animeHero').querySelector('.actions').insertAdjacentHTML('afterend','<div class="rating-panel"><h3>ما تقييمك لهذا العمل؟</h3><p class="muted">تقييمك الشخصي يُحفظ في حسابك عند تسجيل الدخول.</p><div class="stars" id="animeStars">'+Array.from({length:10},(_,i)=>'<button class="star" type="button" data-rate="'+(i+1)+'">'+(i+1)+'</button>').join('')+'</div><div class="rating-result" id="animeRatingResult">لم تقيّم هذا العمل بعد</div></div>');await setupSeasons(meta.id,details);await loadEpisodes(title.anilistId,title.episodes||{},'season',displayTitle);initTabs();await initWorkControls(workId,Number(meta.episodes||title.episodes?.total)||0);await initReviews(workId)}
 catch(e){$('#detailStatus').textContent='تعذر تحميل بيانات هذا العمل من Kitsu أو مزود الحلقات. '+e.message;$('#episodeStatus').textContent='قد لا يكون هذا العنوان متاحاً لدى مزود الحلقات.'}}
 async function getFillerMap(title){
- const map=new Map();if(!title)return map;
+ const result={byNumber:new Map(),byTitle:new Map(),byDate:new Map(),exactShow:false};if(!title)return result;
  try{
   const normalize=value=>String(value||'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9\u0600-\u06ff]/g,'');
   const response=await fetch('https://fillerlists.com/api/v1/shows?q='+encodeURIComponent(title));
-  if(!response.ok)return map;
+  if(!response.ok)return result;
   const payload=await response.json();
   const candidates=Array.isArray(payload)?payload:(payload.data||payload.shows||payload.results||[]);
   const wanted=normalize(title);
-  const selected=candidates.find(item=>{
+  const scored=candidates.map(item=>{
    const names=[item.name,item.title,item.slug,...(item.aliases||[])].filter(Boolean).map(normalize);
-   return names.some(name=>name===wanted||name.includes(wanted)||wanted.includes(name));
-  });
-  if(!selected?.slug)return map;
+   const exact=names.some(name=>name===wanted);
+   const related=names.some(name=>name&&wanted&& (name.includes(wanted)||wanted.includes(name)));
+   return{item,exact,related};
+  }).filter(x=>x.related).sort((x,y)=>Number(y.exact)-Number(x.exact));
+  const selected=scored[0]?.item;
+  if(!selected?.slug)return result;
+  result.exactShow=!!scored[0].exact;
   const detailResponse=await fetch('https://fillerlists.com/api/v1/shows/'+encodeURIComponent(selected.slug));
-  if(!detailResponse.ok)return map;
+  if(!detailResponse.ok)return result;
   const detail=await detailResponse.json(),show=detail.data||detail.show||detail;
   const episodes=Array.isArray(show.episodes)?show.episodes:[];
   episodes.forEach(item=>{
+   const type=String(item.type||'').toLowerCase();if(!['filler','mixed'].includes(type))return;
    const number=item.n??item.number??item.episode;
-   if(number!==undefined&&number!==null&&['filler','mixed'].includes(String(item.type||'').toLowerCase()))map.set(String(number),String(item.type).toLowerCase());
+   if(number!==undefined&&number!==null)result.byNumber.set(String(number),type);
+   const episodeTitle=normalize(item.title);if(episodeTitle)result.byTitle.set(episodeTitle,type);
+   const date=String(item.airdate||item.airDate||'').slice(0,10);if(date)result.byDate.set(date,type);
   });
  }catch(error){console.warn('LOANIME filler metadata unavailable:',error)}
- return map;
+ return result;
 }
-async function loadEpisodes(id,counts={},kind='season',displayTitle=''){$('#episodeStatus').textContent=kind==='movie'?'جارٍ جلب نسخة الفيلم المتاحة...':'جارٍ جلب الحلقات المتاحة فعلياً...';try{series=await get(API+'/series/'+encodeURIComponent(id));const eps=(series.episodeList||[]).slice().sort((a,b)=>{const an=Number(a.number??a.episode??a.episodeNumber),bn=Number(b.number??b.episode??b.episodeNumber);return (Number.isFinite(an)?an:0)-(Number.isFinite(bn)?bn:0)});if(!eps.length)throw Error('لا توجد حلقات متاحة لدى المزود حالياً.');const fillerMap=await getFillerMap(displayTitle);const playable=eps.map((ep,i)=>({ep,i,no:ep.number??ep.episode??ep.episodeNumber??i+1,sub:ep.available?.sub!==false&&safeEmbed(ep.embed?.sub)})).filter(x=>x.sub);$('#episodeGrid').innerHTML=playable.map(x=>{const label=fillerMap.get(String(x.no));return '<button class="episode" data-index="'+x.i+'" data-lang="sub">▶ الحلقة '+esc(x.no)+(label==='filler'?' <span class="episode-filler-tag">فلر</span>':label==='mixed'?' <span class="episode-mixed-tag">مختلط</span>':'')+' · ترجمة</button>'}).join('');$('#episodeGrid')._items=eps;$('#episodeStatus').textContent=(kind==='movie'?'الفيلم متاح للمشاهدة. ':'الحلقات المترجمة المتاحة: ')+playable.length+(kind==='movie'?' نسخة تشغيل':' من أصل '+(counts.total||eps.length))+' · اختر للبدء.';if(!playable.length)throw Error('لا توجد حلقات مترجمة متاحة لدى المزود حالياً.')}
+function getFillerLabel(episode,index,fillerMap){
+ const date=String(episode?.airdate||episode?.airDate||episode?.aired||episode?.releaseDate||'').slice(0,10);
+ if(date&&fillerMap.byDate.has(date))return fillerMap.byDate.get(date);
+ const normalize=value=>String(value||'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9\u0600-\u06ff]/g,'');
+ const title=normalize(episode?.title||episode?.titleEnglish||episode?.name||'');
+ if(title&&fillerMap.byTitle.has(title))return fillerMap.byTitle.get(title);
+ const number=episode?.number??episode?.episode??episode?.episodeNumber??index+1;
+ return fillerMap.exactShow?fillerMap.byNumber.get(String(number))||'': '';
+}
+async function loadEpisodes(id,counts={},kind='season',displayTitle=''){$('#episodeStatus').textContent=kind==='movie'?'جارٍ جلب نسخة الفيلم المتاحة...':'جارٍ جلب الحلقات المتاحة فعلياً...';try{series=await get(API+'/series/'+encodeURIComponent(id));const eps=(series.episodeList||[]).slice().sort((a,b)=>{const an=Number(a.number??a.episode??a.episodeNumber),bn=Number(b.number??b.episode??b.episodeNumber);return (Number.isFinite(an)?an:0)-(Number.isFinite(bn)?bn:0)});if(!eps.length)throw Error('لا توجد حلقات متاحة لدى المزود حالياً.');const fillerMap=await getFillerMap(displayTitle);const playable=eps.map((ep,i)=>({ep,i,no:ep.number??ep.episode??ep.episodeNumber??i+1,sub:ep.available?.sub!==false&&safeEmbed(ep.embed?.sub)})).filter(x=>x.sub);$('#episodeGrid').innerHTML=playable.map(x=>{const label=getFillerLabel(x.ep,x.i,fillerMap);return '<button class="episode" data-index="'+x.i+'" data-lang="sub">▶ الحلقة '+esc(x.no)+(label==='filler'?' <span class="episode-filler-tag">فلر</span>':label==='mixed'?' <span class="episode-mixed-tag">مختلط</span>':'')+' · ترجمة</button>'}).join('');$('#episodeGrid')._items=eps;$('#episodeStatus').textContent=(kind==='movie'?'الفيلم متاح للمشاهدة. ':'الحلقات المترجمة المتاحة: ')+playable.length+(kind==='movie'?' نسخة تشغيل':' من أصل '+(counts.total||eps.length))+' · اختر للبدء.';if(!playable.length)throw Error('لا توجد حلقات مترجمة متاحة لدى المزود حالياً.')}
 catch(e){$('#episodeStatus').textContent=e.message+' وقد تختلف الإتاحة من عمل إلى آخر.'}}
 $('#episodeGrid').addEventListener('click',e=>{const b=e.target.closest('[data-index]');if(!b||!series)return;const ep=$('#episodeGrid')._items[Number(b.dataset.index)],no=ep.number??ep.episode??ep.episodeNumber??Number(b.dataset.index)+1,lang='sub';const embed=safeEmbed(ep.embed?.[lang]);if(!embed){$('#episodeStatus').textContent='رابط الحلقة غير متاح أو غير صالح.';return}const playerUrl=new URL(embed);playerUrl.searchParams.set('subtitles','ar');playerUrl.searchParams.set('lang','ar');$('#player').hidden=false;$('#player').innerHTML='<iframe title="مشغل الحلقة '+esc(no)+'" src="'+esc(playerUrl.href)+'" allow="autoplay;fullscreen;picture-in-picture;encrypted-media;screen-wake-lock" allowfullscreen loading="lazy"></iframe>';document.querySelectorAll('.episode').forEach(x=>x.classList.toggle('active',x===b));if(typeof window.LOANIME_PROGRESS_TRACKER==='function'&&Number(no)>0)window.LOANIME_PROGRESS_TRACKER(Number(no),$('#episodeGrid')._items.length);$('#player').scrollIntoView({behavior:'smooth',block:'start'});});
 init();
