@@ -477,10 +477,58 @@ async function getAllProgress() {
   return Object.values(local).sort((a,b)=>new Date(b.updated_at||0)-new Date(a.updated_at||0));
 }
 
+
+const COLLECTION_LOCAL_KEY="loanime-personal-collections";
+function localCollections(){const rows=readLocal(COLLECTION_LOCAL_KEY,[]);return Array.isArray(rows)?rows:[];}
+async function getCollections(){
+ await requireReady();if(!user)return localCollections();
+ const {data,error}=await client.from("user_collections").select("id,user_id,name,description,cover_url,is_public,created_at,updated_at").eq("user_id",user.id).order("updated_at",{ascending:false}).limit(100);
+ if(error)throw error;const ids=(data||[]).map(x=>x.id);let items=[];
+ if(ids.length){const result=await client.from("user_collection_items").select("id,collection_id,work_id,created_at").in("collection_id",ids).order("created_at",{ascending:false});if(result.error)throw result.error;items=result.data||[];}
+ return (data||[]).map(row=>({...row,items:items.filter(item=>item.collection_id===row.id)}));
+}
+async function getPublicCollections(profileId){
+ await requireReady();const id=String(profileId||"").trim();if(!id)return [];
+ const {data,error}=await client.from("user_collections").select("id,user_id,name,description,cover_url,is_public,created_at,updated_at").eq("user_id",id).eq("is_public",true).order("updated_at",{ascending:false}).limit(100);
+ if(error)throw error;const ids=(data||[]).map(x=>x.id);let items=[];
+ if(ids.length){const result=await client.from("user_collection_items").select("id,collection_id,work_id,created_at").in("collection_id",ids).order("created_at",{ascending:false});if(result.error)throw result.error;items=result.data||[];}
+ return (data||[]).map(row=>({...row,items:items.filter(item=>item.collection_id===row.id)}));
+}
+async function createCollection(values={}){
+ await requireReady();if(!user)throw new Error("سجّل الدخول لإنشاء مجموعات متزامنة.");
+ const name=String(values.name||"").trim().slice(0,40);if(name.length<2)throw new Error("اسم المجموعة يجب أن يكون حرفين على الأقل.");
+ const payload={user_id:user.id,name,description:String(values.description||"").trim().slice(0,180),cover_url:String(values.cover_url||"").trim().slice(0,700),is_public:values.is_public===true,updated_at:new Date().toISOString()};
+ const {data,error}=await client.from("user_collections").insert(payload).select("id,user_id,name,description,cover_url,is_public,created_at,updated_at").single();
+ if(error)throw error;emit();return {...data,items:[]};
+}
+async function updateCollection(id,values={}){
+ await requireReady();if(!user)throw new Error("سجّل الدخول أولاً.");const payload={updated_at:new Date().toISOString()};
+ if(values.name!==undefined){const name=String(values.name||"").trim().slice(0,40);if(name.length<2)throw new Error("اسم المجموعة يجب أن يكون حرفين على الأقل.");payload.name=name;}
+ if(values.description!==undefined)payload.description=String(values.description||"").trim().slice(0,180);
+ if(values.cover_url!==undefined)payload.cover_url=String(values.cover_url||"").trim().slice(0,700);
+ if(values.is_public!==undefined)payload.is_public=!!values.is_public;
+ const {data,error}=await client.from("user_collections").update(payload).eq("id",id).eq("user_id",user.id).select("id,user_id,name,description,cover_url,is_public,created_at,updated_at").single();
+ if(error)throw error;emit();return data;
+}
+async function deleteCollection(id){await requireReady();if(!user)throw new Error("سجّل الدخول أولاً.");const {error}=await client.from("user_collections").delete().eq("id",id).eq("user_id",user.id);if(error)throw error;emit();return true;}
+async function addToCollection(collectionId,workId){
+ await requireReady();if(!user)throw new Error("سجّل الدخول لإضافة الأعمال إلى مجموعاتك.");const id=String(workId||"").trim();if(!id)throw new Error("معرّف العمل غير صحيح.");
+ const {data:owner,error:ownerError}=await client.from("user_collections").select("id").eq("id",collectionId).eq("user_id",user.id).maybeSingle();
+ if(ownerError)throw ownerError;if(!owner)throw new Error("هذه المجموعة غير متاحة لحسابك.");
+ const {error}=await client.from("user_collection_items").upsert({collection_id:collectionId,work_id:id},{onConflict:"collection_id,work_id",ignoreDuplicates:true});if(error)throw error;
+ await client.from("user_collections").update({updated_at:new Date().toISOString()}).eq("id",collectionId).eq("user_id",user.id);emit();return true;
+}
+async function removeFromCollection(collectionId,workId){
+ await requireReady();if(!user)throw new Error("سجّل الدخول أولاً.");const {data:owner,error:ownerError}=await client.from("user_collections").select("id").eq("id",collectionId).eq("user_id",user.id).maybeSingle();
+ if(ownerError)throw ownerError;if(!owner)throw new Error("هذه المجموعة غير متاحة لحسابك.");
+ const {error}=await client.from("user_collection_items").delete().eq("collection_id",collectionId).eq("work_id",String(workId));if(error)throw error;emit();return true;
+}
+
 window.LOANIME_CLOUD = {
   ready: initPromise,
   isSignedIn: async () => { await requireReady(); return !!user; },
   getSavedIds, getRatings, toggleSaved, removeSaved, setRating,
   getProfile, updateProfile, getFavoriteIds, toggleFavorite, isAdmin, getReviews, submitReview, getPublicProfile, getMemberReviews, getMemberActivity, getModerationQueue, moderateReview, deleteReview,
-  getCatalog, saveCatalogItem, deleteCatalogItem, getProgress, getAllProgress, saveProgress, deleteProgress, followMember, unfollowMember, getFollowInfo, getComments, submitComment, getCommentQueue, deleteComment
+  getCatalog, saveCatalogItem, deleteCatalogItem, getProgress, getAllProgress, saveProgress, deleteProgress, followMember, unfollowMember, getFollowInfo, getComments, submitComment, getCommentQueue, deleteComment,
+  getCollections, getPublicCollections, createCollection, updateCollection, deleteCollection, addToCollection, removeFromCollection
 };
