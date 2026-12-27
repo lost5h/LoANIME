@@ -12,40 +12,52 @@ function safeEmbed(value){try{const u=new URL(value,ORIGIN);return u.origin===OR
 const ANILIST_API='https://graphql.anilist.co';
 async function getSeasonRelations(id){
  const query='query ($id:Int){Media(id:$id,type:ANIME){id title{romaji english native} format season seasonYear episodes duration countryOfOrigin source status startDate{year month day} endDate{year month day} averageScore meanScore popularity favourites rankings{rank type year season allTime context} studios{nodes{name isAnimationStudio}} genres tags{name rank} coverImage{large} relations{edges{relationType node{id type format seasonYear episodes coverImage{large} title{romaji english}}}}}}';
- const response=await fetch(ANILIST_API,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({query,variables:{id:Number(id)}})});
- if(!response.ok)throw Error('AniList relations '+response.status);
- const json=await response.json();if(json.errors?.length)throw Error(json.errors[0].message);
- const root=json.data?.Media;if(!root)return{seasons:[],movies:[],metadata:null};
- const seasons=new Map(),movies=new Map(),visited=new Set(),queue=[{id:Number(id),edges:root.relations?.edges||[]}];
+ const headers={'Content-Type':'application/json','Accept':'application/json'};
+ const request=async(q,mediaId)=>{
+  let lastError;
+  for(let attempt=0;attempt<4;attempt++){
+   try{
+    const response=await fetch(ANILIST_API,{method:'POST',headers,body:JSON.stringify({query:q,variables:{id:Number(mediaId)}})});
+    if(response.status===429){await new Promise(resolve=>setTimeout(resolve,900*(attempt+1)));continue}
+    if(!response.ok)throw Error('AniList HTTP '+response.status);
+    const payload=await response.json();
+    if(payload.errors?.length)throw Error(payload.errors.map(x=>x.message).join('، '));
+    return payload.data?.Media||null;
+   }catch(error){lastError=error;if(attempt<3)await new Promise(resolve=>setTimeout(resolve,400*(attempt+1)))}
+  }
+  throw lastError||Error('تعذر الاتصال بقاعدة AniList');
+ };
+ const root=await request(query,id);
+ if(!root)return{seasons:[],movies:[],metadata:null};
+ const seasons=new Map(),movies=new Map(),visited=new Set(),queue=[{id:Number(id),depth:0,edges:root.relations?.edges||null}];
  const seasonFormats=new Set(['TV','TV_SHORT','ONA','OVA','SPECIAL']);
- const traversable=new Set(['PREQUEL','SEQUEL','PARENT','SIDE_STORY','SUMMARY','ALTERNATIVE','SPIN_OFF','OTHER','SOURCE']);
- const makeItem=node=>({id:Number(node.id),title:node.title?.english||node.title?.romaji||'عمل أنمي',year:node.seasonYear,format:node.format,image:node.coverImage?.large||'',episodes:node.episodes||0});
- const add=(node,relation)=>{
-  if(!node||node.type!=='ANIME'||!Number(node.id))return;
+ const makeItem=node=>({id:Number(node.id),title:node.title?.english||node.title?.romaji||node.title?.native||'عمل أنمي',year:node.seasonYear,format:node.format||'',image:node.coverImage?.large||'',episodes:node.episodes||0});
+ const add=(node,depth)=>{
+  if(!node||node.type!=='ANIME'||!Number(node.id)||Number(node.id)===Number(id))return;
   const item=makeItem(node);
   if(node.format==='MOVIE')movies.set(item.id,item);
   else if(seasonFormats.has(node.format)||!node.format)seasons.set(item.id,item);
-  if(traversable.has(relation)&&!visited.has(item.id)&&!queue.some(x=>x.id===item.id)&&queue.length<80)queue.push({id:item.id});
+  if(depth<4&&!visited.has(item.id)&&!queue.some(entry=>entry.id===item.id)&&queue.length<36)queue.push({id:item.id,depth});
  };
  seasons.set(Number(id),makeItem(root));
- while(queue.length&&visited.size<80){
-  const current=queue.shift();if(visited.has(current.id))continue;visited.add(current.id);
+ while(queue.length&&visited.size<36){
+  const current=queue.shift();
+  if(visited.has(current.id))continue;
+  visited.add(current.id);
   let edges=current.edges;
   if(!edges){
-   const relationQuery='query ($id:Int){Media(id:$id,type:ANIME){relations{edges{relationType node{id type format seasonYear episodes coverImage{large} title{romaji english}}}}}}';
-   let data=null;
-   for(let attempt=0;attempt<3&&!data;attempt++){
-    try{
-     const r=await fetch(ANILIST_API,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({query:relationQuery,variables:{id:current.id}})});
-     if(r.status===429){await new Promise(resolve=>setTimeout(resolve,700*(attempt+1)));continue}
-     if(!r.ok)throw Error('AniList relations '+r.status);
-     const payload=await r.json();if(payload.errors?.length)throw Error(payload.errors[0].message);
-     data=payload.data?.Media?.relations?.edges||[];
-    }catch(error){if(attempt===2)throw error;await new Promise(resolve=>setTimeout(resolve,350))}
-   }
-   edges=data||[];
+   const related=await request('query ($id:Int){Media(id:$id,type:ANIME){relations{edges{relationType node{id type format seasonYear episodes coverImage{large} title{romaji english native}}}}}}',current.id);
+   edges=related?.relations?.edges||[];
   }
-  edges.forEach(edge=>add(edge.node,edge.relationType));
+  for(const edge of edges){
+   const node=edge.node;
+   if(node?.type!=='ANIME')continue;
+   const relation=edge.relationType||'';
+   const allowed=['PREQUEL','SEQUEL','PARENT','SIDE_STORY','SPIN_OFF','SUMMARY','ALTERNATIVE','OTHER','SOURCE','COMPILATION','CONTAINS'];
+   if(allowed.includes(relation)||node.format==='MOVIE'||seasonFormats.has(node.format)){
+    add(node,current.depth+1);
+   }
+  }
  }
  const sort=(x,y)=>(x.year||9999)-(y.year||9999)||x.id-y.id;
  return{seasons:[...seasons.values()].sort(sort),movies:[...movies.values()].sort(sort),metadata:root};
@@ -67,24 +79,32 @@ function renderAnimeInsights(meta){
 }
 async function setupSeasons(id){
  const picker=$('#seasonPicker'),groups=$('#seasonGroups'),count=$('#seasonHubCount');
+ picker.hidden=false;
+ groups.innerHTML='<p class="season-empty">جارٍ البحث عن جميع المواسم والأجزاء المرتبطة...</p>';
+ count.textContent='جارٍ التحميل';
  try{
-  const collection=await getSeasonRelations(id),seasons=collection.seasons,movies=collection.movies,meta=collection.metadata||{};
+  const collection=await getSeasonRelations(id),seasons=collection.seasons||[],movies=collection.movies||[],meta=collection.metadata||{};
   renderAnimeInsights(meta);
-  picker.hidden=false;count.textContent=(seasons.length+movies.length)+' عمل';
-  const card=(item,kind,index)=>'<button type="button" class="season-card '+(item.id===Number(id)?'active':'')+'" data-related-id="'+item.id+'" data-related-kind="'+kind+'" data-related-title="'+esc(item.title)+'">'+(item.image?'<img loading="lazy" src="'+esc(item.image)+'" alt="">':'<span class="season-card-placeholder">✦</span>')+'<span class="season-card-copy"><span class="season-card-kind">'+(kind==='movie'?'◆ فيلم':'▶ موسم '+(index+1))+'</span><b>'+esc(item.title)+'</b><small>'+esc([item.year,item.format,item.episodes?item.episodes+' حلقة':''].filter(Boolean).join(' · ')||'تفاصيل العمل')+'</small></span><span class="season-card-check">'+(item.id===Number(id)?'✓':'')+'</span></button>';
+  count.textContent=(seasons.length+movies.length)+' عمل';
+  const card=(item,kind,index)=>'<button type="button" class="season-card '+(item.id===Number(id)?'active':'')+'" data-related-id="'+item.id+'" data-related-kind="'+kind+'" aria-label="'+esc(item.title)+'">'+(item.image?'<img loading="lazy" src="'+esc(item.image)+'" alt="">':'<span class="season-card-placeholder">✦</span>')+'<span class="season-card-copy"><span class="season-card-kind">'+(kind==='movie'?'◆ فيلم':'▶ الجزء '+(index+1))+'</span><b>'+esc(item.title)+'</b><small>'+esc([item.year,item.format,item.episodes?item.episodes+' حلقة':''].filter(Boolean).join(' · ')||'تفاصيل العمل')+'</small></span><span class="season-card-check">'+(item.id===Number(id)?'✓':'')+'</span></button>';
   let html='';
-  if(seasons.length)html+='<section class="season-group"><h3 class="season-group-title">المواسم والأجزاء <span>'+seasons.length+' مواسم</span></h3><div class="season-group-grid">'+seasons.map((item,index)=>card(item,'season',index)).join('')+'</div></section>';
+  if(seasons.length)html+='<section class="season-group"><h3 class="season-group-title">المواسم والأجزاء <span>'+seasons.length+' أجزاء</span></h3><div class="season-group-grid">'+seasons.map((item,index)=>card(item,'season',index)).join('')+'</div></section>';
   if(movies.length)html+='<section class="season-group"><h3 class="season-group-title">الأفلام المرتبطة <span>'+movies.length+' أفلام</span></h3><div class="season-group-grid">'+movies.map((item,index)=>card(item,'movie',index)).join('')+'</div></section>';
-  if(!html)html='<p class="season-empty">لم تُرجع AniList أجزاءً أو مواسم مرتبطة بهذا العمل حتى الآن.</p>';
-  groups.innerHTML=html;
-  groups.addEventListener('click',async event=>{
-   const button=event.target.closest('[data-related-id]');if(!button)return;
-   const targetId=Number(button.dataset.relatedId);if(!targetId||targetId===Number(id))return;
-   location.href='anime.html?anilist='+encodeURIComponent(targetId);
-  });
- }catch(error){console.warn('LOANIME season and movie collection:',error)}
+  groups.innerHTML=html||'<p class="season-empty">لم تُسجّل AniList علاقات مباشرة لهذا العمل. جرّب تحديث القائمة لاحقاً.</p>';
+  if(!groups.dataset.bound){
+   groups.dataset.bound='1';
+   groups.addEventListener('click',event=>{
+    const button=event.target.closest('[data-related-id]');if(!button)return;
+    const targetId=Number(button.dataset.relatedId);if(!targetId||targetId===Number(id))return;
+    location.href='anime.html?anilist='+encodeURIComponent(targetId);
+   });
+  }
+ }catch(error){
+  console.warn('LOANIME season collection:',error);
+  count.textContent='تعذر التحميل';
+  groups.innerHTML='<p class="season-empty">تعذر جلب المواسم حالياً: '+esc(error.message||'خطأ في الاتصال')+' — أعد تحميل الصفحة للمحاولة مجدداً.</p>';
+ }
 }
-
 
 async function initWorkControls(workId,totalEpisodes){
  await window.LOANIME_CLOUD_READY;
