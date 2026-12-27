@@ -12,8 +12,9 @@ export async function onRequestGet({request}){
   }catch(error){return json({error:'Comick request failed',message:error.message},502)}
  }
  if(mode!=='search')return json({error:'Invalid Comick request'},400);
- const sort=sortRaw==='createdAt'?'created':sortRaw==='updatedAt'?'updated':'view';
+ const sort=sortRaw==='createdAt'?'created_at':sortRaw==='updatedAt'?'uploaded':sortRaw==='followedCount'?'user_follow_count':'view';
  const params=new URLSearchParams({type:'comic',page:String(page),limit:String(limit),sort,tachiyomi:'true',t:'true'});
+ if(origin==='ko')params.append('country[]','kr');else if(origin==='zh')params.append('country[]','cn');else{params.append('country[]','kr');params.append('country[]','cn');}
  if(query)params.set('q',query);
  try{
   const response=await fetch(BASE+'/v1.0/search/?'+params.toString(),{headers:{Accept:'application/json','User-Agent':'LOANIME/2.0'}});
