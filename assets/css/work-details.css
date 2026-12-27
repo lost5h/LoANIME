@@ -1,0 +1,70 @@
+/* LOANIME — unified work detail experience (anime, cinema, manhwa) */
+:root{--work-glass:rgba(12,32,54,.78);--work-border:rgba(105,217,255,.16);--work-cyan:#69d9ff;--work-muted:#9bb4c9}
+body:has(#app) #app{isolation:isolate}
+#app .crumb{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--work-muted);font-size:12px;padding:22px 0}
+#app .crumb a{color:#7bdfff}
+#app .hero,#app .external-hero{position:relative;overflow:hidden;border:1px solid var(--work-border)!important;border-radius:26px;padding:clamp(18px,3vw,34px)!important;gap:clamp(20px,3vw,36px)!important;background:radial-gradient(ellipse at 12% 0%,rgba(42,174,224,.15),transparent 42%),linear-gradient(145deg,rgba(15,45,69,.92),rgba(7,21,37,.96))!important;box-shadow:0 24px 70px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.035)}
+#app .hero:after,#app .external-hero:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 45%,rgba(91,211,255,.035));}
+#app .poster,#app .external-poster{position:relative;z-index:1;border:1px solid rgba(125,220,255,.25)!important;border-radius:20px!important;overflow:hidden;box-shadow:0 18px 45px rgba(0,0,0,.35);background:#102b46}
+#app .poster img,#app .external-poster{filter:none!important;transition:transform .5s ease}
+#app .poster:hover img{transform:scale(1.035)}
+#app .hero>div:not(.poster),#app .external-hero>div{position:relative;z-index:1;min-width:0}
+#app .eyebrow{font-size:10px;letter-spacing:2.4px;color:#72dfff!important}
+#app .h-title,#app .external-detail h1{font-size:clamp(30px,4.2vw,48px);font-weight:800;line-height:1.3;letter-spacing:-.5px;margin:8px 0 14px;color:#f2f9ff}
+#app .title-en,#app .external-original{font-size:clamp(14px,1.7vw,19px);color:#a9c8dc!important}
+#app .synopsis,#app .external-detail p{font-size:14px;line-height:2.05;color:#c1d5e4}
+#app .tags,#app .external-tags{gap:8px;margin:16px 0}
+#app .tags span,#app .external-tags span,#app .external-facts span,#app .facts .fact{border:1px solid rgba(105,217,255,.18)!important;border-radius:999px!important;background:rgba(31,105,139,.13)!important;color:#c9efff!important;padding:6px 12px!important;font-size:11px}
+#app .facts{gap:10px;margin:18px 0}
+#app .fact b{color:#f3fbff!important;font-size:14px}
+#app .actions{gap:10px}
+#app .btn{border:1px solid rgba(105,217,255,.24)!important;border-radius:13px!important;background:rgba(13,43,66,.72)!important;color:#d9f5ff!important;padding:10px 16px!important;transition:transform .2s,border-color .2s,background .2s}
+#app .btn:hover{transform:translateY(-2px);border-color:#69d9ff!important;background:rgba(18,91,125,.45)!important}
+#app .btn.primary{background:linear-gradient(115deg,#087eae,#1b9fce)!important;border-color:#62d9ff!important;color:white!important;box-shadow:0 8px 24px #087eae33}
+#app .rating-panel,#app .sidebox,#app .guide-card,#app .character,#app .external-stat,#app .external-related{border:1px solid var(--work-border)!important;border-radius:18px!important;background:linear-gradient(145deg,rgba(16,43,70,.88),rgba(8,26,44,.94))!important;box-shadow:0 12px 34px rgba(0,0,0,.12)}
+#app .rating-panel{padding:18px!important}
+#app .rating-panel h3,#app .section-head h2,#app .article h3,#app .sidebox h3{color:#effaff!important}
+#app .tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;border:0!important;background:rgba(8,26,44,.7)!important;border:1px solid var(--work-border)!important;border-radius:16px!important;padding:6px!important;margin:24px 0 0}
+#app .tabs::-webkit-scrollbar{display:none}
+#app .tabs .tab{border:0!important;border-radius:11px!important;padding:11px 18px!important;color:#9bbbd0!important;background:transparent!important}
+#app .tabs .tab.active{background:linear-gradient(115deg,#087eae,#17618b)!important;color:white!important;box-shadow:0 5px 18px #087eae33}
+#app .panel{padding:26px 0 42px}
+#app .about-grid{gap:22px}
+#app .article,#app .sidebox{min-width:0}
+#app .sidebox{padding:20px!important}
+#app .sidebox a{border-color:rgba(105,217,255,.12)!important;color:#c6eaff!important;padding:12px 2px}
+#app .character-grid,#app .external-related-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:14px}
+#app .character{padding:18px!important;min-height:160px;transition:transform .22s,border-color .22s}
+#app .character:hover,#app .external-related:hover{transform:translateY(-3px);border-color:rgba(105,217,255,.48)!important}
+#app .character h3{color:#effaff!important}
+#app .character p,#app .section-head p,#app .external-muted{color:#91aec2!important}
+#app .avatar{border-radius:14px!important;background:linear-gradient(145deg,#087eae,#102b46)!important;border-color:#69d9ff!important}
+#app .guide-card{padding:20px!important;gap:16px}
+#app .guide-card h3{color:#effaff!important}
+#app .guide-status{border-radius:999px!important;border-color:#398db3!important;color:#b8efff!important}
+#app .notice{border:1px solid rgba(105,217,255,.14);border-right:3px solid #4cccf5;border-radius:12px;background:rgba(20,91,124,.12);color:#a9c6d8;padding:14px 16px}
+#app .external-detail{padding:18px 0 48px}
+#app .external-backdrop{border-radius:18px!important;border:1px solid var(--work-border);background:#0b2035;object-fit:cover!important;max-height:260px!important}
+#app .external-section{border:1px solid rgba(105,217,255,.12);border-radius:20px;padding:22px!important;margin:20px 0;background:rgba(10,31,51,.55)}
+#app .external-section h2{font-size:20px;color:#eaf8ff;margin:0 0 16px}
+#app .external-stats{gap:12px}
+#app .external-stat{padding:16px;border-radius:15px!important}
+#app .external-stat b{color:#83e1ff!important}
+#app .external-related{padding:15px!important;border-radius:14px!important;color:#eaf8ff!important}
+#app .external-related small{color:#78dfff!important}
+#app .loanime-progress-panel,#app .neo-community{border:1px solid var(--work-border)!important;border-radius:22px!important;background:linear-gradient(145deg,rgba(14,42,66,.94),rgba(7,23,40,.96))!important;box-shadow:0 18px 48px rgba(0,0,0,.16);padding:clamp(17px,2.5vw,25px)!important;margin:24px 0}
+#app .loanime-progress-heading h2,#app .neo-community-head h2{color:#f1faff!important}
+#app .loanime-status-choice{border:1px solid rgba(105,217,255,.18)!important;border-radius:12px!important;background:rgba(8,28,47,.8)!important;color:#c6e8f8!important}
+#app .loanime-status-choice.active{background:linear-gradient(120deg,#087eae,#17618b)!important;border-color:#69d9ff!important;color:#fff!important}
+#app .loanime-progress-track{background:#17364d!important}
+#app .loanime-progress-fill{background:linear-gradient(90deg,#087eae,#69d9ff)!important}
+#app .neo-review-form,#app .neo-review-card{border:1px solid rgba(105,217,255,.13)!important;border-radius:16px!important;background:rgba(7,25,42,.68)!important}
+#app .neo-review-form textarea,#app .neo-review-form select{background:#081a2c!important;border:1px solid #28506c!important;border-radius:12px!important;color:#f2f9ff!important}
+#app .neo-review-form button[type=submit]{border:0!important;border-radius:12px!important;background:linear-gradient(110deg,#087eae,#20a9dc)!important;color:#fff!important}
+#app .neo-review-card{padding:17px!important}
+#app .neo-review-author a{color:#dff7ff!important}
+#app .neo-review-score{color:#78dfff!important}
+#app .missing{border:1px solid var(--work-border);border-radius:20px;background:var(--work-glass);padding:55px 20px}
+@media(max-width:850px){#app .hero,#app .external-hero{grid-template-columns:220px minmax(0,1fr)!important}#app .poster{height:340px!important}#app .about-grid{grid-template-columns:1fr!important}}
+@media(max-width:600px){#app .hero,#app .external-hero{grid-template-columns:1fr!important;padding:16px!important;border-radius:20px!important}#app .poster,#app .external-poster{width:min(100%,230px)!important;height:310px!important;max-height:340px!important;margin-inline:auto;object-fit:cover!important}#app .hero>div:not(.poster){text-align:right}#app .h-title,#app .external-detail h1{font-size:31px}#app .facts{gap:8px}#app .fact{min-width:calc(50% - 8px)}#app .actions .btn{flex:1 1 auto;text-align:center}#app .tabs .tab{padding:10px 13px!important;font-size:11px}#app .character-grid,#app .external-related-list{grid-template-columns:repeat(2,minmax(0,1fr))}#app .guide-card{align-items:flex-start;flex-direction:column}#app .external-section{padding:16px!important}#app .loanime-status-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){#app *{transition:none!important;scroll-behavior:auto!important}}
