@@ -22,7 +22,7 @@ function mountCoverMedia(container,url,videoHint=false){
     if('IntersectionObserver' in window){observer=new IntersectionObserver(entries=>{for(const entry of entries){if(entry.isIntersecting)start();else video.pause();}},{threshold:.05});observer.observe(container);}
     else start();
     video.addEventListener('error',()=>{video.remove();container.classList.add('cover-media-error');});
-  }else if(/^https:\/\//i.test(url)){
+  }else if(/^(https:\/\/|blob:)/i.test(url)){
     container.style.backgroundImage='linear-gradient(90deg,#08071188,#08071122),url("'+String(url).replace(/["\\]/g,'')+'")';
   }
 }
