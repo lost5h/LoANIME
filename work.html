@@ -209,7 +209,7 @@ $('#favoriteWork').addEventListener('click',async()=>{const button=$('#favoriteW
 $('#addCollectionWork').addEventListener('click',async()=>{
  const button=$('#addCollectionWork');button.disabled=true;
  try{await window.LOANIME_CLOUD_READY;const cloud=window.LOANIME_CLOUD;if(!(await cloud.isSignedIn())){location.href='account.html';return;}
-  const rows=await cloud.getCollections();if(!rows.length){if(confirm('ليس لديك مجموعات بعد. هل تريد إنشاء مجموعتك الأولى؟'))location.href='collections.html';return;}
+  const rows=await cloud.getCollections();if(!rows.length){if(confirm('ليس لديك مجموعات بعد. هل تريد إنشاء مجموعتك الأولى؟')){location.href='collections.html';return;}button.disabled=false;return;}
   const meta=(()=>{try{return JSON.parse(localStorage.getItem('loanime-anime-meta')||'{}')}catch{return {}}})();meta[item.id]={id:item.id,title:item.title,titleAr:item.titleAr,image:item.image,type:item.type,typeLabel:item.typeLabel,year:item.year};localStorage.setItem('loanime-anime-meta',JSON.stringify(meta));
   const panel=document.createElement('div');panel.className='anime-collection-picker';panel.innerHTML='<span>اختر المجموعة التي تريد إضافة هذا العمل إليها</span><div><select aria-label="اختر مجموعة">'+rows.map(row=>'<option value="'+safeText(row.id)+'">'+safeText(row.name)+'</option>').join('')+'</select><button type="button">إضافة</button></div><small role="status"></small>';
   button.insertAdjacentElement('afterend',panel);button.disabled=true;
