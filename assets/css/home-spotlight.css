@@ -1,67 +1,70 @@
-/* LOANIME — SIGNATURE SPLIT HERO */
+/* LOANIME — balanced spotlight hero */
 .hero{padding:28px 0 34px}
-#homeHero.slider{height:clamp(450px,42vw,550px)!important;position:relative!important;overflow:hidden!important;border:1px solid rgba(143,205,245,.2)!important;border-radius:30px!important;background:#091a2b!important;box-shadow:0 24px 70px rgba(0,0,0,.3)!important;isolation:isolate}
-#homeHero .aurora-slide{position:absolute!important;inset:0!important;display:grid!important;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr)!important;align-items:stretch!important;gap:0!important;overflow:hidden!important;visibility:hidden;opacity:0;transition:opacity .65s ease,visibility .65s ease;background:#091a2b!important}
+#homeHero.slider{height:clamp(440px,40vw,540px)!important;position:relative!important;overflow:hidden!important;border:1px solid rgba(143,205,245,.2)!important;border-radius:30px!important;background:#081a2c!important;box-shadow:0 24px 70px rgba(0,0,0,.3)!important;isolation:isolate}
+#homeHero .aurora-slide{position:absolute!important;inset:0!important;display:grid!important;direction:ltr!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;align-items:stretch!important;gap:0!important;overflow:hidden!important;visibility:hidden;opacity:0;transition:opacity .55s ease,visibility .55s ease;background:#081a2c!important}
 #homeHero .aurora-slide.active{visibility:visible;opacity:1}
-#homeHero .aurora-visual{position:relative!important;grid-column:1;grid-row:1;min-width:0;min-height:100%;overflow:hidden!important;background:#102a40!important;isolation:isolate}
-#homeHero .aurora-visual:before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(7,20,34,0) 65%,rgba(7,20,34,.38) 100%),linear-gradient(0deg,rgba(5,15,27,.25),transparent 38%)}
-#homeHero .aurora-bg{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center 30%!important;filter:saturate(1.08) contrast(1.03)!important;transform:scale(1.015);transition:transform 8s ease!important}
-#homeHero .aurora-slide.active .aurora-bg{transform:scale(1.07)}
-#homeHero .aurora-image-glow{position:absolute;inset:auto 8% 7%;height:16%;border-radius:50%;background:rgba(74,177,221,.3);filter:blur(45px);z-index:0}
-#homeHero .aurora-copy-panel{position:relative!important;grid-column:2;grid-row:1;z-index:2!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;text-align:right!important;direction:rtl!important;min-width:0!important;padding:clamp(30px,4.5vw,66px)!important;background:radial-gradient(ellipse at 90% 8%,rgba(51,153,195,.13),transparent 42%),linear-gradient(145deg,#0d2439 0%,#091a2b 72%,#0a1e32 100%)!important}
+#homeHero .aurora-visual{position:relative!important;grid-column:1;grid-row:1;min-width:0;min-height:100%;overflow:hidden!important;display:grid;place-items:center;background:#102a40!important;isolation:isolate}
+#homeHero .aurora-visual:before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(5,17,30,.04),rgba(5,17,30,.12)),linear-gradient(0deg,rgba(5,17,30,.32),transparent 40%);pointer-events:none}
+#homeHero .aurora-bg{position:absolute!important;inset:-3%!important;width:106%!important;height:106%!important;object-fit:cover!important;object-position:center 30%!important;filter:blur(22px) brightness(.43) saturate(1.15)!important;transform:scale(1.08);opacity:.9}
+#homeHero .aurora-poster-frame{position:relative;z-index:2;width:min(57%,310px);height:82%;padding:7px;border-radius:19px;background:linear-gradient(145deg,rgba(190,239,255,.38),rgba(65,139,185,.12));border:1px solid rgba(194,237,255,.35);box-shadow:0 24px 60px rgba(0,0,0,.52),0 0 45px rgba(88,196,239,.12);backdrop-filter:blur(8px)}
+#homeHero .aurora-poster{display:block;width:100%;height:100%;object-fit:contain;object-position:center;border-radius:13px;background:rgba(4,15,27,.7)}
+#homeHero .aurora-image-glow{position:absolute;inset:auto 18% 4%;height:12%;border-radius:50%;background:rgba(74,177,221,.35);filter:blur(38px);z-index:1}
+#homeHero .aurora-copy-panel{position:relative!important;grid-column:2;grid-row:1;z-index:2!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;text-align:right!important;direction:rtl!important;min-width:0!important;padding:clamp(28px,4vw,58px)!important;background:radial-gradient(ellipse at 90% 8%,rgba(51,153,195,.13),transparent 42%),linear-gradient(145deg,#0d2439 0%,#091a2b 72%,#0a1e32 100%)!important}
 #homeHero .aurora-kicker{display:inline-flex;align-items:center;gap:9px;padding:8px 13px;border:1px solid rgba(145,218,249,.2);border-radius:999px;background:rgba(116,197,230,.08);color:#c9efff;font-size:10px;font-weight:800;letter-spacing:.5px}
 #homeHero .aurora-kicker-dot{width:7px;height:7px;flex:none;border-radius:50%;background:#7ce3ff;box-shadow:0 0 12px #65d8ff}
 #homeHero .aurora-kicker-sep{opacity:.4}
-#homeHero .aurora-overline{margin-top:27px;color:#79cde9;font-size:11px;font-weight:800;letter-spacing:1px}
-#homeHero .aurora-copy-panel h1{display:block!important;width:100%!important;margin:12px 0 17px!important;color:#fff!important;font-size:clamp(30px,3.5vw,49px)!important;font-weight:850!important;line-height:1.5!important;letter-spacing:-.4px!important;text-wrap:balance!important;overflow-wrap:anywhere!important;text-shadow:0 4px 24px rgba(0,0,0,.2)}
-#homeHero .aurora-meta{display:inline-flex;align-items:center;gap:10px;margin:0 0 18px!important;padding:8px 12px;border-radius:10px;background:rgba(225,245,255,.07);border:1px solid rgba(225,245,255,.12);color:#d7eaf5;font-size:10px;font-weight:700;direction:rtl}
-#homeHero .aurora-copy-panel p{width:100%;max-width:480px;margin:0 0 25px!important;color:rgba(230,242,251,.76)!important;font-size:13px!important;line-height:2.15!important;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#homeHero .aurora-overline{margin-top:24px;color:#79cde9;font-size:11px;font-weight:800;letter-spacing:1px}
+#homeHero .aurora-copy-panel h1{display:block!important;width:100%!important;margin:11px 0 15px!important;color:#fff!important;font-size:clamp(29px,3.3vw,46px)!important;font-weight:850!important;line-height:1.45!important;letter-spacing:-.4px!important;text-wrap:balance!important;overflow-wrap:anywhere!important;text-shadow:0 4px 24px rgba(0,0,0,.2)}
+#homeHero .aurora-meta{display:inline-flex;align-items:center;gap:10px;margin:0 0 16px!important;padding:8px 12px;border-radius:10px;background:rgba(225,245,255,.07);border:1px solid rgba(225,245,255,.12);color:#d7eaf5;font-size:10px;font-weight:700;direction:rtl}
+#homeHero .aurora-copy-panel p{width:100%;max-width:480px;margin:0 0 22px!important;color:rgba(230,242,251,.76)!important;font-size:13px!important;line-height:2.05!important;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 #homeHero .aurora-actions{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:11px!important;flex-wrap:wrap!important;width:100%;margin-top:2px}
-#homeHero .aurora-watch{min-height:48px;display:inline-flex;align-items:center;justify-content:center;gap:20px;padding:0 20px;border-radius:12px;background:linear-gradient(115deg,#91e8f4,#7daaff 58%,#9992ff);color:#071727!important;font-size:11px;font-weight:850;box-shadow:0 9px 25px rgba(67,174,224,.2);transition:transform .2s}
+#homeHero .aurora-watch{min-height:47px;display:inline-flex;align-items:center;justify-content:center;gap:17px;padding:0 20px;border-radius:12px;background:linear-gradient(115deg,#91e8f4,#7daaff 58%,#9992ff);color:#071727!important;font-size:11px;font-weight:850;box-shadow:0 9px 25px rgba(67,174,224,.2);transition:transform .2s}
 #homeHero .aurora-watch b{font-size:17px;font-weight:500}
-#homeHero .aurora-browse{min-height:46px;display:inline-flex;align-items:center;padding:0 17px;border-radius:12px;border:1px solid rgba(225,242,255,.17);background:rgba(255,255,255,.045);color:#e8f6ff!important;font-size:10px;font-weight:750;transition:background .2s}
+#homeHero .aurora-browse{min-height:45px;display:inline-flex;align-items:center;padding:0 17px;border-radius:12px;border:1px solid rgba(225,242,255,.17);background:rgba(255,255,255,.045);color:#e8f6ff!important;font-size:10px;font-weight:750;transition:background .2s}
 #homeHero .aurora-watch:hover,#homeHero .aurora-browse:hover{transform:translateY(-2px)}
 #homeHero .aurora-browse:hover{background:rgba(255,255,255,.1)}
-#homeHero .aurora-index{display:flex;align-items:center;gap:10px;margin-top:31px;color:#eaf8ff;direction:ltr}
+#homeHero .aurora-index{display:flex;align-items:center;gap:10px;margin-top:27px;color:#eaf8ff;direction:ltr}
 #homeHero .aurora-index span{font:700 16px Outfit,sans-serif}
 #homeHero .aurora-index i{display:block;width:38px;height:1px;background:rgba(220,242,255,.42)}
 #homeHero .aurora-index small{font:500 9px Outfit,sans-serif;color:rgba(230,245,255,.48)}
-#homeHero .controls{position:absolute!important;z-index:6!important;left:24px!important;right:auto!important;bottom:20px!important;display:flex;align-items:center;gap:8px!important;padding:7px 9px;border:1px solid rgba(230,245,255,.12);border-radius:14px;background:rgba(5,17,29,.55);backdrop-filter:blur(14px)}
-#homeHero .arrow{width:32px!important;height:32px!important;border-radius:10px!important;background:rgba(255,255,255,.07)!important;border:1px solid rgba(218,241,255,.13)!important;color:#f3fbff!important;font-size:17px!important}
+/* Controls live only on the artwork side, never over the action buttons */
+#homeHero .controls{position:absolute!important;z-index:8!important;left:18px!important;right:auto!important;top:18px!important;bottom:auto!important;display:flex;align-items:center;gap:7px!important;padding:7px 9px;border:1px solid rgba(230,245,255,.16);border-radius:14px;background:rgba(5,17,29,.66);backdrop-filter:blur(14px)}
+#homeHero .arrow{width:32px!important;height:32px!important;border-radius:10px!important;background:rgba(255,255,255,.09)!important;border:1px solid rgba(218,241,255,.16)!important;color:#f3fbff!important;font-size:17px!important}
 #homeHero .dots{display:flex;align-items:center;gap:6px!important;padding:0 3px}
-#homeHero .dot{width:6px!important;height:6px!important;border:0!important;border-radius:10px!important;background:rgba(226,245,255,.4)!important;padding:0!important;transition:width .25s,background .25s}
+#homeHero .dot{width:6px!important;height:6px!important;border:0!important;border-radius:10px!important;background:rgba(226,245,255,.48)!important;padding:0!important;transition:width .25s,background .25s}
 #homeHero .dot.active{width:19px!important;background:#8be6f5!important}
 #homeHero .loading{z-index:2}
 @media(max-width:850px){
- #homeHero.slider{height:470px!important}
- #homeHero .aurora-copy-panel{padding:28px!important}
- #homeHero .aurora-copy-panel h1{font-size:clamp(25px,3.6vw,36px)!important;line-height:1.48!important}
- #homeHero .aurora-copy-panel p{font-size:11px!important;line-height:2!important;-webkit-line-clamp:3}
- #homeHero .aurora-overline{margin-top:20px}
- #homeHero .aurora-index{margin-top:23px}
+ #homeHero.slider{height:480px!important}
+ #homeHero .aurora-copy-panel{padding:25px!important}
+ #homeHero .aurora-copy-panel h1{font-size:clamp(25px,3.6vw,36px)!important;line-height:1.42!important}
+ #homeHero .aurora-copy-panel p{font-size:11px!important;line-height:1.9!important;-webkit-line-clamp:3}
+ #homeHero .aurora-overline{margin-top:18px}
+ #homeHero .aurora-index{margin-top:20px}
+ #homeHero .aurora-poster-frame{width:min(64%,280px);height:76%}
 }
 @media(max-width:650px){
  .hero{padding:13px 0 22px}
- #homeHero.slider{height:545px!important;min-height:545px!important;border-radius:22px!important;overflow:hidden!important}
- #homeHero .aurora-slide{position:absolute!important;inset:0!important;display:flex!important;flex-direction:column-reverse!important;justify-content:flex-end!important;gap:0!important}
- #homeHero .aurora-copy-panel{flex:0 0 auto!important;min-height:310px!important;padding:25px 22px 65px!important;justify-content:flex-start!important}
- #homeHero .aurora-visual{flex:0 0 235px!important;min-height:235px!important;width:100%!important}
- #homeHero .aurora-visual:before{background:linear-gradient(0deg,rgba(9,26,43,.12),transparent 50%)}
- #homeHero .aurora-copy-panel h1{font-size:29px!important;line-height:1.45!important;margin:10px 0 12px!important}
- #homeHero .aurora-overline{margin-top:17px;font-size:10px}
+ #homeHero.slider{height:610px!important;min-height:610px!important;border-radius:22px!important;overflow:hidden!important}
+ #homeHero .aurora-slide{position:absolute!important;inset:0!important;display:flex!important;flex-direction:column!important;justify-content:flex-start!important;gap:0!important}
+ #homeHero .aurora-visual{flex:0 0 255px!important;min-height:255px!important;width:100%!important}
+ #homeHero .aurora-poster-frame{width:auto;height:220px;max-width:42%;aspect-ratio:2/3}
+ #homeHero .aurora-copy-panel{flex:1 1 auto!important;min-height:0!important;padding:23px 21px 20px!important;justify-content:flex-start!important}
+ #homeHero .aurora-copy-panel h1{font-size:27px!important;line-height:1.38!important;margin:9px 0 10px!important}
+ #homeHero .aurora-overline{margin-top:3px;font-size:10px}
  #homeHero .aurora-kicker{font-size:9px;padding:7px 11px}
- #homeHero .aurora-meta{margin-bottom:13px!important;font-size:9px}
- #homeHero .aurora-copy-panel p{font-size:10px!important;line-height:1.95!important;-webkit-line-clamp:2;margin-bottom:17px!important}
+ #homeHero .aurora-meta{margin-bottom:10px!important;font-size:9px}
+ #homeHero .aurora-copy-panel p{font-size:10px!important;line-height:1.85!important;-webkit-line-clamp:2;margin-bottom:14px!important}
  #homeHero .aurora-actions{gap:8px!important}
- #homeHero .aurora-watch{min-height:42px;padding:0 14px;gap:13px;font-size:10px}
- #homeHero .aurora-browse{min-height:40px;padding:0 13px;font-size:9px}
- #homeHero .aurora-index{position:absolute;bottom:17px;left:19px;margin:0;gap:7px}
- #homeHero .aurora-index span{font-size:13px}
+ #homeHero .aurora-watch{min-height:41px;padding:0 14px;gap:12px;font-size:10px}
+ #homeHero .aurora-browse{min-height:39px;padding:0 13px;font-size:9px}
+ #homeHero .aurora-index{margin-top:15px;gap:7px}
+ #homeHero .aurora-index span{font-size:12px}
  #homeHero .aurora-index i{width:24px}
- #homeHero .controls{left:auto!important;right:12px!important;bottom:12px!important;padding:5px 6px;gap:5px!important}
+ #homeHero .controls{left:12px!important;right:auto!important;top:12px!important;bottom:auto!important;padding:5px 6px;gap:5px!important}
  #homeHero .arrow{width:27px!important;height:27px!important;font-size:14px!important}
  #homeHero .dots{gap:4px!important}
  #homeHero .dot{width:5px!important;height:5px!important}
  #homeHero .dot.active{width:15px!important}
 }
-@media(prefers-reduced-motion:reduce){#homeHero .aurora-bg{transition:none!important}#homeHero .aurora-slide{transition:none!important}}
+@media(prefers-reduced-motion:reduce){#homeHero .aurora-bg,#homeHero .aurora-slide{transition:none!important}}
