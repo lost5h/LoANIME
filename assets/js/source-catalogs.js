@@ -16,7 +16,7 @@ async function load(reset=false){if(reset){requestNo++;if(controller)controller.
 try{let rows=[];
 if(type==='cinema'){const selected=kind==='all'?'all':kind;let path;if(query){path='/api/tmdb?kind=search&query='+encodeURIComponent(query)+'&page='+page+'&media='+selected}else{path='/api/tmdb?kind='+sort+'&media='+selected+'&page='+page}const response=await fetch(path,{signal:requestController.signal});const data=await response.json().catch(()=>({}));if(!response.ok){const err=new Error(data.errors?.[0]?.message||data.message||data.error||('HTTP '+response.status));err.status=response.status;throw err;}rows=(data.results||[]).filter(x=>x.media_type!=='person');hasMore=page<(data.total_pages||1)}
 else{
- const u=new URL('/api/comick',location.origin);u.searchParams.set('mode','search');u.searchParams.set('page',page);u.searchParams.set('limit',String(PAGE));u.searchParams.set('origin',origin);
+ const u=new URL('/api/comick',location.origin);u.searchParams.set('mode','search');u.searchParams.set('page',page);u.searchParams.set('limit',String(PAGE));u.searchParams.set('origin',origin);u.searchParams.set('sort',sort);
  if(query)u.searchParams.set('query',query);
  const response=await fetch(u,{signal:requestController.signal});const data=await response.json().catch(()=>({}));
  if(!response.ok)throw Error(data.message||data.error||('Comick HTTP '+response.status));
@@ -25,7 +25,7 @@ else{
   const hid=String(x.hid||x.slug||x.id||''),rating=Number(x.bayesian_rating||x.rating||0);
   return{id:hid,slug:x.slug||hid,title:{english:x.title||'مانهوا',romaji:x.alt_title||x.title||''},coverImage:{extraLarge:x.cover_url||x.thumbnail||'',large:x.cover_url||x.thumbnail||''},countryOfOrigin:country==='kr'?'KR':country==='cn'?'CN':country.toUpperCase(),averageScore:rating<=10?rating*10:rating,chapters:x.last_released_number||x.last_chapter||'',description:x.description||x.desc||'',external_ids:x.external_ids||{},legacyId:anilist?'anilist-'+anilist:''};
  }).filter(x=>['KR','CN'].includes(x.countryOfOrigin));
- hasMore=rows.length>=PAGE;
+ hasMore=!!data.meta?.hasNextPage;
  const translated=await translateBatch(rows.map(x=>(x.description||'').replace(/<[^>]*>/g,' ').slice(0,1200)));
  rows=rows.map((x,i)=>({...x,_descriptionAr:translated[i]||''}));
 }
