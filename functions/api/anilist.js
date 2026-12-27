@@ -1,7 +1,7 @@
 const API='https://graphql.anilist.co';
 let queue=Promise.resolve();
 let blockedUntil=0;
-let blockedStatus=0;
+let blockedStatus=0;\nlet lastUpstreamAt=0;
 async function digest(value){
  const bytes=new TextEncoder().encode(value);
  const hash=await crypto.subtle.digest('SHA-256',bytes);
@@ -23,7 +23,7 @@ export async function onRequestPost({request}){
   if(Date.now()<blockedUntil)return json({errors:[{message:'AniList temporary cooldown'}],upstreamStatus:blockedStatus},503,{'Retry-After':'15'});
   const response=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json','User-Agent':'LOANIME/1.0 (https://loanime.pages.dev)'},body:JSON.stringify({query,variables})});
   const raw=await response.text();
-  if(response.status===429||response.status===403){blockedStatus=response.status;blockedUntil=Date.now()+(response.status===403?120000:45000);return json({errors:[{message:response.status===403?'AniList denied this request (403).':'AniList rate limit reached (429).'}],upstreamStatus:response.status,cooldownMs:blockedUntil-Date.now()},503,{'Retry-After':String(response.status===403?120:45)})}
+  if(response.status===429||response.status===403){blockedStatus=response.status;blockedUntil=Date.now()+(response.status===403?120000:20000);return json({errors:[{message:response.status===403?'AniList denied this request (403).':'AniList rate limit reached (429).'}],upstreamStatus:response.status,cooldownMs:blockedUntil-Date.now()},503,{'Retry-After':String(response.status===403?120:20)})}
   if(!response.ok)return json({errors:[{message:'AniList upstream HTTP '+response.status}],upstreamStatus:response.status},502);
   let parsed;try{parsed=JSON.parse(raw)}catch{return json({errors:[{message:'Invalid AniList response'}]},502)}
   if(parsed.errors?.length)return json(parsed,200);
