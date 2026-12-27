@@ -160,16 +160,16 @@ async function getFillerMap(malId){
   if(cached&&cached.savedAt>Date.now()-30*86400000&&Array.isArray(cached.ids)){cached.ids.forEach(number=>map.set(String(number),true));return map}
  }catch{}
  try{
-  let page=1,hasNext=true,guard=0;
+  let page=1,hasNext=true,guard=0,loaded=false;
   while(hasNext&&guard++<20){
    const response=await fetch('https://api.tenrai.org/v1/anime/'+encodeURIComponent(malId)+'/episodes?filler=true&page='+page);
    if(!response.ok)break;
-   const payload=await response.json();
+   loaded=true;const payload=await response.json();
    (payload.data||[]).forEach(episode=>{if(episode.filler===true&&episode.mal_id!==undefined)map.set(String(episode.mal_id),true)});
    hasNext=!!payload.pagination?.has_next_page;page++;
    if(hasNext)await new Promise(resolve=>setTimeout(resolve,300));
   }
-  try{localStorage.setItem(cacheKey,JSON.stringify({savedAt:Date.now(),ids:[...map.keys()]}))}catch{}
+  if(loaded)try{localStorage.setItem(cacheKey,JSON.stringify({savedAt:Date.now(),ids:[...map.keys()]}))}catch{}
  }catch(error){console.warn('LOANIME filler metadata unavailable:',error)}
  return map;
 }
