@@ -85,7 +85,7 @@ function buildSlides(animeItems,movieItems,tvItems) {
   const description=isAnime?[item.seasonYear,item.format,item.episodes?item.episodes+' حلقة':''].filter(Boolean).join(' · '):(item.overview||'');
   const slide=document.createElement('article');
   slide.className='slide'+(index===0?' active':'')+(banner?' has-banner':'');
-  const mediaMarkup=banner?'<img class="slide-art-blur" src="'+esc(banner)+'" alt="" loading="eager">'+(poster?'<img class="slide-poster" src="'+esc(poster)+'" alt="غلاف '+esc(title)+'" loading="eager">':''):'';
+  const mediaMarkup=banner?'<img class="slide-art-blur" src="'+esc(banner)+'" alt="" loading="eager">'+(poster?'<img class="slide-artwork" src="'+esc(poster)+'" alt="غلاف '+esc(title)+'" loading="eager">':''):'';
   slide.innerHTML=mediaMarkup+'<div class="slide-copy"><span class="eyebrow">✦ '+type+' · LOANIME SPOTLIGHT</span><h1>'+esc(title)+'</h1><p>'+esc(description||'اكتشف تفاصيل هذا العمل وانضم إلى عالمه.')+'</p><div class="actions"><a class="primary" href="'+esc(href)+'">اكتشف العمل ←</a><a class="secondary" href="'+(isAnime?'category.html?type=anime':'category.html?type=cinema')+'">تصفح المزيد</a></div></div>';
   hero.insertBefore(slide,$('#heroControls'));
  });
