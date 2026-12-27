@@ -7,6 +7,13 @@ const configured = config.url && config.anonKey &&
 const $ = (selector) => document.querySelector(selector);
 const escapeHTML = value => String(value ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/\x27/g,"&#39;");
 function isVideoCover(url){return /\.(mp4|webm)(?:[?#]|$)/i.test(String(url||''));}
+const coverCacheKey=userId=>"loanime-profile-cover:"+String(userId||"");
+function readCachedCover(userId){
+  try{return localStorage.getItem(coverCacheKey(userId))||"";}catch{return "";}
+}
+function cacheCover(userId,url){
+  try{if(url)localStorage.setItem(coverCacheKey(userId),String(url));else localStorage.removeItem(coverCacheKey(userId));}catch(error){console.debug("Profile cover cache unavailable:",error);}
+}
 function mountCoverMedia(container,url,videoHint=false){
   if(!container)return;
   container.querySelectorAll(':scope > .account-cover-video').forEach(node=>node.remove());
@@ -91,6 +98,11 @@ function showAccount(user,preserveCoverPreview=false) {
   $("#profileEmail").textContent = user.email || "";
   $("#avatar").textContent = [...displayName][0]?.toUpperCase() || "L";
   $("#profileStatus").textContent = "تم تسجيل الدخول. بيانات الحساب مرتبطة بهذا المستخدم.";
+  // Restore the last confirmed cover immediately, before network reads finish.
+  if(!preserveCoverPreview){
+    const cachedCover=readCachedCover(user.id);
+    if(cachedCover)mountCoverMedia($("#accountCover"),cachedCover);
+  }
   loadMemberProfile(user,preserveCoverPreview).catch(error => {
     console.error("LOANIME profile load failed:", error);
     $("#profileSaveMessage").textContent = "تعذر تحميل الملف الشخصي. تحقق من تحديث قاعدة البيانات.";
@@ -135,7 +147,9 @@ async function loadAccountPublicProfile(user,preserveCoverPreview=false) {
   };
   const workUrl=(id,work)=>String(id).startsWith("anilist-")&&["manga","manhwa","manhua"].includes(String(work?.type||"").toLowerCase())?"work.html?type=manhwa&id="+encodeURIComponent(String(id).slice(7)):String(id).startsWith("anilist-")?"anime.html?anilist="+encodeURIComponent(String(id).slice(7)):"work.html?id="+encodeURIComponent(id);
   const name = profile.display_name || user.user_metadata?.display_name || "عضو LOANIME";
-  if(!preserveCoverPreview&&profile.cover_url) mountCoverMedia($("#accountCover"),profile.cover_url);
+  const savedCover=profile.cover_url||readCachedCover(user.id);
+  if(profile.cover_url)cacheCover(user.id,profile.cover_url);
+  if(!preserveCoverPreview&&savedCover) mountCoverMedia($("#accountCover"),savedCover);
   const publicHero=$("#accountPublicHero");
   if(profile.cover_url&&!isVideoCover(profile.cover_url)) publicHero.style.backgroundImage='linear-gradient(90deg,#08071188,#08071122),url("'+escapeHTML(profile.cover_url)+'")';
   else if(profile.cover_url&&isVideoCover(profile.cover_url)) publicHero.style.backgroundImage="";
@@ -192,12 +206,14 @@ async function loadMemberProfile(user,preserveCoverPreview=false) {
   }
   if (error) throw error;
   const profile = data || {};
+  const savedCover=profile.cover_url||readCachedCover(user.id);
+  if(profile.cover_url)cacheCover(user.id,profile.cover_url);
   $("#profileDisplayName").value = profile.display_name || user.user_metadata?.display_name || "";
   $("#profileBio").value = profile.bio || "";
   $("#libraryPublicToggle").checked = profile.library_public !== false;
   $("#progressPublicToggle").checked = profile.progress_public !== false;
-  if(!preserveCoverPreview) mountCoverMedia($("#accountCover"),profile.cover_url||"");
-  $("#coverFileName").textContent = profile.cover_url ? "يوجد غلاف محفوظ" : "لم يتم اختيار غلاف جديد";
+  if(!preserveCoverPreview&&savedCover) mountCoverMedia($("#accountCover"),savedCover);
+  $("#coverFileName").textContent = savedCover ? "يوجد غلاف محفوظ" : "لم يتم اختيار غلاف جديد";
   const fileInput = $("#profileAvatarFile");
   if (fileInput) fileInput.value = "";
   if (profile.avatar_url && /^https:\/\//i.test(profile.avatar_url)) {
@@ -426,6 +442,8 @@ $("#saveProfile").addEventListener("click", async () => {
       if(!verifiedProfile?.cover_url||verifiedProfile.cover_url!==cover_url)throw new Error("تم رفع الملف لكن لم يتم تثبيت رابط الغلاف في الملف الشخصي. تحقق من صلاحية تحديث cover_url في Supabase.");
       cover_url=verifiedProfile.cover_url;
     }
+    // Keep a durable local fallback so the cover is restored immediately on return.
+    if(coverFile)cacheCover(user.id,cover_url);
     await supabase.auth.updateUser({ data: { display_name } });
     $("#profileName").textContent = display_name;
     // Keep the already-playing local preview in place after save. Replacing it immediately
