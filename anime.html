@@ -35,11 +35,11 @@ function renderAnimeInsights(meta){
  const date=meta.startDate?.year?[meta.startDate.year,meta.startDate.month,meta.startDate.day].filter(Boolean).join('/'):meta.seasonYear||'غير متوفر';
  const studios=(meta.studios?.nodes||[]).filter(x=>x.isAnimationStudio).map(x=>x.name);
  const ranking=(meta.rankings||[]).filter(x=>x.rank).slice(0,3).map(x=>'#'+x.rank+' '+(x.context||'تصنيف Kitsu'));
- const stats=[['تقييم AniList',meta.averageScore?(meta.averageScore/10).toFixed(1)+'/10':'غير متوفر'],['التقييم المتوسط',meta.meanScore?(meta.meanScore/10).toFixed(1)+'/10':'غير متوفر'],['الشعبية',Number(meta.popularity||0).toLocaleString('ar-IQ')],['المفضلة',Number(meta.favourites||0).toLocaleString('ar-IQ')],['الحلقات',meta.episodes||'غير محدد'],['مدة الحلقة',meta.duration?meta.duration+' دقيقة':'غير محددة']];
+ const stats=[['تقييم Kitsu',meta.averageScore?(meta.averageScore/10).toFixed(1)+'/10':'غير متوفر'],['التقييم المتوسط',meta.meanScore?(meta.meanScore/10).toFixed(1)+'/10':'غير متوفر'],['الشعبية',Number(meta.popularity||0).toLocaleString('ar-IQ')],['المفضلة',Number(meta.favourites||0).toLocaleString('ar-IQ')],['الحلقات',meta.episodes||'غير محدد'],['مدة الحلقة',meta.duration?meta.duration+' دقيقة':'غير محددة']];
  const rows=[['التصنيف',fmt],['الحالة',status],['الموسم',season||'غير محدد'],['تاريخ العرض',date],['بلد الإنتاج',meta.countryOfOrigin||'غير محدد'],['المصدر الأصلي',meta.source||'غير محدد'],['استوديو التحريك',studios.join('، ')||'غير متوفر']];
  const escv=esc;
  const section=document.createElement('section');section.id='animeInsights';section.className='anime-insights';
- section.innerHTML='<div class="anime-insights-head"><div><span>KITSU DATA</span><h2>معلومات وتقييمات العمل</h2><p>بيانات موسعة من قاعدة Kitsu مع توضيح مصدر التقييم.</p></div><b>KITSU</b></div><div class="anime-insights-stats">'+stats.map(x=>'<article><small>'+escv(x[0])+'</small><strong>'+escv(x[1])+'</strong></article>').join('')+'</div><div class="anime-insights-details">'+rows.map(x=>'<div><small>'+escv(x[0])+'</small><b>'+escv(x[1])+'</b></div>').join('')+'</div>'+(ranking.length?'<div class="anime-insights-ranks"><b>تصنيفات AniList</b>'+ranking.map(x=>'<span>'+escv(x)+'</span>').join('')+'</div>':'')+'<p class="anime-insights-note">التقييمات والإحصائيات تتغير بحسب تحديثات Kitsu، ولا تمثل تقييم LOANIME الشخصي.</p>';
+ section.innerHTML='<div class="anime-insights-head"><div><span>KITSU DATA</span><h2>معلومات وتقييمات العمل</h2><p>بيانات موسعة من قاعدة Kitsu مع توضيح مصدر التقييم.</p></div><b>KITSU</b></div><div class="anime-insights-stats">'+stats.map(x=>'<article><small>'+escv(x[0])+'</small><strong>'+escv(x[1])+'</strong></article>').join('')+'</div><div class="anime-insights-details">'+rows.map(x=>'<div><small>'+escv(x[0])+'</small><b>'+escv(x[1])+'</b></div>').join('')+'</div>'+(ranking.length?'<div class="anime-insights-ranks"><b>تصنيفات Kitsu</b>'+ranking.map(x=>'<span>'+escv(x)+'</span>').join('')+'</div>':'')+'<p class="anime-insights-note">التقييمات والإحصائيات تتغير بحسب تحديثات Kitsu، ولا تمثل تقييم LOANIME الشخصي.</p>';
  host.insertAdjacentElement('afterend',section);
 }
 async function setupSeasons(id,details){
@@ -55,7 +55,7 @@ async function setupSeasons(id,details){
   let html='';
   if(seasons.length)html+='<section class="season-group"><h3 class="season-group-title">المواسم والأجزاء <span>'+seasons.length+' أجزاء</span></h3><div class="season-group-grid">'+seasons.map((item,index)=>card(item,'season',index)).join('')+'</div></section>';
   if(movies.length)html+='<section class="season-group"><h3 class="season-group-title">الأفلام المرتبطة <span>'+movies.length+' أفلام</span></h3><div class="season-group-grid">'+movies.map((item,index)=>card(item,'movie',index)).join('')+'</div></section>';
-  groups.innerHTML=html||'<p class="season-empty">لم تُسجّل AniList علاقات مباشرة لهذا العمل. جرّب تحديث القائمة لاحقاً.</p>';
+  groups.innerHTML=html||'<p class="season-empty">لم تُسجّل Kitsu علاقات مباشرة لهذا العمل. جرّب تحديث القائمة لاحقاً.</p>';
   if(!groups.dataset.bound){
    groups.dataset.bound='1';
    groups.addEventListener('click',event=>{
