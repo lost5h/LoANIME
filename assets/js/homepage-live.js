@@ -26,17 +26,17 @@ async function getUpcomingAnime(){
  return (await getJson(u)).data||[];
 }
 function normalizeManhwa(x){
- const country=String(x.country||x.countryOfOrigin||'').toLowerCase();
+ const country=String(x.country||x.country_code||x.countryOfOrigin||'').toLowerCase();
  const anilist=x.external_ids?.anilist||x.anilist_id||'';
  const hid=String(x.hid||x.slug||x.id||'');
  const title=x.title||x.titles?.[0]?.title||'مانهوا';
  const rating=Number(x.bayesian_rating||x.rating||0);
- return {id:hid,slug:x.slug||hid,title:{english:title,romaji:x.alt_title||title,native:''},coverImage:{extraLarge:x.cover_url||x.cover?.url||x.thumbnail||'',large:x.cover_url||x.cover?.url||x.thumbnail||''},countryOfOrigin:country==='kr'?'KR':country==='cn'?'CN':country.toUpperCase(),averageScore:rating<=10?rating*10:rating,chapters:x.last_released_number||x.last_chapter||'',volumes:x.volume_count||0,description:x.description||x.desc||'',external_ids:x.external_ids||{},legacyId:anilist?'anilist-'+anilist:''};
+ return {id:hid,slug:x.slug||hid,title:{english:title,romaji:x.alt_title||title,native:''},coverImage:{extraLarge:x.cover_url||x.cover?.url||x.thumbnail||(Array.isArray(x.md_covers)&&x.md_covers[0]?.b2key?'https://meo.comick.pictures/'+x.md_covers[0].b2key:''),large:x.cover_url||x.cover?.url||x.thumbnail||(Array.isArray(x.md_covers)&&x.md_covers[0]?.b2key?'https://meo.comick.pictures/'+x.md_covers[0].b2key:'')},countryOfOrigin:country==='kr'?'KR':country==='cn'?'CN':['KR','CN'].includes(country.toUpperCase())?country.toUpperCase():'UNKNOWN',averageScore:rating<=10?rating*10:rating,chapters:x.last_released_number||x.last_chapter||'',volumes:x.volume_count||0,description:x.description||x.desc||'',external_ids:x.external_ids||{},legacyId:anilist?'anilist-'+anilist:''};
 }
 async function getManhwa(){
  const u=new URL('/api/comick',location.origin);u.searchParams.set('mode','search');u.searchParams.set('limit','30');
  const rows=(await getJson(u)).data||[];
- return rows.map(normalizeManhwa).filter(x=>['KR','CN'].includes(x.countryOfOrigin)).slice(0,18);
+ return rows.map(normalizeManhwa).filter(x=>['KR','CN','UNKNOWN'].includes(x.countryOfOrigin)).slice(0,18);
 }
 async function tmdb(media, kind = 'latest') {
  const url = new URL('/api/tmdb',location.origin);
@@ -52,7 +52,7 @@ function animeCard(item) {
  return card({href:'anime.html?kitsu='+item.id,title:item.title?.english||item.title?.romaji||item.title?.native||'أنمي',image:item.coverImage?.extraLarge||item.coverImage?.large,type:'أنمي',rating:item.averageScore?(item.averageScore/10).toFixed(1):'',meta:[item.seasonYear,item.format,item.episodes?item.episodes+' حلقة':''].filter(Boolean).join(' · ')});
 }
 function manhwaCard(item) {
- return card({href:'work.html?type=manhwa&id=comick-'+encodeURIComponent(item.id)+'&slug='+encodeURIComponent(item.slug||item.id)+'&origin='+item.countryOfOrigin+'&legacy='+encodeURIComponent(item.legacyId||''),title:item.title?.english||item.title?.romaji||item.title?.native||'مانهوا',image:item.coverImage?.extraLarge||item.coverImage?.large,type:item.countryOfOrigin==='KR'?'مانهوا كورية':'مانها صينية',rating:item.averageScore?(item.averageScore/10).toFixed(1):'',meta:[item.chapters?'آخر فصل '+item.chapters:'',item.volumes?item.volumes+' مجلد':''].filter(Boolean).join(' · ')});
+ return card({href:'work.html?type=manhwa&id=comick-'+encodeURIComponent(item.id)+'&slug='+encodeURIComponent(item.slug||item.id)+'&origin='+item.countryOfOrigin+'&legacy='+encodeURIComponent(item.legacyId||''),title:item.title?.english||item.title?.romaji||item.title?.native||'مانهوا',image:item.coverImage?.extraLarge||item.coverImage?.large,type:item.countryOfOrigin==='KR'?'مانهوا كورية':item.countryOfOrigin==='CN'?'مانها صينية':'مانهوا كورية وصينية',rating:item.averageScore?(item.averageScore/10).toFixed(1):'',meta:[item.chapters?'آخر فصل '+item.chapters:'',item.volumes?item.volumes+' مجلد':''].filter(Boolean).join(' · ')});
 }
 function cinemaCard(item) {
  const isMovie = item.media_type === 'movie';
