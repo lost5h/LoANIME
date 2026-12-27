@@ -67,7 +67,7 @@ export async function onRequestGet({request}){
     if(['winter','spring','summer','fall'].includes(season))params.set('filter[season]',season);
     if(/^20\d\d$/.test(year||''))params.set('filter[seasonYear]',year);
    }
-   params.set('sort',sort==='score'?'-averageRating':sort==='popular'?'-userCount':sort==='upcoming'?'startDate':sort==='trending'?'-trendingRank':'-userCount');
+   params.set('sort',sort==='score'?'-averageRating':sort==='popular'?'-userCount':sort==='upcoming'?'startDate':sort==='trending'?'-userCount':'-userCount');
   }else params.set('sort',sort==='score'?'-averageRating':'-userCount');
   path='/'+type+'?'+params.toString();
   payload=await upstream(path);
