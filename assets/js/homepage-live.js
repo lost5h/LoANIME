@@ -32,7 +32,8 @@ async function getUpcomingAnime() {
 }
 async function getManhwa() {
  const query = 'query($country:CountryCode){Page(page:1,perPage:16){media(type:MANGA,countryOfOrigin:$country,isAdult:false,sort:POPULARITY_DESC){id title{romaji english native} coverImage{extraLarge large} countryOfOrigin averageScore chapters volumes}}}';
- const results = await Promise.all(['KR','CN'].map(country => ani(query,{country})));
+ const results=[];
+ for(const country of ['KR','CN'])results.push(await ani(query,{country}));
  return results.flatMap(x => x.Page.media || []).sort((a,b)=>(b.averageScore||0)-(a.averageScore||0)).slice(0,18);
 }
 async function tmdb(media, kind = 'latest') {
