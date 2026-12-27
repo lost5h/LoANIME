@@ -135,8 +135,10 @@ async function loadAccountPublicProfile(user) {
   };
   const workUrl=(id,work)=>String(id).startsWith("anilist-")&&["manga","manhwa","manhua"].includes(String(work?.type||"").toLowerCase())?"work.html?type=manhwa&id="+encodeURIComponent(String(id).slice(7)):String(id).startsWith("anilist-")?"anime.html?anilist="+encodeURIComponent(String(id).slice(7)):"work.html?id="+encodeURIComponent(id);
   const name = profile.display_name || user.user_metadata?.display_name || "عضو LOANIME";
-  mountCoverMedia($("#accountCover"),profile.cover_url||"");
-  const publicHero=$("#accountPublicHero");publicHero.style.backgroundImage=profile.cover_url&&!isVideoCover(profile.cover_url)?'linear-gradient(90deg,#08071188,#08071122),url("'+escapeHTML(profile.cover_url)+'")':"";
+  if(profile.cover_url) mountCoverMedia($("#accountCover"),profile.cover_url);
+  const publicHero=$("#accountPublicHero");
+  if(profile.cover_url&&!isVideoCover(profile.cover_url)) publicHero.style.backgroundImage='linear-gradient(90deg,#08071188,#08071122),url("'+escapeHTML(profile.cover_url)+'")';
+  else if(profile.cover_url&&isVideoCover(profile.cover_url)) publicHero.style.backgroundImage="";
   $("#libraryPublicToggle").checked = profile.library_public !== false;
   $("#progressPublicToggle").checked = profile.progress_public !== false;
   const avatar = profile.avatar_url && /^https:\/\//i.test(profile.avatar_url)
@@ -396,6 +398,9 @@ $("#saveProfile").addEventListener("click", async () => {
       const { data: publicUrlData } = supabase.storage.from("avatars").getPublicUrl(path);
       avatar_url = publicUrlData.publicUrl;
     }
+    if(coverFile&&!profileSchemaReady){
+      throw new Error("لم يتم العثور على أعمدة الغلاف في قاعدة البيانات. شغّل ملف supabase/profile-expansion.sql أولاً، ثم أعد حفظ الغلاف.");
+    }
     if(coverFile&&profileSchemaReady){
       const allowed=["image/png","image/jpeg","image/webp","video/mp4","video/webm"];
       if(!allowed.includes(coverFile.type)||coverFile.size>(coverFile.type.startsWith("video/")?10:5)*1024*1024)throw new Error("الصورة حتى 5 ميغابايت، والفيديو MP4 أو WebM حتى 10 ميغابايت.");
@@ -408,9 +413,16 @@ $("#saveProfile").addEventListener("click", async () => {
     if(profileSchemaReady)Object.assign(profilePayload,{cover_url,favorite_work_ids,library_public:$("#libraryPublicToggle").checked,progress_public:$("#progressPublicToggle").checked});
     const { error } = await supabase.from("profiles").update(profilePayload).eq("id", user.id);
     if (error) throw error;
+    // Confirm that Supabase actually persisted the new cover URL before clearing the local preview.
+    if(coverFile){
+      const {data:verifiedProfile,error:verifyError}=await supabase.from("profiles").select("cover_url").eq("id",user.id).maybeSingle();
+      if(verifyError)throw new Error("تم رفع ملف الغلاف، لكن تعذرت قراءة رابط الغلاف المحفوظ: "+verifyError.message);
+      if(!verifiedProfile?.cover_url||verifiedProfile.cover_url!==cover_url)throw new Error("تم رفع الملف لكن لم يتم تثبيت رابط الغلاف في الملف الشخصي. تحقق من صلاحية تحديث cover_url في Supabase.");
+      cover_url=verifiedProfile.cover_url;
+    }
     await supabase.auth.updateUser({ data: { display_name } });
     $("#profileName").textContent = display_name;
-    mountCoverMedia($("#accountCover"),cover_url);
+    mountCoverMedia($("#accountCover"),cover_url,!!coverFile&&coverFile.type.startsWith("video/"));
     if(coverFileInput)coverFileInput.value="";
     $("#coverFileName").textContent=cover_url?"تم حفظ الغلاف":"لم يتم اختيار غلاف جديد";
     if(selectedCoverPreviewUrl){URL.revokeObjectURL(selectedCoverPreviewUrl);selectedCoverPreviewUrl="";}
