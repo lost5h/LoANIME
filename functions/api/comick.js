@@ -18,14 +18,14 @@ export async function onRequestGet({request}){
  try{
   let response=await fetch(BASE+'/v1.0/search/?'+params.toString(),{headers:{Accept:'application/json','User-Agent':'LOANIME/2.0'}});
   let raw=await response.text(),payload;try{payload=raw?JSON.parse(raw):{}}catch{payload={message:raw.slice(0,200)}}
-  if(!response.ok&&response.status>=400&&response.status<500){
+  if(!response.ok&&response.status!==429&&response.status!==503){
    const fallback=new URLSearchParams({type:'comic',page:String(page),limit:String(limit),sort:'view',showall:'true',tachiyomi:'true'});
    if(query)fallback.set('q',query);
    response=await fetch(BASE+'/v1.0/search/?'+fallback.toString(),{headers:{Accept:'application/json','User-Agent':'LOANIME/2.0'}});
    raw=await response.text();try{payload=raw?JSON.parse(raw):{}}catch{payload={message:raw.slice(0,200)}}
   }
   if(!response.ok)return json({error:'Comick upstream HTTP '+response.status,message:payload.message||payload.error||'Catalog search unavailable'},502);
-  const rawRows=Array.isArray(payload)?payload:(Array.isArray(payload.data)?payload.data:Array.isArray(payload.results)?payload.results:Array.isArray(payload.comics)?payload.comics:[]);
+  const rawRows=Array.isArray(payload)?payload:(Array.isArray(payload.data)?payload.data:Array.isArray(payload.data?.results)?payload.data.results:Array.isArray(payload.results)?payload.results:Array.isArray(payload.comics)?payload.comics:[]);
   const all=rawRows.map(x=>x?.comic||x).filter(Boolean);
   const rows=all.filter(x=>{
    const country=String(x.country||x.country_code||x.countryOfOrigin||'').toLowerCase();
