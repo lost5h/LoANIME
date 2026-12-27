@@ -7,12 +7,12 @@ const configured = config.url && config.anonKey &&
 const $ = (selector) => document.querySelector(selector);
 const escapeHTML = value => String(value ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/\x27/g,"&#39;");
 function isVideoCover(url){return /\.(mp4|webm)(?:[?#]|$)/i.test(String(url||''));}
-function mountCoverMedia(container,url){
+function mountCoverMedia(container,url,videoHint=false){
   if(!container)return;
   container.querySelectorAll(':scope > .account-cover-video').forEach(node=>node.remove());
   container.style.backgroundImage='';
   if(!url)return;
-  if(isVideoCover(url)){
+  if(videoHint||isVideoCover(url)){
     const video=document.createElement('video');video.className='account-cover-video';video.src=url;video.muted=true;video.defaultMuted=true;video.autoplay=true;video.playsInline=true;video.setAttribute('playsinline','');video.setAttribute('muted','');video.preload='none';video.loop=false;
     let observer=null;
     const start=()=>{if(!video.isConnected)return;const play=video.play();if(play?.catch)play.catch(()=>{});};
@@ -317,7 +317,7 @@ coverFileInput?.addEventListener("change",()=>{
     $("#profileSaveMessage").textContent="الصورة حتى 5 ميغابايت، والفيديو MP4 أو WebM حتى 10 ميغابايت.";return;
   }
   selectedCoverPreviewUrl=URL.createObjectURL(file);
-  mountCoverMedia($("#accountCover"),selectedCoverPreviewUrl);
+  mountCoverMedia($("#accountCover"),selectedCoverPreviewUrl,file.type.startsWith("video/"));
   name.textContent=file.name+(file.type.startsWith("video/")?" · معاينة فيديو (أول 5 ثوانٍ)":" · معاينة الغلاف");
 });
 let selectedCoverPreviewUrl="";
