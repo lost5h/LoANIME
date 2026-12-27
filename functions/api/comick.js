@@ -25,7 +25,12 @@ export async function onRequestGet({request}){
    raw=await response.text();try{payload=raw?JSON.parse(raw):{}}catch{payload={message:raw.slice(0,200)}}
   }
   if(!response.ok)return json({error:'Comick upstream HTTP '+response.status,message:payload.message||payload.error||'Catalog search unavailable'},502);
-  const rawRows=Array.isArray(payload)?payload:(Array.isArray(payload.data)?payload.data:Array.isArray(payload.data?.results)?payload.data.results:Array.isArray(payload.results)?payload.results:Array.isArray(payload.comics)?payload.comics:[]);
+  let rawRows=Array.isArray(payload)?payload:(Array.isArray(payload.data)?payload.data:Array.isArray(payload.data?.results)?payload.data.results:Array.isArray(payload.results)?payload.results:Array.isArray(payload.comics)?payload.comics:[]);
+  if(!rawRows.length&&sort!=='view'&&response.ok){
+   const fallback=new URLSearchParams({type:'comic',page:String(page),limit:String(limit),sort:'view',showall:'true',tachiyomi:'true'});if(query)fallback.set('q',query);
+   const retry=await fetch(BASE+'/v1.0/search/?'+fallback.toString(),{headers:{Accept:'application/json','User-Agent':'LOANIME/2.0'}});
+   if(retry.ok){const retryRaw=await retry.text();let retryPayload={};try{retryPayload=retryRaw?JSON.parse(retryRaw):{}}catch{};rawRows=Array.isArray(retryPayload)?retryPayload:(Array.isArray(retryPayload.data)?retryPayload.data:Array.isArray(retryPayload.results)?retryPayload.results:Array.isArray(retryPayload.comics)?retryPayload.comics:[])}
+  }
   const all=rawRows.map(x=>x?.comic||x).filter(Boolean);
   const rows=all.filter(x=>{
    const country=String(x.country||x.country_code||x.countryOfOrigin||'').toLowerCase();
