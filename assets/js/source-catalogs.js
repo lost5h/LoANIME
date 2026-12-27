@@ -21,10 +21,10 @@ else{
  const response=await fetch(u,{signal:requestController.signal});const data=await response.json().catch(()=>({}));
  if(!response.ok)throw Error(data.message||data.error||('Comick HTTP '+response.status));
  rows=(data.data||[]).map(x=>{
-  const country=String(x.country||'').toLowerCase(),anilist=x.external_ids?.anilist||'';
+  const country=String(x.country||x.country_code||x.countryOfOrigin||'').toLowerCase(),anilist=x.external_ids?.anilist||'';
   const hid=String(x.hid||x.slug||x.id||''),rating=Number(x.bayesian_rating||x.rating||0),cover=x.cover_url||x.thumbnail||(Array.isArray(x.md_covers)&&x.md_covers[0]?.b2key?'https://meo.comick.pictures/'+x.md_covers[0].b2key:'');
-  return{id:hid,slug:x.slug||hid,title:{english:x.title||'مانهوا',romaji:x.alt_title||x.title||''},coverImage:{extraLarge:cover,large:cover},countryOfOrigin:country==='kr'?'KR':country==='cn'?'CN':String(x.country_code||x.countryOfOrigin||'').toUpperCase(),averageScore:rating<=10?rating*10:rating,chapters:x.last_released_number||x.last_chapter||'',description:x.description||x.desc||'',external_ids:x.external_ids||{},legacyId:anilist?'anilist-'+anilist:''};
- }).filter(x=>!x.countryOfOrigin||['KR','CN'].includes(x.countryOfOrigin));
+  return{id:hid,slug:x.slug||hid,title:{english:x.title||'مانهوا',romaji:x.alt_title||x.title||''},coverImage:{extraLarge:cover,large:cover},countryOfOrigin:country==='kr'?'KR':country==='cn'?'CN':['KR','CN'].includes(country.toUpperCase())?country.toUpperCase():'UNKNOWN',averageScore:rating<=10?rating*10:rating,chapters:x.last_released_number||x.last_chapter||'',description:x.description||x.desc||'',external_ids:x.external_ids||{},legacyId:anilist?'anilist-'+anilist:''};
+ }).filter(x=>['KR','CN','UNKNOWN'].includes(x.countryOfOrigin));
  hasMore=!!data.meta?.hasNextPage;
  const translated=await translateBatch(rows.map(x=>(x.description||'').replace(/<[^>]*>/g,' ').slice(0,1200)));
  rows=rows.map((x,i)=>({...x,_descriptionAr:translated[i]||''}));
