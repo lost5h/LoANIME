@@ -81,7 +81,7 @@ function showRecovery() {
   accountState.classList.remove("show");
   $("#recoveryState").hidden = false;
 }
-function showAccount(user) {
+function showAccount(user,preserveCoverPreview=false) {
   $("#recoveryState").hidden = true;
   authLayout.hidden = true;
   authLayout.style.display = "none";
@@ -91,11 +91,11 @@ function showAccount(user) {
   $("#profileEmail").textContent = user.email || "";
   $("#avatar").textContent = [...displayName][0]?.toUpperCase() || "L";
   $("#profileStatus").textContent = "تم تسجيل الدخول. بيانات الحساب مرتبطة بهذا المستخدم.";
-  loadMemberProfile(user).catch(error => {
+  loadMemberProfile(user,preserveCoverPreview).catch(error => {
     console.error("LOANIME profile load failed:", error);
     $("#profileSaveMessage").textContent = "تعذر تحميل الملف الشخصي. تحقق من تحديث قاعدة البيانات.";
   });
-  loadAccountPublicProfile(user).catch(error => {
+  loadAccountPublicProfile(user,preserveCoverPreview).catch(error => {
     console.error("LOANIME public profile load failed:", error);
     $("#accountPublicHero").innerHTML = '<div class="account-public-empty">تعذر تحميل ملفك العام. حاول تحديث الصفحة.</div>';
   });
@@ -135,7 +135,7 @@ async function loadAccountPublicProfile(user,preserveCoverPreview=false) {
   };
   const workUrl=(id,work)=>String(id).startsWith("anilist-")&&["manga","manhwa","manhua"].includes(String(work?.type||"").toLowerCase())?"work.html?type=manhwa&id="+encodeURIComponent(String(id).slice(7)):String(id).startsWith("anilist-")?"anime.html?anilist="+encodeURIComponent(String(id).slice(7)):"work.html?id="+encodeURIComponent(id);
   const name = profile.display_name || user.user_metadata?.display_name || "عضو LOANIME";
-  if(profile.cover_url) mountCoverMedia($("#accountCover"),profile.cover_url);
+  if(!preserveCoverPreview&&profile.cover_url) mountCoverMedia($("#accountCover"),profile.cover_url);
   const publicHero=$("#accountPublicHero");
   if(profile.cover_url&&!isVideoCover(profile.cover_url)) publicHero.style.backgroundImage='linear-gradient(90deg,#08071188,#08071122),url("'+escapeHTML(profile.cover_url)+'")';
   else if(profile.cover_url&&isVideoCover(profile.cover_url)) publicHero.style.backgroundImage="";
@@ -234,7 +234,7 @@ async function init() {
   if (session?.user) showAccount(session.user);
   supabase.auth.onAuthStateChange((event, sessionNow) => {
     if (event === "PASSWORD_RECOVERY") { showRecovery(); return; }
-    if (sessionNow?.user) showAccount(sessionNow.user);
+    if (sessionNow?.user) showAccount(sessionNow.user,event === "USER_UPDATED");
     else showAuth();
   });
 }
