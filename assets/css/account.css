@@ -229,3 +229,16 @@ body:has(#accountState) .intro{display:none}
  .account-profile-main .profile-head .avatar{width:72px!important;height:72px!important;min-width:72px!important;max-width:72px!important;flex-basis:72px!important}
  .account-profile-main .status-line{margin-inline-start:87px!important}
 }
+
+
+/* Animated profile covers: media stays inside the existing cover frame. */
+.account-profile-cover,.account-public-hero{position:relative;overflow:hidden;isolation:isolate}
+.account-cover-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 42%;z-index:0;pointer-events:none;background:#10101f}
+.account-profile-cover:after{z-index:1}
+.account-profile-main{z-index:2}
+.account-public-hero>.account-cover-video{z-index:0}
+.account-public-hero>.account-public-avatar,.account-public-hero>.account-public-identity{position:relative;z-index:1}
+.cover-picker-card{align-items:flex-start}
+.cover-picker-card>div{flex:1;min-width:170px}
+.cover-picker-card #coverFileName{flex-basis:100%;font-size:9px;color:#a99fbd;line-height:1.7}
+@media(prefers-reduced-motion:reduce){.account-cover-video{display:none}}
