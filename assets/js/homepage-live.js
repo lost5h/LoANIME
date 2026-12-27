@@ -2,7 +2,7 @@
 'use strict';
 const $ = (s) => document.querySelector(s);
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const API = '/api/anilist';
+const API = 'https://graphql.anilist.co';
 let slideIndex = 0, slideTimer = null, slideCount = 0;
 
 function currentSeason() {
@@ -12,11 +12,9 @@ function currentSeason() {
  return {season,year,label:names[season]+' '+year};
 }
 async function ani(query, variables = {}) {
- const response = await fetch(API,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({query,variables})});
- if (!response.ok) throw new Error('AniList HTTP '+response.status);
- const data = await response.json();
- if (data.errors && data.errors.length) throw new Error(data.errors[0].message);
- return data.data;
+ const body=JSON.stringify({query,variables});let lastError;
+ for(const endpoint of [API,'/api/anilist']){try{const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error('AniList HTTP '+response.status);if(data.errors?.length)throw new Error(data.errors[0].message);if(data.data)return data.data;throw new Error('AniList returned an empty response')}catch(error){lastError=error}}
+ throw lastError||new Error('تعذر الاتصال بـ AniList');
 }
 async function getAnime(sort, count, season) {
  const seasonFilter = season ? ',season:$season,seasonYear:$year' : '';
