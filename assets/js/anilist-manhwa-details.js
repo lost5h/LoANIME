@@ -32,7 +32,7 @@ async function load(){
   const root=result.raw||result.data?.[0]||{},comic=root.comic||root.data?.comic||root.data||root;
   const title=comic.title||comic.name||root.title||'عمل بدون عنوان';
   const description=await translate(comic.desc||comic.description||root.desc||'');
-  const cover=comic.cover_url||comic.cover?.url||comic.thumbnail||root.cover_url||'';
+  const cover=comic.cover_url||comic.cover?.url||comic.thumbnail||root.cover_url||(comic.md_covers?.[0]?.b2key?'https://meo.comick.pictures/'+comic.md_covers[0].b2key:'');
   const country=String(comic.country||comic.countryOfOrigin||origin).toLowerCase();
   const label=country==='kr'||country==='ko'?'مانهوا كورية':country==='cn'||country==='zh'?'مانها صينية':'مانهوا';
   const genres=(comic.genres||root.genres||[]).map(x=>typeof x==='string'?x:(x.name||x.title||'')).filter(Boolean);
