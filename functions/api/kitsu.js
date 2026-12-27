@@ -38,23 +38,38 @@ export async function onRequestGet({request}){
    return json({data:normalize(all.data,all.included||[]),mappings:(all.included||[]).filter(x=>x.type==='mappings').map(x=>x.attributes||{}),relations:[]});
   }
   if(mode==='details'||mode==='relations'){
-   path='/'+type+'/'+encodeURIComponent(id)+'?include=mappings,categories,mediaRelationships.destination';
-   payload=await upstream(path);
-   const resource=payload.data;
-   if(!resource)return json({error:'Kitsu title not found'},404);
-   const included=payload.included||[];
-   const normalized=normalize(resource,included);
-   const relations=[];
-   const rels=included.filter(x=>x.type==='mediaRelationships');
-   const mediaById=new Map(included.filter(x=>x.type==='anime').map(x=>[String(x.id),x]));
-   for(const rel of rels){
-    const destination=rel.relationships?.destination?.data;
-    const source=rel.relationships?.source?.data;
-    const other=String(destination?.id)===String(id)?source:destination;
-    if(other?.type==='anime'&&mediaById.has(String(other.id)))relations.push(normalize(mediaById.get(String(other.id)),included));
+   const include='mappings,categories,mediaRelationships.source,mediaRelationships.destination';
+   const rootPayload=await upstream('/'+type+'/'+encodeURIComponent(id)+'?include='+include);
+   if(!rootPayload.data)return json({error:'Kitsu title not found'},404);
+   const rootResource=rootPayload.data, nodes=new Map([[String(id),rootResource]]), includedMap=new Map();
+   const absorb=(payload)=>{
+    for(const item of payload.included||[])includedMap.set(item.type+':'+String(item.id),item);
+    for(const item of payload.data?[payload.data]:[]){
+     if(item.type==='anime')nodes.set(String(item.id),item);
+    }
+    for(const rel of payload.included||[]){
+     if(rel.type!=='mediaRelationships')continue;
+     for(const side of ['source','destination']){
+      const ref=rel.relationships?.[side]?.data;
+      if(ref?.type==='anime'&&ref.id&&!nodes.has(String(ref.id)))queue.add(String(ref.id));
+     }
+    }
+   };
+   const queue=new Set();
+   absorb(rootPayload);
+   let rounds=0;
+   while(queue.size&&nodes.size<30&&rounds<6){
+    const batch=[...queue].slice(0,Math.min(10,30-nodes.size));batch.forEach(x=>queue.delete(x));rounds++;
+    const responses=await Promise.all(batch.map(async relatedId=>{
+     try{return await upstream('/anime/'+encodeURIComponent(relatedId)+'?include='+include)}catch{return null}
+    }));
+    for(const payload of responses)if(payload?.data)absorb(payload);
    }
+   const allIncluded=[...includedMap.values()];
+   const relations=[...nodes.values()].filter(item=>String(item.id)!==String(id)).map(item=>normalize(item,allIncluded));
+   const normalized=normalize(rootResource,allIncluded);
    if(mode==='relations')return json({data:relations});
-   return json({data:normalized,mappings:included.filter(x=>x.type==='mappings').map(x=>x.attributes||{}),relations});
+   return json({data:normalized,mappings:allIncluded.filter(x=>x.type==='mappings').map(x=>x.attributes||{}),relations});
   }
   if(mode!=='collection')return json({error:'Unsupported Kitsu mode'},400);
   const params=new URLSearchParams();
