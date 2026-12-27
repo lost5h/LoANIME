@@ -181,8 +181,14 @@ async function loadMemberProfile(user,preserveCoverPreview=false) {
   let { data, error } = await supabase.from("profiles")
     .select("display_name,bio,avatar_url,cover_url,favorite_work_ids,library_public,progress_public,role").eq("id", user.id).maybeSingle();
   if(error&&(error.code==="42703"||error.code==="PGRST204"||/schema cache/i.test(error.message||""))){
-    const legacy=await supabase.from("profiles").select("display_name,bio,avatar_url,role").eq("id",user.id).maybeSingle();
-    data=legacy.data;error=legacy.error;
+    // Retry with cover_url retained: another optional profile column must not
+    // make an already-saved cover disappear when the account page is reopened.
+    const withCover=await supabase.from("profiles").select("display_name,bio,avatar_url,cover_url,role").eq("id",user.id).maybeSingle();
+    data=withCover.data;error=withCover.error;
+    if(error&&(error.code==="42703"||error.code==="PGRST204"||/schema cache/i.test(error.message||""))){
+      const legacy=await supabase.from("profiles").select("display_name,bio,avatar_url,role").eq("id",user.id).maybeSingle();
+      data=legacy.data;error=legacy.error;
+    }
   }
   if (error) throw error;
   const profile = data || {};
