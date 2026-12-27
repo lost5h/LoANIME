@@ -47,7 +47,7 @@ function renderWatchOrder(id,seasons,movies,extras){
  const core=(seasons||[]).map((x,i)=>({...x,kind:'core',rank:i+1}));
  const optional=[...(movies||[]).map(x=>({...x,kind:'movie'})),...(extras||[]).map(x=>({...x,kind:'extra'}))];
  const rows=[...core,...optional].sort((a,b)=>(Number(a.year)||9999)-(Number(b.year)||9999)||((a.kind==='core'?0:1)-(b.kind==='core'?0:1))||String(a.title).localeCompare(String(b.title)));
- if(!rows.length){panel.hidden=true;return;}panel.hidden=false;count.textContent=rows.length+' محطة';
+ if(rows.length<2){panel.hidden=true;return;}panel.hidden=false;count.textContent=rows.length+' محطة';
  list.innerHTML=rows.map((item,index)=>'<a class="watch-order-item" href="anime.html?kitsu='+encodeURIComponent(item.id)+'"><span class="watch-order-number">'+(index+1)+'</span>'+(item.image?'<img src="'+esc(item.image)+'" alt="" loading="lazy">':'<span class="watch-order-placeholder">✦</span>')+'<span class="watch-order-copy"><b>'+esc(item.title)+'</b><small>'+esc([item.year,item.format,item.episodes?item.episodes+' حلقة':''].filter(Boolean).join(' · ')||'أنمي')+'</small></span><span class="watch-order-type '+(item.kind==='core'?'is-core':'is-extra')+'">'+(item.kind==='core'?'أساسي':item.kind==='movie'?'فيلم':'إضافي')+'</span><span class="watch-order-arrow">←</span></a>').join('');
 }
 function renderAnimeInsights(meta){
