@@ -20,6 +20,7 @@ export async function onRequestPost({request}){
  if(cache){const hit=await cache.match(cacheKey);if(hit)return new Response(hit.body,{status:200,headers:{'Content-Type':'application/json; charset=utf-8','X-LOANIME-Cache':'HIT','Cache-Control':'public, max-age=60'}})}
  if(Date.now()<blockedUntil)return json({errors:[{message:blockedStatus===403?'AniList is temporarily denying requests. Please retry later.':'AniList rate limit reached. Please retry later.'}],upstreamStatus:blockedStatus,cooldownMs:blockedUntil-Date.now()},503,{'Retry-After':String(Math.max(5,Math.ceil((blockedUntil-Date.now())/1000)))});
  let release;const previous=queue;queue=new Promise(resolve=>release=resolve);await previous;
+ try{
   if(cache){const queuedHit=await cache.match(cacheKey);if(queuedHit)return new Response(queuedHit.body,{status:200,headers:{'Content-Type':'application/json; charset=utf-8','X-LOANIME-Cache':'HIT','Cache-Control':'public, max-age=60'}})}
   if(Date.now()<blockedUntil)return json({errors:[{message:'AniList temporary cooldown'}],upstreamStatus:blockedStatus},503,{'Retry-After':'15'});
   const wait=Math.max(0,1100-(Date.now()-lastUpstreamAt));if(wait)await new Promise(resolve=>setTimeout(resolve,wait));lastUpstreamAt=Date.now();
