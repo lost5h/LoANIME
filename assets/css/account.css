@@ -243,3 +243,13 @@ body:has(#accountState) .intro{display:none}
 .cover-picker-card>div{flex:1;min-width:170px}
 .cover-picker-card #coverFileName{flex-basis:100%;font-size:9px;color:#a99fbd;line-height:1.7}
 @media(prefers-reduced-motion:reduce){.account-cover-video{display:none}}
+
+/* Public personal collections */
+.account-public-collections{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:9px}
+.account-public-collection{display:flex;align-items:center;gap:10px;min-width:0;padding:11px;border:1px solid #3b2d55;border-radius:12px;background:linear-gradient(135deg,#1b1530,#100d1c);text-decoration:none;transition:.18s}
+.account-public-collection:hover{border-color:#80dfff;transform:translateY(-2px)}
+.account-public-collection-icon{width:36px;height:36px;flex:none;display:grid;place-items:center;border-radius:10px;background:#123b59;color:#8fe5ff;font-size:17px}
+.account-public-collection>span:nth-child(2){display:grid;gap:3px;min-width:0;flex:1}
+.account-public-collection b{color:#f1eaff;font-size:11px}
+.account-public-collection small{color:#a99fbd;font-size:9px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.account-public-collection i{color:#8fe5ff;font-style:normal}
