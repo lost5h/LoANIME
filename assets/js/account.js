@@ -13,8 +13,8 @@ function mountCoverMedia(container,url,videoHint=false){
   container.style.backgroundImage='';
   if(!url)return;
   if(videoHint||isVideoCover(url)){
-    const video=document.createElement('video');video.className='account-cover-video';video.src=url;video.muted=true;video.defaultMuted=true;video.autoplay=true;video.playsInline=true;video.setAttribute('playsinline','');video.setAttribute('muted','');video.preload='none';video.loop=false;
-    let observer=null;
+    if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
+    const video=document.createElement('video');video.className='account-cover-video';video.src=url;video.muted=true;video.defaultMuted=true;video.autoplay=false;video.playsInline=true;video.setAttribute('playsinline','');video.setAttribute('muted','');video.preload='none';video.loop=false;
     const start=()=>{if(!video.isConnected)return;const play=video.play();if(play?.catch)play.catch(()=>{});};
     video.addEventListener('loadedmetadata',()=>{if(Number.isFinite(video.duration)&&video.duration<=5.05)video.loop=true;start();},{once:true});
     video.addEventListener('timeupdate',()=>{if(!video.loop&&video.currentTime>=5){video.currentTime=0;start();}});
