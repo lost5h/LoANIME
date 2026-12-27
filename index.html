@@ -23,6 +23,33 @@
 .slide>img.slide-art-blur{z-index:0!important;opacity:.72!important;filter:blur(32px) brightness(.34) saturate(1.15)!important}
 .slide .actions{z-index:5!important;position:relative}
 @media(max-width:650px){.slide>img.slide-poster{left:12px!important;right:auto!important;width:34%!important;height:62%!important}.slide.has-banner .slide-copy{right:12px!important;left:40%!important;width:57%!important;max-width:57%!important;bottom:54px!important}.slide.has-banner .slide-copy h1{font-size:clamp(18px,4.8vw,28px)!important;line-height:1.25}.slide.has-banner .slide-copy p{font-size:10px;line-height:1.55}}
+
+/* LOANIME hero layout v124: isolated artwork column and readable copy column */
+.slide{background:#071525;isolation:isolate}
+.slide>img.slide-art-blur{inset:-4%;width:108%;height:108%;object-fit:cover;filter:blur(34px) brightness(.22) saturate(1.1)!important;opacity:.48!important;z-index:0!important;transform:scale(1.04)}
+.slide>img.slide-backdrop{display:none!important}
+.slide>img.slide-poster{position:absolute!important;left:clamp(24px,5.5vw,78px)!important;right:auto!important;top:50%!important;width:clamp(170px,27%,310px)!important;height:82%!important;max-height:500px;object-fit:contain!important;object-position:center!important;transform:translateY(-50%)!important;z-index:2!important;border:1px solid rgba(125,211,252,.24);border-radius:16px;background:rgba(4,15,29,.5);box-shadow:0 24px 58px rgba(0,0,0,.58);padding:5px}
+.slide.has-banner:after{z-index:1!important;background:linear-gradient(90deg,rgba(3,11,22,.04) 0%,rgba(3,11,22,.14) 35%,rgba(3,11,22,.84) 59%,rgba(3,11,22,.98) 100%),linear-gradient(0deg,rgba(3,11,22,.52),transparent 62%)!important}
+.slide.has-banner .slide-copy{left:auto!important;right:clamp(26px,6.5vw,88px)!important;top:50%;bottom:auto!important;transform:translateY(-50%);width:min(46%,600px)!important;max-width:600px!important;text-align:right;z-index:3!important}
+.slide.has-banner .slide-copy h1{line-height:1.2;overflow-wrap:anywhere;text-shadow:0 3px 20px #0009}
+.slide.has-banner .slide-copy p{max-width:560px;line-height:1.85}
+.slide.has-banner .actions{justify-content:flex-start}
+@media(max-width:850px){
+ .slider{height:clamp(390px,58vw,510px)}
+ .slide>img.slide-poster{left:3.5%!important;width:31%!important;height:76%!important}
+ .slide.has-banner .slide-copy{right:4%!important;width:57%!important;max-width:57%!important}
+}
+@media(max-width:650px){
+ .slider{height:460px}
+ .slide>img.slide-poster{left:3%!important;width:34%!important;height:61%!important;top:40%!important;padding:3px;border-radius:11px}
+ .slide.has-banner:after{background:linear-gradient(90deg,rgba(3,11,22,.03) 0%,rgba(3,11,22,.18) 36%,rgba(3,11,22,.91) 60%,rgba(3,11,22,.98) 100%),linear-gradient(0deg,rgba(3,11,22,.72),transparent 65%)!important}
+ .slide.has-banner .slide-copy{right:3%!important;left:40%!important;top:50%!important;bottom:auto!important;transform:translateY(-50%);width:57%!important;max-width:57%!important}
+ .slide.has-banner .slide-copy h1{font-size:clamp(19px,5.2vw,27px)!important;margin:10px 0 8px}
+ .slide.has-banner .slide-copy p{font-size:10px;line-height:1.65;-webkit-line-clamp:4}
+ .slide.has-banner .eyebrow{font-size:8px;padding:5px 8px}
+ .slide.has-banner .actions{gap:7px}
+ .slide.has-banner .primary,.slide.has-banner .secondary{padding:9px 10px;font-size:10px}
+}
 </style></head><body><header><div class="wrap head"><a class="logo" href="index.html"><b>LO</b>ANIME<small>BEYOND THE SCREEN</small></a><nav id="homeNav"><a class="active" href="index.html">الرئيسية</a><a href="category.html?type=anime">الأنمي</a><a href="category.html?type=manhwa">المانهوا</a><a href="category.html?type=cinema">الأفلام والمسلسلات</a><a href="anime-news.html">أخبار الأنمي</a></nav><button class="menu" id="homeMenu" aria-label="القائمة">☰</button></div></header><main class="wrap">
 <section class="hero"><div class="slider" id="homeHero"><div class="loading" id="heroLoading">جارٍ تجهيز أحدث الأعمال…</div><div class="controls" id="heroControls" hidden><button class="arrow" id="heroPrev" aria-label="السابق">‹</button><div class="dots" id="heroDots"></div><button class="arrow" id="heroNext" aria-label="التالي">›</button></div></div><div class="status" id="homeStatus">تُحدّث الأعمال تلقائياً من AniList وTMDB.</div><div class="shortcuts"><a class="shortcut" href="category.html?type=anime"><i>✦</i><span><strong>الأنمي</strong><small>اكتشف أحدث الأعمال</small></span></a><a class="shortcut" href="category.html?type=manhwa"><i>▤</i><span><strong>المانهوا والمانها</strong><small>الكورية والصينية</small></span></a><a class="shortcut" href="category.html?type=cinema"><i>▣</i><span><strong>الأفلام</strong><small>إصدارات سينمائية</small></span></a><a class="shortcut" href="category.html?type=cinema"><i>◷</i><span><strong>المسلسلات</strong><small>أعمال تلفزيونية</small></span></a></div></section>
 <section class="section"><div class="section-head"><div class="section-title"><span class="mark"></span><div><h2>أنميات رائجة الآن</h2><p>الأعمال الأكثر تداولاً ومتابعة.</p></div></div><a class="more" href="category.html?type=anime">كل الأنمي ←</a></div><div class="rail" id="trendingAnime"><div class="empty">جارٍ تحميل الأنمي…</div></div></section>
