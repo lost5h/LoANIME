@@ -76,13 +76,13 @@ function buildSlides(animeItems,movieItems,tvItems) {
   const title=isAnime?(item.title?.english||item.title?.romaji||item.title?.native):(item.title||item.name||'عمل جديد');
   const banner=isAnime?(item.bannerImage||''):(item.backdrop_path?'https://image.tmdb.org/t/p/original'+item.backdrop_path:'');
   const poster=isAnime?(item.coverImage?.extraLarge||item.coverImage?.large||''):(item.poster_path?'https://image.tmdb.org/t/p/w780'+item.poster_path:'');
-  const image=banner||poster;
+  const backdrop=banner||poster;
   const href=isAnime?'anime.html?anilist='+item.id:'work.html?type=cinema&media='+(isMovie?'movie':'tv')+'&id='+encodeURIComponent(item.id);
   const type=isAnime?'أنمي':isMovie?'فيلم':'مسلسل';
   const description=isAnime?[item.seasonYear,item.format,item.episodes?item.episodes+' حلقة':''].filter(Boolean).join(' · '):(item.overview||'');
   const slide=document.createElement('article');
-  slide.className='slide'+(index===0?' active':'')+(!banner&&poster?' has-poster':'');
-  const mediaMarkup=banner?'<img class="slide-backdrop" src="'+esc(banner)+'" alt="" loading="eager">':(poster?'<img class="slide-backdrop" src="'+esc(poster)+'" alt="" loading="eager"><img class="slide-poster" src="'+esc(poster)+'" alt="غلاف '+esc(title)+'" loading="eager">':'');
+  slide.className='slide'+(index===0?' active':'')+(poster?' has-poster':'');
+  const mediaMarkup=(backdrop?'<img class="slide-backdrop" src="'+esc(backdrop)+'" alt="" loading="eager">':'')+(poster?'<img class="slide-poster" src="'+esc(poster)+'" alt="غلاف '+esc(title)+'" loading="eager">':'');
   slide.innerHTML=mediaMarkup+'<div class="slide-copy"><span class="eyebrow">✦ '+type+' · LOANIME SPOTLIGHT</span><h1>'+esc(title)+'</h1><p>'+esc(description||'اكتشف تفاصيل هذا العمل وانضم إلى عالمه.')+'</p><div class="actions"><a class="primary" href="'+esc(href)+'">اكتشف العمل ←</a><a class="secondary" href="'+(isAnime?'category.html?type=anime':'category.html?type=cinema')+'">تصفح المزيد</a></div></div>';
   hero.insertBefore(slide,$('#heroControls'));
  });
