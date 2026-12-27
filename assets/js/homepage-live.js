@@ -85,18 +85,17 @@ function buildSlides(animeItems,movieItems,tvItems) {
   const description=isAnime?(item.synopsis||item.description||'اكتشف تفاصيل هذا العمل وانضم إلى عالمه.'):(item.overview||'اكتشف تفاصيل هذا العمل وانضم إلى عالمه.');
   const slide=document.createElement('article');
   slide.className='slide aurora-slide'+(index===0?' active':'');
-  const visual=backdrop?'<img class="aurora-bg" src="'+esc(backdrop)+'" alt="" loading="'+(index===0?'eager':'lazy')+'">':'';
-  slide.innerHTML=visual+
-   '<div class="aurora-shade"></div>'+
-   '<div class="aurora-content">'+
-    '<div class="aurora-kicker"><span class="aurora-kicker-dot"></span> اختيار LOANIME <span class="aurora-kicker-sep">/</span> '+esc(type)+'</div>'+
+  const visual='<div class="aurora-visual">'+(backdrop?'<img class="aurora-bg" src="'+esc(backdrop)+'" alt="" loading="'+(index===0?'eager':'lazy')+'">':'<div class="aurora-empty-art"></div>')+'<div class="aurora-image-glow"></div></div>';
+  slide.innerHTML=
+   '<div class="aurora-copy-panel">'+
+    '<div class="aurora-kicker"><span class="aurora-kicker-dot"></span> LOANIME ORIGINAL <span class="aurora-kicker-sep">/</span> '+esc(type)+'</div>'+
     '<div class="aurora-overline">اكتشف عالماً جديداً</div>'+
     '<h1>'+esc(title)+'</h1>'+
     (meta?'<div class="aurora-meta">'+esc(meta)+'</div>':'')+
     '<p>'+esc(description)+'</p>'+
     '<div class="aurora-actions"><a class="aurora-watch" href="'+esc(href)+'"><span>استكشف العمل</span><b>←</b></a><a class="aurora-browse" href="'+(isAnime?'category.html?type=anime':'category.html?type=cinema')+'">تصفح القسم</a></div>'+
-   '</div>'+
-   '<div class="aurora-index"><span>0'+(index+1)+'</span><i></i><small>0'+pool.length+'</small></div>';
+    '<div class="aurora-index"><span>0'+(index+1)+'</span><i></i><small>0'+pool.length+'</small></div>'+
+   '</div>'+visual;
   hero.insertBefore(slide,$('#heroControls'));
  });
  slideCount=pool.length;
