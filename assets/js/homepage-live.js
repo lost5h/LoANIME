@@ -2,7 +2,7 @@
 'use strict';
 const $ = (s) => document.querySelector(s);
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const API = 'https://graphql.anilist.co';
+const API = '/api/anilist';
 let slideIndex = 0, slideTimer = null, slideCount = 0;
 
 function currentSeason() {
@@ -12,9 +12,12 @@ function currentSeason() {
  return {season,year,label:names[season]+' '+year};
 }
 async function ani(query, variables = {}) {
- const body=JSON.stringify({query,variables});let lastError;
- for(const endpoint of [API,'/api/anilist']){try{const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error('AniList HTTP '+response.status);if(data.errors?.length)throw new Error(data.errors[0].message);if(data.data)return data.data;throw new Error('AniList returned an empty response')}catch(error){lastError=error}}
- throw lastError||new Error('تعذر الاتصال بـ AniList');
+ const response=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({query,variables})});
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok)throw new Error(data.errors?.[0]?.message||'AniList HTTP '+response.status);
+ if(data.errors?.length)throw new Error(data.errors[0].message);
+ if(data.data)return data.data;
+ throw new Error('AniList returned an empty response');
 }
 async function getAnime(sort, count, season) {
  const seasonFilter = season ? ',season:$season,seasonYear:$year' : '';
@@ -79,7 +82,7 @@ function buildSlides(animeItems,movieItems,tvItems) {
   const description=isAnime?[item.seasonYear,item.format,item.episodes?item.episodes+' حلقة':''].filter(Boolean).join(' · '):(item.overview||'');
   const slide=document.createElement('article');
   slide.className='slide'+(index===0?' active':'')+(banner?' has-banner':'');
-  const mediaMarkup=banner?'<img class="slide-art-blur" src="'+esc(banner)+'" alt="" loading="eager"><img class="slide-backdrop" src="'+esc(banner)+'" alt="" loading="eager">'+(poster?'<img class="slide-poster" src="'+esc(poster)+'" alt="غلاف '+esc(title)+'" loading="eager">':''):'';
+  const mediaMarkup=banner?'<img class="slide-art-blur" src="'+esc(banner)+'" alt="" loading="eager">'+(poster?'<img class="slide-poster" src="'+esc(poster)+'" alt="غلاف '+esc(title)+'" loading="eager">':''):'';
   slide.innerHTML=mediaMarkup+'<div class="slide-copy"><span class="eyebrow">✦ '+type+' · LOANIME SPOTLIGHT</span><h1>'+esc(title)+'</h1><p>'+esc(description||'اكتشف تفاصيل هذا العمل وانضم إلى عالمه.')+'</p><div class="actions"><a class="primary" href="'+esc(href)+'">اكتشف العمل ←</a><a class="secondary" href="'+(isAnime?'category.html?type=anime':'category.html?type=cinema')+'">تصفح المزيد</a></div></div>';
   hero.insertBefore(slide,$('#heroControls'));
  });
@@ -107,11 +110,16 @@ const season=currentSeason();
 $('#seasonTitle').textContent='أبرز أنميات '+season.label;
 $('#seasonBadge').textContent=season.season+' '+season.year;
 (async()=>{
- const tasks=await Promise.allSettled([
-  getAnime('TRENDING_DESC',18),getAnime('POPULARITY_DESC',18,season),getManhwa(),
-  tmdb('movie'),tmdb('tv'),getUpcomingAnime(),tmdb('movie','upcoming'),tmdb('tv','upcoming'),
-  getAnime('SCORE_DESC',18),tmdb('all','popular'),tmdb('all','top')
- ]);
+ const tasks=[];
+ const run=async fn=>{try{tasks.push({status:'fulfilled',value:await fn()})}catch(reason){tasks.push({status:'rejected',reason})}};
+ await run(()=>getAnime('TRENDING_DESC',18));
+ await run(()=>getAnime('POPULARITY_DESC',18,season));
+ await run(()=>getManhwa());
+ await Promise.all([()=>tmdb('movie'),()=>tmdb('tv')].map(run));
+ await run(()=>getUpcomingAnime());
+ await Promise.all([()=>tmdb('movie','upcoming'),()=>tmdb('tv','upcoming')].map(run));
+ await run(()=>getAnime('SCORE_DESC',18));
+ await Promise.all([()=>tmdb('all','popular'),()=>tmdb('all','top')].map(run));
  const values=index=>tasks[index].status==='fulfilled'?tasks[index].value:[];
  const trending=values(0),seasonal=values(1),manga=values(2),movies=values(3).filter(x=>x.media_type==='movie'),series=values(4).filter(x=>x.media_type==='tv');
  fill('trendingAnime',trending,animeCard);fill('seasonAnime',seasonal,animeCard);fill('popularManhwa',manga,manhwaCard);
