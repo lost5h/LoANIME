@@ -18,7 +18,7 @@ async function loadMore(reset=false){if(busy)return;if(reset){request++;if(contr
  ];
  const results=await Promise.allSettled(jobs);if(seq!==request||signal.aborted)return;loader.remove();let added=0,errors=[];results.forEach((r,i)=>{if(r.status==='fulfilled'){if(r.value){grid.insertAdjacentHTML('beforeend',r.value);added++}}else errors.push(['الأنمي','السينما','المانهوا'][i]+': '+r.reason.message)});
  status.textContent=errors.length?'تم تحميل بعض المصادر، تعذر مصدر: '+errors.join(' — '):'تم تحميل المزيد · الأنمي '+seen.anime.size+' · السينما '+seen.cinema.size+' · المانهوا '+seen.manhwa.size;
- busy=false;if(Object.values(more).some(Boolean)&&sentinel.getBoundingClientRect().top<window.innerHeight+1100)setTimeout(()=>loadMore(),250);
+ busy=false;if(!errors.length&&Object.values(more).some(Boolean)&&sentinel.getBoundingClientRect().top<window.innerHeight+1100)setTimeout(()=>loadMore(),250);
 }
 let sentinel=document.createElement('div');sentinel.className='hub-sentinel';grid.after(sentinel);
 const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting))loadMore()},{rootMargin:'1100px 0px'});observer.observe(sentinel);
