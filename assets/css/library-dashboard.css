@@ -32,3 +32,21 @@
 .neo-top-actions a[href="progress.html"]:before{content:"◷"}
 .neo-top-actions a[href="account.html"]:before{content:"◉"}
 @media(max-width:560px){.neo-topbar{align-items:flex-start;flex-direction:column;padding:9px 10px}.neo-top-actions{width:100%;display:grid;grid-template-columns:1fr 1fr}.neo-top-actions a{padding:0 8px}}
+
+/* Collections are a native part of My Library */
+.library-collections{margin:24px 0 28px;padding:22px;border:1px solid rgba(146,112,190,.24);border-radius:22px;background:linear-gradient(145deg,rgba(24,20,42,.94),rgba(12,15,29,.96));box-shadow:0 14px 38px rgba(0,0,0,.16)}
+.library-collections-head{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:18px}
+.library-collections-head h2{margin:5px 0 4px;color:#f2eaff;font-size:clamp(20px,2vw,26px)}
+.library-collections-head p{margin:0;color:#a99db9;font-size:13px}
+.library-collections-head .collection-create-open{flex:none}
+.library-collections-toolbar{display:flex;align-items:center;gap:12px;margin:0 0 12px;color:#e7d8ff}
+.library-collections-toolbar span{color:#8e829f;font-size:12px}
+.library-collections .collections-grid{grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:14px}
+.library-collections .collection-card{background:linear-gradient(145deg,#19162b,#101525);border-color:rgba(157,121,199,.28)}
+.library-collections .collection-cover{height:112px}
+.library-collections .collection-search-panel{margin-top:18px;padding:17px;border-radius:16px;background:rgba(7,12,24,.62)}
+.library-collections .collection-search-panel h3{margin:5px 0;color:#e9e1f5;font-size:17px}
+.library-collections .collection-search-panel p{color:#9d92ad;font-size:12px}
+.library-collections .collections-empty{background:rgba(8,12,24,.45)}
+@media(max-width:650px){.library-collections{padding:15px;margin:18px 0}.library-collections-head{align-items:stretch;flex-direction:column}.library-collections-head .collection-create-open{width:100%}.library-collections .collections-grid{grid-template-columns:1fr 1fr;gap:10px}}
+@media(max-width:420px){.library-collections .collections-grid{grid-template-columns:1fr}}
