@@ -371,7 +371,7 @@ init();
   modal.hidden=false;document.body.style.overflow='hidden';
  }
  function hide(){modal.hidden=true;document.body.style.overflow=''}
- document.getElementById('episodeGrid')?.addEventListener('click',event=>{const button=event.target.closest('[data-download-index]');if(!button)return;event.preventDefault();event.stopPropagation();showDownload(Number(button.dataset.downloadIndex))});
+ document.addEventListener('click',event=>{const button=event.target.closest('[data-download-index]');if(!button)return;event.preventDefault();event.stopPropagation();showDownload(Number(button.dataset.downloadIndex))},true);
  close.addEventListener('click',hide);modal.addEventListener('click',event=>{if(event.target===modal)hide()});
  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!modal.hidden)hide()});
 })();
