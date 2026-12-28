@@ -151,7 +151,7 @@ async function initCollections(workId){
  button.addEventListener('click',async()=>{
   button.disabled=true;
   try{await window.LOANIME_CLOUD_READY;const cloud=window.LOANIME_CLOUD;if(!(await cloud.isSignedIn())){location.href='account.html';return;}
-   rows=await cloud.getCollections();if(!rows.length){if(confirm('ليس لديك مجموعات بعد. هل تريد إنشاء مجموعتك الأولى؟'))location.href='collections.html';return;}
+   rows=await cloud.getCollections();if(!rows.length){if(confirm('ليس لديك مجموعات بعد. هل تريد إنشاء مجموعتك الأولى؟'))location.href='watchlist.html#myCollections';return;}
    $('#animeCollectionSelect').innerHTML=rows.map(row=>'<option value="'+esc(row.id)+'">'+esc(row.name)+'</option>').join('');
    panel.hidden=!panel.hidden;
   }catch(error){$('#animeCollectionMessage').textContent=error.message||'تعذر تحميل المجموعات.';}finally{button.disabled=false;}
