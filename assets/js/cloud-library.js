@@ -230,6 +230,8 @@ async function updateProfile(values) {
   return data;
 }
 async function isAdmin() {
+  await requireReady();
+  if(!user)throw accountRequired("سجّل الدخول إلى حسابك للوصول إلى لوحة الإدارة.");
   const profile = await getProfile();
   return profile?.role === "admin";
 }
