@@ -14,6 +14,24 @@ export async function onRequestPost({request,env}){
   if(!verify.ok)return json({error:"تعذر التحقق من هوية الحساب. سجّل الدخول مجدداً."},401);
   const identity=await verify.json();
   if(!identity?.id)return json({error:"تعذر تحديد الحساب المطلوب."},401);
+  // Remove this user's uploaded media from the known LOANIME storage buckets first.
+  for(const bucket of ["avatars","profile-covers","collection-covers"]){
+   let offset=0;
+   while(true){
+    const listing=await fetch(url+"/storage/v1/object/list/"+bucket,{method:"POST",headers:{...headers,"Content-Type":"application/json"},body:JSON.stringify({prefix:identity.id,limit:500,offset,sortBy:{column:"name",order:"asc"}})});
+    if(listing.status===404)break;
+    if(!listing.ok)return json({error:"تعذر تنظيف ملفات الحساب من مساحة التخزين. لم يُحذف الحساب؛ حاول مجدداً."},502);
+    const entries=await listing.json();
+    if(!Array.isArray(entries)||!entries.length)break;
+    const files=entries.filter(item=>item&&item.id&&item.name).map(item=>identity.id+"/"+item.name);
+    if(files.length){
+     const removed=await fetch(url+"/storage/v1/object/"+bucket,{method:"DELETE",headers:{...headers,"Content-Type":"application/json"},body:JSON.stringify({prefixes:files})});
+     if(!removed.ok)return json({error:"تعذر حذف بعض ملفات الحساب. لم يُحذف الحساب؛ حاول مجدداً."},502);
+    }
+    if(entries.length<500)break;
+    offset+=entries.length;
+   }
+  }
   const deletion=await fetch(url+"/auth/v1/admin/users/"+encodeURIComponent(identity.id),{method:"DELETE",headers});
   if(!deletion.ok){
    let detail="تعذر حذف الحساب من مزود المصادقة.";
