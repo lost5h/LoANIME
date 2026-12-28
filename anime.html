@@ -256,7 +256,7 @@ try{
 $('#animeHero').querySelector('.actions').insertAdjacentHTML('beforeend','<button class="btn" id="animeAddCollection" type="button">▤ أضف إلى مجموعة</button>');$('#animeHero').insertAdjacentHTML('afterend','<div class="rating-panel"><h3>ما تقييمك لهذا العمل؟</h3><p class="muted">تقييمك الشخصي يُحفظ في حسابك عند تسجيل الدخول.</p><div class="stars" id="animeStars">'+Array.from({length:10},(_,i)=>'<button class="star" type="button" data-rate="'+(i+1)+'">'+(i+1)+'</button>').join('')+'</div><div class="rating-result" id="animeRatingResult">لم تقيّم هذا العمل بعد</div></div>');await setupSeasons(meta.id,details);await loadEpisodes(title.anilistId,title.episodes||{},'season',displayTitle,malId);initTabs();await initWorkControls(workId,Number(meta.episodes||title.episodes?.total)||0);await initCollections(workId);await initReviews(workId)}
 catch(e){$('#detailStatus').textContent='تعذر تحميل بيانات هذا العمل من Kitsu أو مزود الحلقات. '+e.message;$('#episodeStatus').textContent='قد لا يكون هذا العنوان متاحاً لدى مزود الحلقات.'}}
 async function getEpisodeGuide(malId){
- const map=new Map();if(!/^\\d+$/.test(String(malId||'')))return map;
+ const map=new Map();if(!/^\d+$/.test(String(malId||'')))return map;
  const key='loanime_episode_guide_tenrai_v2_'+malId;
  try{const cached=JSON.parse(localStorage.getItem(key)||'null');if(cached&&cached.savedAt>Date.now()-7*86400000&&Array.isArray(cached.items)){cached.items.forEach(x=>map.set(String(x.mal_id),x));return map}}catch{}
  try{
