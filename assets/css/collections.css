@@ -18,3 +18,18 @@ body{min-height:100vh;background:radial-gradient(ellipse at 82% -5%,rgba(21,139,
 .collection-search-result{border-color:#244e68;background:#091f32}
 .collection-search-result button{border-color:#32718f;background:#103b50;color:#9eeaff}
 @media(max-width:600px){.collections-page{width:calc(100% - 24px);padding-top:18px}.collections-hero{border-radius:18px}}
+
+/* Embedded collections manager inside the account library */
+.collections-embedded{width:100%!important;max-width:none!important;margin:22px 0 0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+.collections-embedded .collections-hero{padding:18px 20px;border-radius:16px;box-shadow:none}
+.collections-embedded .collections-hero h2{margin:5px 0;color:#f0faff;font-size:22px}
+.collections-embedded .collections-toolbar{margin-top:16px}
+.collections-embedded .collections-grid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.collections-embedded .collection-search-panel{margin-top:18px;padding:17px}
+.collections-embedded .collection-search-panel h3{margin:4px 0;color:#effaff;font-size:16px}
+.collections-embedded .collection-card{background:linear-gradient(145deg,#17152a,#0d1220);border-color:#3b3154}
+.collections-embedded .collection-cover{height:105px}
+.collections-embedded .collection-item{flex-basis:62px}
+.collections-embedded .collection-item img,.collections-embedded .collection-item-placeholder{width:62px;height:82px}
+.collections-embedded .collections-empty{background:#100e1c;border-color:#49365f}
+@media(max-width:560px){.collections-embedded .collections-hero{align-items:flex-start;flex-direction:column}.collections-embedded .collection-create-open{width:100%}.collections-embedded .collections-grid{grid-template-columns:1fr}}
