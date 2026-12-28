@@ -3,7 +3,7 @@ export async function onRequestPost({request,env}){
  try{
   const url=String(env.SUPABASE_URL||"").replace(/\/+$/,"");
   const serviceKey=String(env.SUPABASE_SERVICE_ROLE_KEY||"");
-  if(!url||!serviceKey)return json({error:"خدمة حذف الحساب غير مهيأة بعد. أضف إعدادات Supabase السرية في Cloudflare Pages."},503);
+  if(!url||!serviceKey){const missing=[];if(!url)missing.push("SUPABASE_URL");if(!serviceKey)missing.push("SUPABASE_SERVICE_ROLE_KEY");return json({error:"إعدادات حذف الحساب غير متاحة في بيئة Production لدى Cloudflare.",missing},503);}
   const authorization=request.headers.get("Authorization")||"";
   const token=authorization.match(/^Bearer\s+(.+)$/i)?.[1];
   if(!token)return json({error:"جلسة الدخول غير صالحة. سجّل الدخول مجدداً."},401);
