@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/enhancements.css">
+<link rel="stylesheet" href="assets/css/collections.css">
 <style>
 :root{--bg:#090909;--panel:#121212;--line:#302a20;--gold:#d8b56d;--gold2:#f0d69c;--white:#f4f0e8;--muted:#a19b90}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font-family:'IBM Plex Sans Arabic',sans-serif;min-height:100vh;line-height:1.75}
@@ -83,6 +84,13 @@ footer{border-top:1px solid var(--line);padding:20px 0;color:#77736b;font-size:1
     <div class="account-public-block"><div class="account-public-block-head"><h3>شاراتي وإنجازاتي</h3><span>تُفتح تلقائياً مع تقدمك</span></div><div id="accountPublicBadges" class="profile-badges-grid"></div></div>
     <div class="account-public-block"><div class="account-public-block-head"><h3>أعمالي المفضلة</h3><span id="accountPublicFavoritesCount"></span></div><div id="accountPublicFavorites" class="account-public-works"></div></div>
     <div class="account-public-block"><div class="account-public-block-head"><div><h3>مكتبتي</h3><span id="accountPublicLibraryCount"></span></div><div class="account-shelf-controls"><button type="button" id="librarySlidePrev" aria-label="السابق">‹</button><button type="button" id="librarySlideNext" aria-label="التالي">›</button></div></div><div class="account-public-shelf"><div id="accountPublicLibrary" class="account-public-works"><p class="account-public-empty">جارٍ تحميل المكتبة...</p></div></div></div>
+    <section class="account-public-block collections-page collections-embedded" id="myCollections">
+      <div class="collections-hero"><div><span class="collections-kicker">YOUR COLLECTIONS</span><h2 id="collectionsHeroTitle">مجموعاتي</h2><p>أنشئ قوائمك الخاصة ورتّب أعمالك داخل مكتبتك.</p></div><button class="collection-create-open" id="createOpen" type="button">＋ مجموعة جديدة</button></div>
+      <section class="collection-create" id="createPanel" hidden><form id="createForm"><div class="collection-form-grid"><label>اسم المجموعة<input id="collectionName" maxlength="40" minlength="2" required placeholder="مثلاً: أفضل أنميات الغموض"></label><label>وصف قصير<input id="collectionDescription" maxlength="180" placeholder="ما الذي يجمع هذه الأعمال؟"></label><label class="collection-cover-field">رابط صورة الغلاف (اختياري)<input id="collectionCover" type="url" maxlength="700" placeholder="https://..."></label><label class="collection-privacy"><input id="collectionPublic" type="checkbox"> إظهار المجموعة في ملفي العام</label></div><div class="collection-form-actions"><button type="submit">إنشاء المجموعة</button><button type="button" class="collection-cancel" id="createCancel">إلغاء</button><span id="collectionMessage" role="status"></span></div></form></section>
+      <div class="collections-toolbar"><div><b id="collectionsCount">مجموعاتك</b><small>قوائمك الخاصة والعامة محفوظة في حسابك.</small></div><a href="#accountPublicProfile">العودة إلى مكتبتي ↑</a></div>
+      <section id="collectionsGrid" class="collections-grid"><div class="collections-empty">جارٍ تحميل مجموعاتك...</div></section>
+      <section class="collection-search-panel"><div><span class="collections-kicker">ADD ANIME</span><h3>أضف أنمي إلى إحدى مجموعاتك</h3><p>ابحث في مكتبة Kitsu ثم اختر المجموعة المناسبة.</p></div><form id="collectionSearchForm"><input id="collectionSearch" type="search" placeholder="ابحث باسم الأنمي..." autocomplete="off"><button type="submit">بحث</button></form><div id="collectionSearchResults" class="collection-search-results"></div></section>
+    </section>
     <div class="account-public-block"><div class="account-public-block-head"><h3>مجموعاتي العامة</h3><span>القوائم التي اخترت مشاركتها</span></div><div id="accountPublicCollections" class="account-public-collections"><p class="account-public-empty">جارٍ تحميل المجموعات العامة...</p></div></div>
     <div class="account-public-block"><div class="account-public-block-head"><h3>سجل المشاهدة والقراءة</h3><span id="accountPublicProgressCount"></span></div><div id="accountPublicProgress" class="account-public-progress"><p class="account-public-empty">جارٍ تحميل سجل التقدم...</p></div></div>
   </section>
@@ -103,6 +111,7 @@ footer{border-top:1px solid var(--line);padding:20px 0;color:#77736b;font-size:1
 <script src="data.js"></script>
 <script src="assets/js/supabase-config.js"></script>
 <script src="assets/js/achievements.js"></script><script type="module" src="assets/js/account.js"></script>
+<script type="module" src="assets/js/collections.js"></script>
 <script src="assets/js/enhancements.js"></script>
 <script src="assets/js/experience.js"></script><script src="assets/js/neon-shell.js"></script>
 </body>
