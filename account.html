@@ -118,12 +118,8 @@ footer{border-top:1px solid var(--line);padding:20px 0;color:#77736b;font-size:1
  <section class="loanime-delete-card" role="dialog" aria-modal="true" aria-labelledby="deleteAccountTitle">
   <h2 id="deleteAccountTitle">حذف حساب LOANIME؟</h2><p>هذا الإجراء نهائي، وسيؤدي إلى حذف حسابك وبياناته المرتبطة به، ولا يمكن التراجع عنه.</p>
   <div class="loanime-delete-warning">سيتم حذف ملفك الشخصي ومكتبتك ومجموعاتك وسجل تقدمك ومشاركاتك المرتبطة بالحساب.</div>
-  <form id="deleteAccountForm">
-   <label for="deleteAccountPassword">أدخل كلمة مرور حسابك للتأكد من هويتك</label><input id="deleteAccountPassword" type="password" autocomplete="current-password" required>
-   <label for="deleteAccountPhrase">اكتب العبارة التالية كما هي: <b>حذف حسابي</b></label><input id="deleteAccountPhrase" type="text" autocomplete="off" required>
-   <div class="loanime-delete-actions"><button type="button" id="deleteAccountCancel">إلغاء</button><button type="submit" id="deleteAccountConfirm">حذف الحساب نهائياً</button></div>
-   <div id="deleteAccountMessage" role="status" aria-live="polite"></div>
-  </form>
+  <div class="loanime-delete-actions"><button type="button" id="deleteAccountCancel">إلغاء</button><button type="button" id="deleteAccountConfirm">نعم، احذف حسابي</button></div>
+  <div id="deleteAccountMessage" role="status" aria-live="polite"></div>
  </section>
 </div></main>
 <footer><div class="wrap">© 2026 LOANIME — مساحتك لاكتشاف عوالم جديدة.</div></footer>
