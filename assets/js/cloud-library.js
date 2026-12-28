@@ -87,6 +87,11 @@ async function signIn(email,password) {
   const {data,error}=await client.auth.signInWithPassword({email:String(email||"").trim(),password:String(password||"")});
   if(error)throw error;user=data.user||data.session?.user||null;emit();return data;
 }
+async function resetPasswordForEmail(email,redirectTo=location.origin+"/account.html") {
+  await requireReady();if(!client)throw new Error("إعدادات استعادة كلمة المرور غير مكتملة حالياً.");
+  const address=String(email||"").trim();if(!address)throw new Error("اكتب بريدك الإلكتروني أولاً.");
+  const {error}=await client.auth.resetPasswordForEmail(address,{redirectTo});if(error)throw error;return true;
+}
 async function signUp(email,password,displayName) {
   await requireReady();if(!client)throw new Error("إعدادات تسجيل الحساب غير مكتملة حالياً.");
   const {data,error}=await client.auth.signUp({email:String(email||"").trim(),password:String(password||""),options:{data:{display_name:String(displayName||"").trim().slice(0,40)}}});
@@ -559,7 +564,7 @@ async function removeFromCollection(collectionId,workId){
 window.LOANIME_CLOUD = {
   ready: initPromise,
   isSignedIn: async () => { await requireReady(); return !!user; },
-  requestSignIn, signIn, signUp,
+  requestSignIn, signIn, signUp, resetPasswordForEmail,
   getSavedIds, getRatings, toggleSaved, removeSaved, setRating,
   getProfile, updateProfile, getFavoriteIds, toggleFavorite, isAdmin, getReviews, submitReview, getPublicProfile, getMemberReviews, getMemberActivity, getModerationQueue, moderateReview, deleteReview,
   getCatalog, saveCatalogItem, deleteCatalogItem, getProgress, getAllProgress, saveProgress, deleteProgress, followMember, unfollowMember, getFollowInfo, getComments, submitComment, getCommentQueue, deleteComment,
