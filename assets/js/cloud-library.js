@@ -159,8 +159,8 @@ async function toggleSaved(workId) {
 }
 async function removeSaved(workId) {
   await requireReady();
+  if (!user) throw accountRequired("سجّل الدخول لإدارة قائمتك الشخصية.");
   localStorage.setItem("loanime-work-saved", JSON.stringify(localSaved().filter(id => id !== workId)));
-  if (!user) return;
   const { error } = await client.from("user_library").delete().eq("user_id", user.id).eq("work_id", workId).eq("status", "saved");
   if (error) {
     window.LOANIME_CLOUD.lastSyncError = error;
