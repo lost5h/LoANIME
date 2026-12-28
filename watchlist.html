@@ -4,13 +4,21 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090711">
 <title>مكتبتي | LOANIME</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/neon-anime.css"><link rel="stylesheet" href="assets/css/neon-layout.css"><link rel="stylesheet" href="assets/css/library-dashboard.css">
+<link rel="stylesheet" href="assets/css/neon-anime.css"><link rel="stylesheet" href="assets/css/neon-layout.css"><link rel="stylesheet" href="assets/css/library-dashboard.css"><link rel="stylesheet" href="assets/css/collections.css">
 </head>
 <body class="neo-app">
 <header><div class="wrap nav"><a class="logo" href="index.html"><b>LO</b>ANIME</a></div></header>
 <main class="wrap library-page">
 <div class="neo-topbar"><div class="neo-crumb">LOANIME <span>/</span> MY LIBRARY</div><div class="neo-top-actions"><a href="progress.html">لوحة تقدمي</a><a href="account.html">حسابي</a></div></div>
 <section class="library-hero"><div><span class="library-kicker">YOUR PERSONAL COLLECTION</span><h1>مكتبتي</h1><p>كل أعمالك في مكان واحد. رتّبها، ابحث فيها، وحدّث حالتها بسهولة.</p></div><div class="library-total"><strong id="totalWorks">—</strong><span>عمل محفوظ</span><button id="exportLibrary" type="button" class="library-export">تصدير نسختي</button></div></section>
+
+<section class="library-collections" id="myCollections">
+  <div class="library-collections-head"><div><span class="library-kicker">YOUR CURATED WORLDS</span><h2>مجموعاتي</h2><p>أنشئ قوائمك الخاصة واجمع أعمالك المفضلة في مكان واحد.</p></div><button class="collection-create-open" id="createOpen" type="button">＋ مجموعة جديدة</button></div>
+  <section class="collection-create" id="createPanel" hidden><form id="createForm"><div class="collection-form-grid"><label>اسم المجموعة<input id="collectionName" maxlength="40" minlength="2" required placeholder="مثلاً: أفضل أنميات الغموض"></label><label>وصف قصير<input id="collectionDescription" maxlength="180" placeholder="ما الذي يجمع هذه الأعمال؟"></label><label class="collection-cover-field">رابط صورة الغلاف (اختياري)<input id="collectionCover" type="url" maxlength="700" placeholder="https://..."></label><label class="collection-privacy"><input id="collectionPublic" type="checkbox"> إظهار المجموعة في ملفي العام</label></div><div class="collection-form-actions"><button type="submit">إنشاء المجموعة</button><button type="button" class="collection-cancel" id="createCancel">إلغاء</button><span id="collectionMessage" role="status"></span></div></form></section>
+  <div class="library-collections-toolbar"><b id="collectionsCount">مجموعاتك</b><span>قوائمك الخاصة والعامة</span></div>
+  <section id="collectionsGrid" class="collections-grid"><div class="collections-empty">جارٍ تحميل مجموعاتك...</div></section>
+  <section class="collection-search-panel"><div><span class="collections-kicker">ADD ANIME</span><h3>أضف أنمي إلى إحدى مجموعاتك</h3><p>ابحث ثم اختر المجموعة المناسبة.</p></div><form id="collectionSearchForm"><input id="collectionSearch" type="search" placeholder="ابحث باسم الأنمي..." autocomplete="off"><button type="submit">بحث</button></form><div id="collectionSearchResults" class="collection-search-results"></div></section>
+</section>
 <section class="library-stat-strip" id="libraryStats"><div><b id="statWatching">0</b><span>أتابعه الآن</span></div><div><b id="statCompleted">0</b><span>مكتمل</span></div><div><b id="statPlanned">0</b><span>في خطتي</span></div><div><b id="statPaused">0</b><span>متوقف</span></div></section>
 <section class="library-controls">
 <label class="library-search"><span>⌕</span><input id="librarySearch" type="search" placeholder="ابحث عن عمل في مكتبتك..."></label>
@@ -43,5 +51,6 @@ $('#clearFilters').addEventListener('click',()=>{$('#librarySearch').value='';$(
 $('#libraryGrid').addEventListener('change',async e=>{const s=e.target.closest('[data-status]');if(!s)return;const id=s.dataset.status,work=all.find(w=>w.id===id),value=s.value;s.disabled=true;try{if(value==='saved'){if(work.progress)await cloud.deleteProgress(id);work.progress=null}else{const prev=work.progress||{};const result=await cloud.saveProgress(id,{status:value,progress_value:prev.progress_value||0,progress_label:prev.progress_label||''});work.progress=result; if(!all.some(x=>x.id===id))all.push(work)}render()}catch(err){alert(err.message||'تعذر تحديث حالة العمل');s.disabled=false}});
 load().catch(e=>{$('#libraryGrid').innerHTML='<div class="library-empty">تعذر تحميل مكتبتك: '+esc(e.message)+'</div>';$('#resultCount').textContent='حدث خطأ أثناء التحميل'});
 </script>
+<script type="module" src="assets/js/collections.js"></script>
 <script src="assets/js/experience.js"></script><script src="assets/js/neon-shell.js"></script>
 </body></html>
