@@ -511,6 +511,17 @@ async function updateCollection(id,values={}){
  if(error)throw error;emit();return data;
 }
 async function deleteCollection(id){await requireReady();if(!user)throw new Error("سجّل الدخول أولاً.");const {error}=await client.from("user_collections").delete().eq("id",id).eq("user_id",user.id);if(error)throw error;emit();return true;}
+async function uploadCollectionCover(file){
+ await requireReady();if(!user)throw new Error("سجّل الدخول أولاً.");
+ if(!(file instanceof File)||!file.type.startsWith("image/"))throw new Error("الملف المختار ليس صورة صالحة.");
+ if(file.size>4*1024*1024)throw new Error("حجم الصورة يجب ألا يتجاوز 4 ميجابايت.");
+ const ext=({ "image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/gif":"gif","image/avif":"avif" })[file.type];
+ if(!ext)throw new Error("الصيغ المدعومة: JPG وPNG وWebP وGIF وAVIF.");
+ const path=user.id+"/"+crypto.randomUUID()+"."+ext;
+ const {data,error}=await client.storage.from("collection-covers").upload(path,file,{upsert:false,contentType:file.type,cacheControl:"3600"});
+ if(error)throw error;
+ return client.storage.from("collection-covers").getPublicUrl(data.path).data.publicUrl;
+}
 async function addToCollection(collectionId,workId,workData={}){
  await requireReady();if(!user)throw new Error("سجّل الدخول لإضافة الأعمال إلى مجموعاتك.");const id=String(workId||"").trim();if(!id)throw new Error("معرّف العمل غير صحيح.");
  const {data:owner,error:ownerError}=await client.from("user_collections").select("id").eq("id",collectionId).eq("user_id",user.id).maybeSingle();
@@ -531,5 +542,5 @@ window.LOANIME_CLOUD = {
   getSavedIds, getRatings, toggleSaved, removeSaved, setRating,
   getProfile, updateProfile, getFavoriteIds, toggleFavorite, isAdmin, getReviews, submitReview, getPublicProfile, getMemberReviews, getMemberActivity, getModerationQueue, moderateReview, deleteReview,
   getCatalog, saveCatalogItem, deleteCatalogItem, getProgress, getAllProgress, saveProgress, deleteProgress, followMember, unfollowMember, getFollowInfo, getComments, submitComment, getCommentQueue, deleteComment,
-  getCollections, getPublicCollections, createCollection, updateCollection, deleteCollection, addToCollection, removeFromCollection
+  getCollections, getPublicCollections, createCollection, updateCollection, deleteCollection, addToCollection, removeFromCollection, uploadCollectionCover
 };
