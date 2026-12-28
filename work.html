@@ -240,7 +240,7 @@ collectionButton.addEventListener('click',async()=>{
  const button=collectionButton;if(button.disabled)return;button.disabled=true;
  try{
   await window.LOANIME_CLOUD_READY;const cloud=window.LOANIME_CLOUD;
-  if(!(await cloud.isSignedIn())){location.href='account.html';return;}
+  if(!(await cloud.requestSignIn('سجّل الدخول لإضافة هذا العمل إلى مجموعاتك.')))return;
   collectionRows=await cloud.getCollections();
   if(!collectionRows.length){if(confirm('ليس لديك مجموعات بعد. انتقل إلى مكتبتي لإنشاء أول مجموعة؟'))location.href='watchlist.html#myCollections';return;}
   const meta=(()=>{try{return JSON.parse(localStorage.getItem('loanime-anime-meta')||'{}')}catch{return {}}})();
