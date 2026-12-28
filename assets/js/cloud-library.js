@@ -67,6 +67,25 @@ async function initialize() {
 initPromise = initialize();
 
 async function requireReady() { await initPromise; }
+function accountRequired(message="سجّل الدخول لاستخدام هذه الميزة.") {
+  const error=new Error(message);error.code="LOANIME_AUTH_REQUIRED";
+  window.dispatchEvent(new CustomEvent("loanime:auth-required",{detail:{message}}));
+  return error;
+}
+async function requestSignIn(message="سجّل الدخول للمتابعة.") {
+  await requireReady();if(user)return true;
+  window.dispatchEvent(new CustomEvent("loanime:auth-required",{detail:{message}}));return false;
+}
+async function signIn(email,password) {
+  await requireReady();if(!client)throw new Error("إعدادات تسجيل الدخول غير مكتملة حالياً.");
+  const {data,error}=await client.auth.signInWithPassword({email:String(email||"").trim(),password:String(password||"")});
+  if(error)throw error;user=data.user||data.session?.user||null;emit();return data;
+}
+async function signUp(email,password,displayName) {
+  await requireReady();if(!client)throw new Error("إعدادات تسجيل الحساب غير مكتملة حالياً.");
+  const {data,error}=await client.auth.signUp({email:String(email||"").trim(),password:String(password||""),options:{data:{display_name:String(displayName||"").trim().slice(0,40)}}});
+  if(error)throw error;if(data.user&&data.session)user=data.user;emit();return data;
+}
 async function getSavedIds() {
   await requireReady();
   if (!user) return localSaved();
@@ -190,7 +209,7 @@ async function getProfile() {
 }
 async function updateProfile(values) {
   await requireReady();
-  if (!user) throw new Error("سجّل الدخول أولاً.");
+  if (!user) throw accountRequired("سجّل الدخول أولاً.");
   const payload = {
     display_name: String(values.display_name || "").trim().slice(0,40),
     bio: String(values.bio || "").trim().slice(0,240),
@@ -226,7 +245,7 @@ async function getReviews(workId) {
 }
 async function submitReview(workId, rating, reviewText, containsSpoilers) {
   await requireReady();
-  if (!user) throw new Error("سجّل الدخول لنشر مراجعتك.");
+  if (!user) throw accountRequired("سجّل الدخول لنشر مراجعتك.");
   const value=Number(rating), body=String(reviewText||"").trim();
   if (!Number.isInteger(value)||value<1||value>10) throw new Error("اختر تقييماً من 1 إلى 10.");
   if (body.length<10||body.length>1600) throw new Error("المراجعة يجب أن تكون بين 10 و1600 حرف.");
@@ -279,7 +298,7 @@ async function getFavoriteIds(profileId) {
 }
 async function toggleFavorite(workId) {
   await requireReady();
-  if(!user)throw new Error("سجّل الدخول لإضافة الأعمال إلى مفضلتك.");
+  if(!user)throw accountRequired("سجّل الدخول لإضافة الأعمال إلى مفضلتك.");
   const current=await getFavoriteIds(user.id),id=String(workId||"").trim();
   if(!id)throw new Error("معرّف العمل غير صحيح.");
   const next=current.includes(id)?current.filter(x=>x!==id):[...current,id];
@@ -320,7 +339,7 @@ async function moderateReview(reviewId,status) {
 }
 async function deleteReview(reviewId) {
   await requireReady();
-  if (!user) throw new Error("سجّل الدخول لحذف مشاركتك.");
+  if (!user) throw accountRequired("سجّل الدخول لحذف مشاركتك.");
   const admin = await isAdmin();
   let query = client.from("user_reviews").delete().eq("id",reviewId);
   if (!admin) query = query.eq("user_id",user.id);
@@ -401,13 +420,13 @@ async function deleteProgress(workId) {
   return true;
 }
 async function followMember(profileId) {
-  await requireReady();if(!user) throw new Error("سجّل الدخول لمتابعة الأعضاء.");
+  await requireReady();if(!user) throw accountRequired("سجّل الدخول لمتابعة الأعضاء.");
   if(profileId===user.id) throw new Error("لا يمكنك متابعة حسابك.");
   const {error}=await client.from("user_follows").upsert({follower_id:user.id,following_id:profileId},{onConflict:"follower_id,following_id"});
   if(error) throw error;return true;
 }
 async function unfollowMember(profileId) {
-  await requireReady();if(!user) throw new Error("سجّل الدخول أولاً.");
+  await requireReady();if(!user) throw accountRequired("سجّل الدخول أولاً.");
   const {error}=await client.from("user_follows").delete().eq("follower_id",user.id).eq("following_id",profileId);
   if(error) throw error;return true;
 }
@@ -437,7 +456,7 @@ async function getComments(workId) {
   return attachCommentProfiles(data||[]);
 }
 async function submitComment(workId,commentText) {
-  await requireReady();if(!user)throw new Error("سجّل الدخول للمشاركة في النقاش.");
+  await requireReady();if(!user)throw accountRequired("سجّل الدخول للمشاركة في النقاش.");
   const body=String(commentText||"").trim();if(body.length<2||body.length>1000)throw new Error("التعليق يجب أن يكون بين حرفين و1000 حرف.");
   const {data,error}=await client.from("work_comments").insert({user_id:user.id,work_id:workId,comment_text:body,status:"visible"}).select("id").single();
   if(error)throw error;return data;
@@ -456,7 +475,7 @@ async function getCommentQueue() {
   return attachCommentProfiles(rows);
 }
 async function deleteComment(id) {
-  await requireReady();if(!user)throw new Error("سجّل الدخول لحذف تعليقك.");
+  await requireReady();if(!user)throw accountRequired("سجّل الدخول لحذف تعليقك.");
   const commentId=String(id??"").trim();
   if(!/^\d+$/.test(commentId))throw new Error("تعذر تحديد رقم التعليق. حدّث الصفحة وحاول مجدداً.");
   const admin=await isAdmin();
@@ -495,7 +514,7 @@ async function getPublicCollections(profileId){
  return (data||[]).map(row=>({...row,items:items.filter(item=>item.collection_id===row.id)}));
 }
 async function createCollection(values={}){
- await requireReady();if(!user)throw new Error("سجّل الدخول لإنشاء مجموعات متزامنة.");
+ await requireReady();if(!user)throw accountRequired("سجّل الدخول لإنشاء مجموعات متزامنة.");
  const name=String(values.name||"").trim().slice(0,40);if(name.length<2)throw new Error("اسم المجموعة يجب أن يكون حرفين على الأقل.");
  const payload={user_id:user.id,name,description:String(values.description||"").trim().slice(0,180),cover_url:String(values.cover_url||"").trim().slice(0,700),is_public:values.is_public===true,updated_at:new Date().toISOString()};
  const {data,error}=await client.from("user_collections").insert(payload).select("id,user_id,name,description,cover_url,is_public,created_at,updated_at").single();
@@ -523,7 +542,7 @@ async function uploadCollectionCover(file){
  return client.storage.from("collection-covers").getPublicUrl(data.path).data.publicUrl;
 }
 async function addToCollection(collectionId,workId,workData={}){
- await requireReady();if(!user)throw new Error("سجّل الدخول لإضافة الأعمال إلى مجموعاتك.");const id=String(workId||"").trim();if(!id)throw new Error("معرّف العمل غير صحيح.");
+ await requireReady();if(!user)throw accountRequired("سجّل الدخول لإضافة الأعمال إلى مجموعاتك.");const id=String(workId||"").trim();if(!id)throw new Error("معرّف العمل غير صحيح.");
  const {data:owner,error:ownerError}=await client.from("user_collections").select("id").eq("id",collectionId).eq("user_id",user.id).maybeSingle();
  if(ownerError)throw ownerError;if(!owner)throw new Error("هذه المجموعة غير متاحة لحسابك.");
  const metadata={title:String(workData.title||"").slice(0,180),titleAr:String(workData.titleAr||workData.title||"").slice(0,180),image:/^https?:\/\//i.test(String(workData.image||""))?String(workData.image).slice(0,700):"",type:String(workData.type||"").slice(0,30),kitsuId:String(workData.kitsuId||"").slice(0,30),anilistId:String(workData.anilistId||"").slice(0,30),url:String(workData.url||"").slice(0,300)};
@@ -539,6 +558,7 @@ async function removeFromCollection(collectionId,workId){
 window.LOANIME_CLOUD = {
   ready: initPromise,
   isSignedIn: async () => { await requireReady(); return !!user; },
+  requestSignIn, signIn, signUp,
   getSavedIds, getRatings, toggleSaved, removeSaved, setRating,
   getProfile, updateProfile, getFavoriteIds, toggleFavorite, isAdmin, getReviews, submitReview, getPublicProfile, getMemberReviews, getMemberActivity, getModerationQueue, moderateReview, deleteReview,
   getCatalog, saveCatalogItem, deleteCatalogItem, getProgress, getAllProgress, saveProgress, deleteProgress, followMember, unfollowMember, getFollowInfo, getComments, submitComment, getCommentQueue, deleteComment,
