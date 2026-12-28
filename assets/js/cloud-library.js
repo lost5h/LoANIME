@@ -67,14 +67,20 @@ async function initialize() {
 initPromise = initialize();
 
 async function requireReady() { await initPromise; }
+function openAuthModal(message) {
+  const show=()=>{if(window.LOANIME_AUTH_GATE?.open)window.LOANIME_AUTH_GATE.open(message);else window.dispatchEvent(new CustomEvent("loanime:auth-required",{detail:{message}}));};
+  if(window.LOANIME_AUTH_GATE?.open){show();return;}
+  let script=document.querySelector('script[src*="/assets/js/auth-gate.js"]');
+  if(!script){script=document.createElement("script");script.src="/assets/js/auth-gate.js";script.onload=show;script.onerror=()=>window.dispatchEvent(new CustomEvent("loanime:auth-required",{detail:{message}}));document.head.append(script);return;}
+  script.addEventListener("load",show,{once:true});
+}
 function accountRequired(message="سجّل الدخول لاستخدام هذه الميزة.") {
   const error=new Error(message);error.code="LOANIME_AUTH_REQUIRED";
-  window.dispatchEvent(new CustomEvent("loanime:auth-required",{detail:{message}}));
-  return error;
+  openAuthModal(message);return error;
 }
 async function requestSignIn(message="سجّل الدخول للمتابعة.") {
   await requireReady();if(user)return true;
-  window.dispatchEvent(new CustomEvent("loanime:auth-required",{detail:{message}}));return false;
+  openAuthModal(message);return false;
 }
 async function signIn(email,password) {
   await requireReady();if(!client)throw new Error("إعدادات تسجيل الدخول غير مكتملة حالياً.");
