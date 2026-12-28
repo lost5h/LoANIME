@@ -18,7 +18,7 @@ function renderPublicCollection(row){
  $('#collectionsGrid').innerHTML='<article class="public-collection-detail"><div class="public-collection-cover"'+(row.cover_url?' style="background-image:url(&quot;'+esc(row.cover_url)+'&quot;)"':'')+'></div><div class="public-collection-content"><span class="collection-privacy-badge">مجموعة عامة</span><h2>'+esc(row.name)+'</h2><p>'+esc(row.description||'مجموعة عامة في LOANIME')+'</p><div class="public-collection-items">'+(cards||'<div class="collections-empty">هذه المجموعة لا تحتوي على أعمال بعد.</div>')+'</div></div></article>';
  $('#collectionsCount').textContent=items.length+' أعمال في المجموعة';$('#createOpen').hidden=true;$('#createPanel').hidden=true;document.querySelector('.collection-search-panel').hidden=true;$('#collectionsHeroTitle').textContent=row.name;document.title=row.name+' | LOANIME';
 }
-function render(){$('#collectionsCount').textContent=collections.length+' مجموعة';$('#collectionsGrid').innerHTML=collections.length?collections.map(card).join(''):'<div class="collections-empty">لم تنشئ أي مجموعة بعد. ابدأ بإنشاء أول قائمة خاصة بك.</div>';}
+function render(){$('#collectionsCount').textContent=collections.length+' مجموعة';$('#collectionsGrid').innerHTML=collections.length?collections.map(card).join(''):'<div class="collections-empty">لم تنشئ أي مجموعة بعد. ابدأ بإنشاء أول قائمة خاصة بك.</div>';const toggle=$('#collectionsToggle');if(toggle){toggle.textContent=collections.length?'عرض المجموعات ('+collections.length+') ↓':'إنشاء أول مجموعة ↑';}}
 async function refresh(){collections=await cloud.getCollections();render();}
 async function start(){
  const params=new URLSearchParams(location.search),publicUser=params.get('user');
