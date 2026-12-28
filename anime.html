@@ -285,27 +285,47 @@ async function getEpisodeGuide(malId){
 }
 async function loadEpisodes(id,counts={},kind='season',displayTitle='',malId=''){
  $('#episodeStatus').textContent=kind==='movie'?'جارٍ جلب نسخة الفيلم المتاحة...':'جارٍ جلب الحلقات المتاحة فعلياً...';
+ $('#episodeGrid').innerHTML='';
  try{
   series=await get(API+'/series/'+encodeURIComponent(id));
   const eps=(series.episodeList||[]).slice().sort((a,b)=>{const an=Number(a.number??a.episode??a.episodeNumber),bn=Number(b.number??b.episode??b.episodeNumber);return(Number.isFinite(an)?an:0)-(Number.isFinite(bn)?bn:0)});
   if(!eps.length)throw Error('لا توجد حلقات متاحة لدى المزود حالياً.');
-  const [fillerMap,guide]=await Promise.all([getFillerMap(malId),getEpisodeGuide(malId)]);
   const playable=eps.map((ep,i)=>({ep,i,no:ep.number??ep.episode??ep.episodeNumber??i+1,sub:ep.available?.sub!==false&&safeEmbed(ep.embed?.sub)})).filter(x=>x.sub);
-  $('#episodeGrid').innerHTML=playable.map(x=>{
-   const meta=guide.get(String(x.no))||{},filler=fillerMap.has(String(x.no))||meta.filler===true;
-   const image=epImage(x.ep);
+  if(!playable.length)throw Error('لا توجد حلقات مترجمة متاحة لدى المزود حالياً.');
+  const renderCard=(x,meta={},fillerKnown=false)=>{
+   const filler=meta.filler===true||meta.is_filler===true;
+   const image=epImage(x.ep)||meta.images?.jpg?.image_url||meta.images?.webp?.image_url||'';
    const title=meta.title||meta.title_romanji||x.ep.title||x.ep.name||('الحلقة '+x.no);
    const score=Number(meta.score??x.ep.score??x.ep.rating);
    const rating=Number.isFinite(score)&&score>0?score.toFixed(1)+'/10':'غير متوفر';
    const art=image?'<img class="episode-art" src="'+esc(image)+'" alt="صورة الحلقة '+esc(x.no)+'" loading="lazy">':'<div class="episode-art episode-art-placeholder"><span>LOANIME</span><b>'+esc(x.no)+'</b><small>EPISODE</small></div>';
-   return '<article class="episode-card">'+art+'<button type="button" class="episode" data-index="'+x.i+'" aria-label="مشاهدة الحلقة '+esc(x.no)+'"><span class="episode-card-title"><b>الحلقة '+esc(x.no)+'</b><strong>'+esc(title)+'</strong></span><span class="episode-card-meta"><span class="episode-rating">★ '+esc(rating)+'</span><span class="episode-kind '+(filler?'is-filler':'')+'">'+(filler?'فلر':'حلقة رئيسية')+'</span></span></button></article>';
-  }).join('');
+   const kindLabel=filler?'فلر':fillerKnown?'حلقة رئيسية':'جارٍ التحقق';
+   return '<article class="episode-card" data-episode-card="'+esc(x.no)+'">'+art+'<button type="button" class="episode" data-index="'+x.i+'" aria-label="مشاهدة الحلقة '+esc(x.no)+'"><span class="episode-card-title"><b>الحلقة '+esc(x.no)+'</b><strong>'+esc(title)+'</strong></span><span class="episode-card-meta"><span class="episode-rating">★ '+esc(rating)+'</span><span class="episode-kind '+(filler?'is-filler':'')+'">'+kindLabel+'</span></span></button></article>';
+  };
+  $('#episodeGrid').innerHTML=playable.map(x=>renderCard(x)).join('');
   $('#episodeGrid')._items=eps;
-  $('#episodeGrid')._fillerMap=fillerMap;
+  $('#episodeGrid')._playable=playable;
   $('#episodeStatus').textContent=(kind==='movie'?'الفيلم متاح للمشاهدة. ':'الحلقات المترجمة المتاحة: ')+playable.length+(kind==='movie'?' نسخة تشغيل':' من أصل '+(counts.total||eps.length))+' · اضغط على بطاقة الحلقة للمشاهدة.';
-  if(!playable.length)throw Error('لا توجد حلقات مترجمة متاحة لدى المزود حالياً.');
+  // Metadata is deliberately non-blocking: the playable episode list is already visible.
+  Promise.all([getFillerMap(malId),getEpisodeGuide(malId)]).then(([fillerMap,guide])=>{
+   if($('#episodeGrid')._items!==eps)return;
+   playable.forEach(x=>{
+    const meta=guide.get(String(x.no))||{};
+    const card=$('#episodeGrid').querySelector('[data-episode-card="'+CSS.escape(String(x.no))+'"]');
+    if(!card)return;
+    const image=epImage(x.ep)||meta.images?.jpg?.image_url||meta.images?.webp?.image_url||'';
+    if(image){const img=card.querySelector('.episode-art');if(img&&img.tagName==='IMG')img.src=image;else if(img){const replacement=document.createElement('img');replacement.className='episode-art';replacement.loading='lazy';replacement.alt='صورة الحلقة '+x.no;replacement.src=image;img.replaceWith(replacement)}}
+    const title=meta.title||meta.title_romanji||x.ep.title||x.ep.name;
+    if(title)card.querySelector('.episode-card-title strong').textContent=title;
+    const score=Number(meta.score??x.ep.score??x.ep.rating);
+    if(Number.isFinite(score)&&score>0)card.querySelector('.episode-rating').textContent='★ '+score.toFixed(1)+'/10';
+    const filler=fillerMap.has(String(x.no))||meta.filler===true||meta.is_filler===true;
+    const badge=card.querySelector('.episode-kind');badge.textContent=filler?'فلر':'حلقة رئيسية';badge.classList.toggle('is-filler',filler);
+   });
+  }).catch(error=>console.warn('Episode metadata enrichment skipped:',error));
  }catch(e){$('#episodeStatus').textContent=e.message+' وقد تختلف الإتاحة من عمل إلى آخر.'}
 }
+
 function epImage(ep){return ep.image||ep.thumbnail||ep.thumbnailUrl||ep.cover||ep.poster||ep.images?.jpg?.image_url||ep.images?.webp?.image_url||ep.snapshot||'';}
 
 $('#episodeGrid').addEventListener('click',e=>{
