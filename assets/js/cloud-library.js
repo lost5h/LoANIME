@@ -128,14 +128,7 @@ async function toggleSaved(workId) {
   await requireReady();
   const id = String(workId || "").trim();
   if (!id) throw new Error("معرّف العمل غير صحيح.");
-  if (!user) {
-    const current = localSaved();
-    const exists = current.includes(id);
-    const next = exists ? current.filter(x => x !== id) : [...current, id];
-    localStorage.setItem("loanime-work-saved", JSON.stringify(next));
-    emit();
-    return !exists;
-  }
+  if (!user) throw accountRequired("سجّل الدخول لإضافة الأعمال إلى قائمتك الشخصية.");
 
   // Read this work's row first. Update an existing row or insert a new one;
   // this avoids relying on an ON CONFLICT constraint that may be absent in older databases.
