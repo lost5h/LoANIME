@@ -33,11 +33,18 @@ drop policy if exists "View items in visible collections" on public.user_collect
 create policy "View items in visible collections" on public.user_collection_items for select to anon, authenticated using (exists (select 1 from public.user_collections c where c.id = collection_id and (c.is_public = true or c.user_id = auth.uid())));
 drop policy if exists "Owners add items to collections" on public.user_collection_items;
 create policy "Owners add items to collections" on public.user_collection_items for insert to authenticated with check (exists (select 1 from public.user_collections c where c.id = collection_id and c.user_id = auth.uid()));
+drop policy if exists "Owners update items in collections" on public.user_collection_items;
+create policy "Owners update items in collections" on public.user_collection_items for update to authenticated
+using (exists (select 1 from public.user_collections c where c.id = collection_id and c.user_id = auth.uid()))
+with check (exists (select 1 from public.user_collections c where c.id = collection_id and c.user_id = auth.uid()));
 drop policy if exists "Owners remove items from collections" on public.user_collection_items;
 create policy "Owners remove items from collections" on public.user_collection_items for delete to authenticated using (exists (select 1 from public.user_collections c where c.id = collection_id and c.user_id = auth.uid()));
 create index if not exists user_collections_user_updated_idx on public.user_collections(user_id, updated_at desc);
 create index if not exists user_collection_items_collection_idx on public.user_collection_items(collection_id, created_at desc);
 grant select on public.user_collections, public.user_collection_items to anon, authenticated;
 grant insert, update, delete on public.user_collections to authenticated;
-grant insert, delete on public.user_collection_items to authenticated;
+-- Explicit table privileges are required in addition to RLS policies.
+grant select on public.user_collection_items to anon, authenticated;
+grant insert, update, delete on public.user_collection_items to authenticated;
 grant usage, select on sequence public.user_collection_items_id_seq to authenticated;
+notify pgrst, 'reload schema';
