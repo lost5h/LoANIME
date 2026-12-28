@@ -53,7 +53,7 @@ footer{border-top:1px solid var(--line);padding:20px 0;color:#77736b;font-size:1
 </aside>
 </section>
 <section class="account-state" id="accountState">
-  <div class="account-welcome"><div><span class="account-kicker">YOUR LOANIME PROFILE</span><h1>ملفي ومساحتي</h1><p>تحكم ببياناتك وشاهد ملفك العام من واجهة واحدة.</p></div><div class="account-welcome-actions"><span class="account-online"><i></i> حسابك متصل</span><button class="account-signout account-signout-top" id="signOut" type="button"><span>↪</span> تسجيل الخروج</button><div class="message" id="accountMessage" role="status"></div></div></div>
+  <div class="account-welcome"><div><span class="account-kicker">YOUR LOANIME PROFILE</span><h1>ملفي ومساحتي</h1><p>تحكم ببياناتك وشاهد ملفك العام من واجهة واحدة.</p></div><div class="account-welcome-actions"><span class="account-online"><i></i> حسابك متصل</span><button class="account-signout account-signout-top" id="signOut" type="button"><span>↪</span> تسجيل الخروج</button><button class="account-delete-trigger" id="deleteAccountOpen" type="button">حذف حسابي</button><div class="message" id="accountMessage" role="status"></div></div></div>
   <section class="account-profile-card"><div class="account-profile-cover" id="accountCover"></div><div class="account-profile-main">
     <div class="profile-head"><div class="avatar" id="avatar">L</div><div class="account-identity"><span class="account-kicker">ملفك الشخصي</span><h2 id="profileName">حساب LOANIME</h2><p id="profileEmail"></p></div></div>
     <p class="status-line" id="profileStatus">تم تسجيل الدخول بنجاح.</p>
@@ -100,7 +100,32 @@ footer{border-top:1px solid var(--line);padding:20px 0;color:#77736b;font-size:1
     <div class="message" id="recoveryMessage" role="status" aria-live="polite"></div>
   </form>
 </section>
-</main>
+
+<style>
+.account-delete-trigger{display:inline-flex;align-items:center;justify-content:center;margin-top:9px;padding:8px 13px;border:1px solid #9b5360;border-radius:10px;background:#321b27;color:#ffc4ca;font:600 12px 'IBM Plex Sans Arabic',sans-serif;cursor:pointer}
+.loanime-delete-overlay{position:fixed;inset:0;z-index:1000010;display:none;place-items:center;padding:16px;background:#020914c9;backdrop-filter:blur(12px)}
+.loanime-delete-overlay.open{display:grid}.loanime-delete-card{width:min(440px,100%);padding:25px;border:1px solid #a95767;border-radius:22px;background:linear-gradient(145deg,#241923,#111a2a 75%);box-shadow:0 25px 90px #000b;color:#f8edf0;direction:rtl}
+.loanime-delete-card h2{margin:0 0 8px;font-size:21px}.loanime-delete-card p{margin:0 0 15px;color:#c7b7bf;font-size:12px;line-height:1.9}
+.loanime-delete-warning{padding:11px 13px;border:1px solid #8b4656;border-radius:12px;background:#421f2b66;color:#ffd3d7;font-size:12px;margin:14px 0}
+.loanime-delete-card label{display:block;margin:12px 0 5px;color:#e7d5da;font-size:12px}.loanime-delete-card input{width:100%;height:44px;padding:0 12px;border:1px solid #694452;border-radius:10px;background:#120f19;color:#fff;font:13px 'IBM Plex Sans Arabic',sans-serif;outline:none}
+.loanime-delete-card input:focus{border-color:#ff8796;box-shadow:0 0 0 3px #ff879622}.loanime-delete-actions{display:flex;gap:9px;margin-top:17px}
+.loanime-delete-actions button{flex:1;min-height:43px;border-radius:10px;font:600 12px 'IBM Plex Sans Arabic',sans-serif;cursor:pointer}
+#deleteAccountCancel{border:1px solid #4c5260;background:#1b2634;color:#dbe5ec}#deleteAccountConfirm{border:1px solid #ff9aa7;background:linear-gradient(110deg,#d9576b,#ff8996);color:#260b12}
+#deleteAccountConfirm:disabled{opacity:.55;cursor:wait}#deleteAccountMessage{min-height:19px;margin-top:11px;color:#ffb5bd;font-size:11px;line-height:1.7}
+@media(max-width:480px){.loanime-delete-card{padding:20px;border-radius:18px}}
+</style>
+<div class="loanime-delete-overlay" id="deleteAccountDialog" aria-hidden="true">
+ <section class="loanime-delete-card" role="dialog" aria-modal="true" aria-labelledby="deleteAccountTitle">
+  <h2 id="deleteAccountTitle">حذف حساب LOANIME؟</h2><p>هذا الإجراء نهائي، وسيؤدي إلى حذف حسابك وبياناته المرتبطة به، ولا يمكن التراجع عنه.</p>
+  <div class="loanime-delete-warning">سيتم حذف ملفك الشخصي ومكتبتك ومجموعاتك وسجل تقدمك ومشاركاتك المرتبطة بالحساب.</div>
+  <form id="deleteAccountForm">
+   <label for="deleteAccountPassword">أدخل كلمة مرور حسابك للتأكد من هويتك</label><input id="deleteAccountPassword" type="password" autocomplete="current-password" required>
+   <label for="deleteAccountPhrase">اكتب العبارة التالية كما هي: <b>حذف حسابي</b></label><input id="deleteAccountPhrase" type="text" autocomplete="off" required>
+   <div class="loanime-delete-actions"><button type="button" id="deleteAccountCancel">إلغاء</button><button type="submit" id="deleteAccountConfirm">حذف الحساب نهائياً</button></div>
+   <div id="deleteAccountMessage" role="status" aria-live="polite"></div>
+  </form>
+ </section>
+</div></main>
 <footer><div class="wrap">© 2026 LOANIME — مساحتك لاكتشاف عوالم جديدة.</div></footer>
 <script src="data.js"></script>
 <script src="assets/js/supabase-config.js"></script>
