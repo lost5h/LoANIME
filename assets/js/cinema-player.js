@@ -1,0 +1,19 @@
+(()=>{'use strict';
+const params=new URLSearchParams(location.search),media=params.get('media')||'movie',id=params.get('id');
+const $=s=>document.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const storeKey='loanime-cinema-progress-'+media+'-'+id;
+const errorBox=$('#error'),frame=$('#playerFrame'),loading=$('#loading');
+function fail(message){errorBox.hidden=false;errorBox.innerHTML='<h2>تعذر تشغيل العمل</h2><p>'+esc(message)+'</p><button type="button" id="retry">إعادة المحاولة</button>';document.querySelector('#retry').onclick=load;loading.hidden=true}
+function embedUrl(){const base=media==='movie'?'https://bingeapi.st/embed/movie/'+encodeURIComponent(id):'https://bingeapi.st/embed/tv/'+encodeURIComponent(id)+'/1/1';const u=new URL(base);u.searchParams.set('color','00aaff');u.searchParams.set('bg','071525');u.searchParams.set('sub_lang','ara');u.searchParams.set('sub_os','1');u.searchParams.set('autoplay','0');u.searchParams.set('resume','1');return u.href}
+async function load(){if(!id||!/^\d+$/.test(id)||!['movie','tv'].includes(media)){fail('رابط العمل غير صالح.');return}
+ errorBox.hidden=true;loading.hidden=false;loading.textContent='جارٍ تحميل بيانات العمل…';
+ try{const r=await fetch('/api/tmdb?kind=details&media='+media+'&id='+encodeURIComponent(id));const data=await r.json().catch(()=>({}));if(!r.ok)throw Error(data.message||data.error||'تعذر الاتصال بـ TMDB');
+ const title=data.title||data.name||'بدون عنوان',date=data.release_date||data.first_air_date||'',year=date.slice(0,4),poster=data.poster_path?'https://image.tmdb.org/t/p/w500'+data.poster_path:'assets/images/placeholder.webp';
+ $('#title').textContent=title;$('#poster').src=poster;$('#poster').alt=title;$('#meta').textContent=[media==='movie'?'فيلم':'مسلسل',year,data.vote_average?'★ '+Number(data.vote_average).toFixed(1)+'/10':'',media==='tv'?(data.number_of_seasons||0)+' مواسم':''].filter(Boolean).join(' · ');
+ document.title=title+' | مشاهدة LOANIME';$('#backLink').href='work.html?type=cinema&media='+media+'&id='+encodeURIComponent(id);
+ const saved=(()=>{try{return JSON.parse(localStorage.getItem(storeKey)||'null')}catch{return null}})();if(saved?.time>0)$('#progressState').textContent='آخر موضع محفوظ: '+Math.floor(saved.time/60)+' دقيقة تقريباً · يستكمل المشغّل من موضعك السابق.';
+ const iframe=document.createElement('iframe');iframe.title='مشغل '+title;iframe.src=embedUrl();iframe.allow='autoplay; fullscreen; picture-in-picture; encrypted-media';iframe.allowFullscreen=true;iframe.loading='eager';iframe.referrerPolicy='strict-origin-when-cross-origin';iframe.addEventListener('load',()=>{loading.hidden=true});frame.appendChild(iframe);
+ }catch(e){console.error('BingeAPI cinema player:',e);fail(e.message||'حدث خطأ أثناء تحميل بيانات العمل.')}}
+let lastTime=0,duration=0;window.addEventListener('message',event=>{if(event.origin!=='https://bingeapi.st'||!event.data||event.data.source!=='bingeapi_player')return;const name=event.data.event,info=event.data.info;if(name==='time'&&Number.isFinite(Number(info))){lastTime=Number(info);if(Math.floor(lastTime)%5===0){try{localStorage.setItem(storeKey,JSON.stringify({time:lastTime,duration,updatedAt:Date.now()}))}catch{}}}else if(name==='duration'&&Number.isFinite(Number(info)))duration=Number(info);else if(name==='ended'){try{localStorage.setItem(storeKey,JSON.stringify({time:duration||lastTime,duration,ended:true,updatedAt:Date.now()}))}catch{}}else if(name==='error')$('#playState').textContent='تعذر تحميل مصدر الفيديو داخل المشغّل؛ جرّب خادماً آخر من القائمة.'});
+load();
+})();
