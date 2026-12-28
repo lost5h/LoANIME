@@ -23,7 +23,7 @@ async function refresh(){collections=await cloud.getCollections();render();}
 async function start(){
  const params=new URLSearchParams(location.search),publicUser=params.get('user');
  if(!document.querySelector('#collectionsGrid'))return;
- if(location.pathname.endsWith('/collections.html')&&!publicUser){location.replace('account.html#myCollections');return;}
+ if(location.pathname.endsWith('/collections.html')&&!publicUser){location.replace('watchlist.html#myCollections');return;}
  await window.LOANIME_CLOUD?.ready;if(!window.LOANIME_CLOUD)throw new Error('تعذر تهيئة اتصال قاعدة البيانات. أعد تحميل الصفحة، وإذا استمرت المشكلة تحقق من اتصال الإنترنت.');cloud=window.LOANIME_CLOUD;
  if(publicUser){const publicRows=await cloud.getPublicCollections(publicUser),selected=publicRows.find(row=>row.id===params.get('collection'));if(!selected)throw new Error('هذه المجموعة غير موجودة أو أنها خاصة.');renderPublicCollection(selected);return;}
  if(!(await cloud.isSignedIn())){$('#collectionsGrid').innerHTML='<div class="collections-auth-notice"><b>سجّل الدخول لعرض مجموعاتك</b><p>ستتمكن بعد تسجيل الدخول من إنشاء مجموعاتك ومزامنتها بين أجهزتك.</p><a href="account.html">الانتقال إلى حسابي ←</a></div>';$('#collectionsCount').textContent='مساحة المجموعات';$('#createOpen').hidden=true;$('.collection-search-panel').hidden=true;return;}await refresh();
