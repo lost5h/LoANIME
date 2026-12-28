@@ -285,6 +285,7 @@ $('#saveWork').addEventListener('click',async()=>{
  button.textContent='جارٍ التحديث...';
  try{
   await window.LOANIME_CLOUD_READY;
+  if(!(await window.LOANIME_CLOUD.requestSignIn('سجّل الدخول لإضافة الأعمال إلى قائمتك الشخصية.')))return;
   const nowSaved=await window.LOANIME_CLOUD.toggleSaved(item.id);
   button.textContent=nowSaved?'♥ في قائمتي':'♡ أضف إلى قائمتي';
   toast(nowSaved?'أضيف العمل إلى مكتبتك بنجاح':'أزيل العمل من مكتبتك');
