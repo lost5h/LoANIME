@@ -10,6 +10,9 @@ export async function onRequestGet({request,env}) {
   if(kind==='details'){
    if(!['movie','tv'].includes(media)||!/^[0-9]+$/.test(u.searchParams.get('id')||''))return Response.json({error:'Invalid media details request'},{status:400});
    data=await fetchJson('/'+media+'/'+u.searchParams.get('id')+'?language=ar-IQ&append_to_response=credits,videos');
+  }else if(kind==='season'){
+   if(media!=='tv'||!/^[0-9]+$/.test(u.searchParams.get('id')||'')||!/^[1-9][0-9]*$/.test(u.searchParams.get('season')||''))return Response.json({error:'Invalid TV season request'},{status:400});
+   data=await fetchJson('/tv/'+u.searchParams.get('id')+'/season/'+u.searchParams.get('season')+'?language=ar-IQ');
   }else if(kind==='search'){
    if(!query)return Response.json({results:[],total_pages:0});
    data=await fetchJson('/search/multi?query='+encodeURIComponent(query)+'&include_adult=false&language=ar-IQ&page='+page);
