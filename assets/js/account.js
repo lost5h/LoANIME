@@ -515,33 +515,35 @@ const deleteDialog=$("#deleteAccountDialog");
 const closeDeleteDialog=()=>{
   if(!deleteDialog)return;
   deleteDialog.classList.remove("open");deleteDialog.setAttribute("aria-hidden","true");document.body.style.overflow="";
-  $("#deleteAccountForm")?.reset();$("#deleteAccountMessage").textContent="";
+  $("#deleteAccountMessage").textContent="";
+  const button=$("#deleteAccountConfirm");if(button){button.disabled=false;button.textContent="نعم، احذف حسابي";}
 };
 $("#deleteAccountOpen")?.addEventListener("click",()=>{
   if(!supabase||!activeAccountUserId)return;
-  deleteDialog.classList.add("open");deleteDialog.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";$("#deleteAccountPassword").focus();
+  deleteDialog.classList.add("open");deleteDialog.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";
+  $("#deleteAccountCancel")?.focus();
 });
 $("#deleteAccountCancel")?.addEventListener("click",closeDeleteDialog);
 deleteDialog?.addEventListener("click",event=>{if(event.target===deleteDialog)closeDeleteDialog();});
 document.addEventListener("keydown",event=>{if(event.key==="Escape"&&deleteDialog?.classList.contains("open"))closeDeleteDialog();});
-$("#deleteAccountForm")?.addEventListener("submit",async event=>{
-  event.preventDefault();const button=$("#deleteAccountConfirm"),status=$("#deleteAccountMessage");
-  if($("#deleteAccountPhrase").value.trim()!=="حذف حسابي"){status.textContent="اكتب عبارة «حذف حسابي» للتأكيد.";return;}
-  if(!confirm("تأكيد أخير: هل تريد حذف حساب LOANIME وجميع بياناته نهائياً؟"))return;
-  button.disabled=true;button.textContent="جارٍ حذف الحساب...";status.textContent="جارٍ التحقق من كلمة المرور وحذف بيانات الحساب...";
+$("#deleteAccountConfirm")?.addEventListener("click",async()=>{
+  const button=$("#deleteAccountConfirm"),status=$("#deleteAccountMessage");
+  if(!supabase||!activeAccountUserId)return;
+  button.disabled=true;button.textContent="جارٍ حذف الحساب...";status.textContent="جارٍ حذف الحساب وبياناته المرتبطة...";
   try{
     const {data:{user},error:userError}=await supabase.auth.getUser();
     if(userError||!user)throw userError||new Error("انتهت جلسة الدخول. سجّل الدخول مجدداً.");
-    const {error:reauthError}=await supabase.auth.signInWithPassword({email:user.email,password:$("#deleteAccountPassword").value});
-    if(reauthError)throw new Error("كلمة المرور غير صحيحة. لم يتم حذف أي بيانات.");
     const {data:{session},error:sessionError}=await supabase.auth.getSession();
-    if(sessionError||!session?.access_token)throw sessionError||new Error("تعذر التحقق من جلسة الحساب.");
+    if(sessionError||!session?.access_token)throw sessionError||new Error("تعذر التحقق من جلسة الحساب. سجّل الدخول مجدداً.");
     const response=await fetch("/api/delete-account",{method:"POST",headers:{"Authorization":"Bearer "+session.access_token,"Content-Type":"application/json"},body:JSON.stringify({confirmation:"حذف حسابي"})});
     let result={};try{result=await response.json();}catch{}
     if(!response.ok)throw new Error(result.error||"تعذر حذف الحساب. حاول مجدداً.");
     const userId=user.id;await supabase.auth.signOut({scope:"local"});
     try{localStorage.removeItem(lastAccountUserKey);localStorage.removeItem(coverCacheKey(userId));}catch{}
-    status.textContent="تم حذف حسابك بنجاح.";setTimeout(()=>location.replace("account.html?account-deleted=1"),700);
-  }catch(error){status.textContent=readableError(error);button.disabled=false;button.textContent="حذف الحساب نهائياً";}
+    status.textContent="تم حذف حسابك بنجاح.";
+    setTimeout(()=>location.replace("account.html?account-deleted=1"),700);
+  }catch(error){
+    status.textContent=readableError(error);button.disabled=false;button.textContent="نعم، احذف حسابي";
+  }
 });
 init().catch(error => showMessage(message, readableError(error), "error"));
