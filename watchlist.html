@@ -12,11 +12,7 @@
 <div class="neo-topbar"><div class="neo-crumb">LOANIME <span>/</span> MY LIBRARY</div><div class="neo-top-actions"><a href="progress.html">لوحة تقدمي</a><a href="account.html">حسابي</a></div></div>
 <section class="library-hero"><div><span class="library-kicker">YOUR PERSONAL COLLECTION</span><h1>مكتبتي</h1><p>كل أعمالك في مكان واحد. رتّبها، ابحث فيها، وحدّث حالتها بسهولة.</p></div><div class="library-total"><strong id="totalWorks">—</strong><span>عمل محفوظ</span><button id="exportLibrary" type="button" class="library-export">تصدير نسختي</button></div></section>
 
-<section class="library-collections" id="myCollections">
-  <div class="library-collections-head"><div><span class="library-kicker">YOUR CURATED WORLDS</span><h2>مجموعاتي</h2><p>أنشئ قوائمك الخاصة واجمع أعمالك المفضلة في مكان واحد.</p></div><button class="collection-create-open" id="createOpen" type="button">＋ مجموعة جديدة</button></div>
-  <section class="collection-create" id="createPanel" hidden><form id="createForm"><div class="collection-form-grid"><label>اسم المجموعة<input id="collectionName" maxlength="40" minlength="2" required placeholder="مثلاً: أفضل أنميات الغموض"></label><label>وصف قصير<input id="collectionDescription" maxlength="180" placeholder="ما الذي يجمع هذه الأعمال؟"></label><label class="collection-cover-field">صورة غلاف المجموعة <input id="collectionCoverFile" type="file" accept="image/*"><small>اختر صورة من جهازك، بحد أقصى 4 ميجابايت.</small></label><div id="collectionCoverPreview" class="collection-cover-preview" hidden><img alt="معاينة غلاف المجموعة"><span>معاينة الغلاف</span></div><label class="collection-privacy"><input id="collectionPublic" type="checkbox"> إظهار المجموعة في ملفي العام</label></div><div class="collection-form-actions"><button type="submit">إنشاء المجموعة</button><button type="button" class="collection-cancel" id="createCancel">إلغاء</button><span id="collectionMessage" role="status"></span></div></form></section>
-  <div class="library-collections-toolbar"><div><b id="collectionsCount">مجموعاتك</b><span>مساحاتك المختارة، مرتبة في مكان واحد</span></div></div>
-  <section id="collectionsGrid" class="collections-grid"><div class="collections-empty">جارٍ تحميل مجموعاتك...</div></section>
+
 </section>
 <section class="library-stat-strip" id="libraryStats"><div><b id="statWatching">0</b><span>أتابعه الآن</span></div><div><b id="statCompleted">0</b><span>مكتمل</span></div><div><b id="statPlanned">0</b><span>في خطتي</span></div><div><b id="statPaused">0</b><span>متوقف</span></div></section>
 <section class="library-controls">
@@ -27,6 +23,12 @@
 <div class="library-results-head"><span id="resultCount">جارٍ تحميل مكتبتك...</span><button id="clearFilters" type="button">مسح الفلاتر</button></div>
 <div id="libraryGrid" class="library-grid"><div class="library-empty">جارٍ تجهيز مكتبتك...</div></div>
 </section>
+<section class="library-collections" id="myCollections">
+  <div class="library-collections-head"><div><span class="library-kicker">YOUR CURATED WORLDS</span><h2>مجموعاتي</h2><p>أنشئ قوائمك الخاصة واجمع أعمالك المفضلة في مكان واحد.</p></div><button class="collection-create-open" id="createOpen" type="button">＋ مجموعة جديدة</button></div>
+  <section class="collection-create" id="createPanel" hidden><form id="createForm"><div class="collection-form-grid"><label>اسم المجموعة<input id="collectionName" maxlength="40" minlength="2" required placeholder="مثلاً: أفضل أنميات الغموض"></label><label>وصف قصير<input id="collectionDescription" maxlength="180" placeholder="ما الذي يجمع هذه الأعمال؟"></label><label class="collection-cover-field">صورة غلاف المجموعة <input id="collectionCoverFile" type="file" accept="image/*"><small>اختر صورة من جهازك، بحد أقصى 4 ميجابايت.</small></label><div id="collectionCoverPreview" class="collection-cover-preview" hidden><img alt="معاينة غلاف المجموعة"><span>معاينة الغلاف</span></div><label class="collection-privacy"><input id="collectionPublic" type="checkbox"> إظهار المجموعة في ملفي العام</label></div><div class="collection-form-actions"><button type="submit">إنشاء المجموعة</button><button type="button" class="collection-cancel" id="createCancel">إلغاء</button><span id="collectionMessage" role="status"></span></div></form></section>
+  <div class="library-collections-toolbar"><div><b id="collectionsCount">مجموعاتك</b><span>مساحاتك المختارة، مرتبة في مكان واحد</span></div></div>
+  <section id="collectionsGrid" class="collections-grid"><div class="collections-empty">جارٍ تحميل مجموعاتك...</div></section>
+
 </main>
 <script src="data.js"></script><script src="assets/js/supabase-config.js"></script>
 <script type="module">
