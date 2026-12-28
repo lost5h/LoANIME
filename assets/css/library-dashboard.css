@@ -167,3 +167,30 @@
 @media(max-width:760px){.library-collections #collectionsGrid{grid-template-columns:1fr;gap:12px}.library-collections .collection-cover{height:145px;min-height:145px}}
 @media(min-width:761px) and (max-width:1050px){.library-collections #collectionsGrid{grid-template-columns:1fr}}
 @media(max-width:560px){.library-collections{margin:18px 0 22px;padding:14px;border-radius:19px}.library-collections-head{flex-direction:row;align-items:center;gap:10px}.library-collections-head h2{font-size:20px}.library-collections-head p{font-size:9px;max-width:190px}.library-collections-head .collection-create-open{padding:9px 10px;font-size:10px;white-space:nowrap}.library-collections .collection-card-body{padding:12px}.library-collections .collection-card-actions button{font-size:9px}}
+
+/* Compact collections shelf, moved below the library work grid */
+.library-collections{margin:30px 0 24px;padding:16px 18px;border-radius:19px;background:linear-gradient(145deg,rgba(14,28,47,.72),rgba(8,17,31,.88));border:1px solid rgba(103,190,222,.16);box-shadow:none}
+.library-collections-head{margin-bottom:10px}.library-collections-head h2{font-size:19px}.library-collections-head p{font-size:10px}
+.library-collections-head .collection-create-open{padding:8px 12px;font-size:10px}
+.library-collections-toolbar{margin:0 0 9px;padding-top:9px}
+.library-collections #collectionsGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.library-collections .collection-card-modern{display:grid;grid-template-columns:86px minmax(0,1fr);min-height:0;border-radius:13px;box-shadow:none}
+.library-collections .collection-cover{height:auto;min-height:128px}
+.library-collections .collection-cover-count{top:7px;left:6px;padding:4px 6px;font-size:8px}
+.library-collections .collection-cover-change{bottom:7px;left:5px;min-height:26px;padding:4px 6px;font-size:8px}
+.library-collections .collection-card-body{padding:9px;min-width:0}
+.library-collections .collection-card-head{gap:5px}
+.library-collections .collection-card h2{font-size:11px}
+.library-collections .collection-privacy-badge{font-size:7px;padding:3px 5px}
+.library-collections .collection-card p{font-size:8px;line-height:1.5;margin:3px 0 6px;min-height:0}
+.library-collections .collection-items{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;overflow:visible;padding:3px 0 7px}
+.library-collections .collection-item{min-width:0;width:auto;display:block;position:relative}
+.library-collections .collection-item img,.library-collections .collection-item-placeholder{display:block;width:100%;height:54px;object-fit:cover;border-radius:5px}
+.library-collections .collection-item small{display:block;margin-top:3px;font-size:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.library-collections .collection-item button{top:2px;left:2px;width:16px;height:16px;font-size:10px}
+.library-collections .collection-card-actions{gap:4px;padding-top:7px}
+.library-collections .collection-card-actions button{min-height:26px;padding:4px 6px;font-size:7px;border-radius:7px}
+.library-collections .collection-card-actions button.danger{flex:0 0 auto}
+@media(max-width:1050px){.library-collections #collectionsGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.library-collections{padding:12px;margin-top:22px}.library-collections #collectionsGrid{grid-template-columns:1fr;gap:8px}.library-collections .collection-card-modern{grid-template-columns:78px minmax(0,1fr)}.library-collections .collection-cover{min-height:120px}.library-collections .collection-items{grid-template-columns:repeat(5,minmax(0,1fr))}.library-collections-head{flex-direction:row;align-items:center}.library-collections-head p{max-width:185px}.library-collections-head .collection-create-open{width:auto}}
+@media(max-width:390px){.library-collections-head p{display:none}}
