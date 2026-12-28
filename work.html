@@ -21,7 +21,34 @@ header{border-bottom:1px solid var(--line);background:#090909ed}.nav{height:70px
 .anime-collection-picker{margin:10px 0;padding:12px;border:1px solid #28506c;border-radius:12px;background:linear-gradient(145deg,#102b46,#091a2d);max-width:470px}.anime-collection-picker>span{display:block;color:#bfeeff;font-size:11px;margin-bottom:8px}.anime-collection-picker>div{display:flex;gap:8px}.anime-collection-picker select{flex:1;min-width:0;background:#081a2c;color:#effaff;border:1px solid #28506c;border-radius:9px;padding:8px;font:inherit;font-size:11px}.anime-collection-picker button{border:0;border-radius:9px;padding:8px 13px;background:linear-gradient(110deg,#087eae,#20a9dc);color:#fff;font:700 10px 'IBM Plex Sans Arabic';cursor:pointer}.anime-collection-picker small{display:block;margin-top:7px;color:#8fe5ff;font-size:10px}@media(max-width:520px){.anime-collection-picker>div{flex-direction:column}.anime-collection-picker button{width:100%}}</style><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/css/enhancements.css"><link rel="stylesheet" href="assets/css/neon-anime.css?v=1">
 <link rel="stylesheet" href="assets/css/neon-layout.css?v=1">
 <link rel="stylesheet" href="assets/css/work-details.css?v=1">
-</head>
+
+<style>
+.collection-dialog{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:18px;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s,visibility .2s}
+.collection-dialog.is-open{opacity:1;visibility:visible;pointer-events:auto}
+.collection-dialog-backdrop{position:absolute;inset:0;background:rgba(2,8,18,.78);backdrop-filter:blur(12px)}
+.collection-dialog-card{position:relative;width:min(510px,100%);max-height:min(78vh,690px);overflow:auto;padding:22px;border:1px solid rgba(103,205,239,.28);border-radius:24px;background:radial-gradient(ellipse at 100% 0%,rgba(19,142,184,.16),transparent 45%),linear-gradient(150deg,#14263e,#091526 82%);box-shadow:0 28px 90px #0009;transform:translateY(12px) scale(.98);transition:transform .22s}
+.collection-dialog.is-open .collection-dialog-card{transform:none}
+.collection-dialog-card>header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;border:0;padding:0 0 15px}
+.collection-dialog-card header small{font:700 9px Outfit,sans-serif;letter-spacing:2px;color:#67d7fa}
+.collection-dialog-card header h2{margin:5px 0;color:#f1faff;font-size:21px}
+.collection-dialog-card header p{margin:0;color:#90a9bf;font-size:11px}
+.collection-dialog-close{width:34px;height:34px;border:1px solid #35536b;border-radius:11px;background:#10243a;color:#d9f5ff;font-size:23px;cursor:pointer}
+.collection-dialog-work{display:flex;align-items:center;gap:12px;padding:10px;border:1px solid rgba(105,179,211,.17);border-radius:14px;background:rgba(6,17,31,.55)}
+.collection-dialog-work img{width:43px;height:58px;object-fit:cover;border-radius:7px}
+.collection-dialog-work b,.collection-dialog-work small{display:block}.collection-dialog-work b{color:#eaf8ff;font-size:12px}.collection-dialog-work small{color:#829db4;font-size:9px;margin-top:3px}
+.collection-dialog-search{display:flex;align-items:center;gap:9px;margin:15px 0 10px;padding:0 13px;border:1px solid #294862;border-radius:12px;background:#08172a;color:#7edcf8}
+.collection-dialog-search input{width:100%;min-width:0;padding:12px 0;border:0;outline:0;background:transparent;color:#fff;font:inherit;font-size:11px}
+.collection-dialog-list{display:grid;gap:8px;max-height:270px;overflow:auto;overscroll-behavior:contain}
+.collection-choice{display:flex;align-items:center;gap:11px;width:100%;padding:9px;border:1px solid rgba(99,157,192,.18);border-radius:13px;background:rgba(15,36,57,.8);text-align:right;cursor:pointer;transition:.18s}
+.collection-choice:hover{border-color:#4bbbe1;background:#12334b}.collection-choice:disabled{opacity:.55;cursor:wait}
+.collection-choice-art{display:grid;place-items:center;flex:0 0 45px;width:45px;height:45px;border-radius:10px;background:linear-gradient(145deg,#155475,#10253d);background-position:center;background-size:cover;color:#9ceaff}
+.collection-choice-art i{font-style:normal}.collection-choice-info{flex:1;min-width:0}.collection-choice-info b,.collection-choice-info small{display:block}.collection-choice-info b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#edf8ff;font-size:11px}.collection-choice-info small{margin-top:3px;color:#8da9bd;font-size:9px}
+.collection-choice-arrow{display:grid;place-items:center;width:29px;height:29px;border-radius:9px;background:#0d5270;color:#b9efff;font-size:17px}
+.collection-choice.is-added{border-color:#40b995;background:#10382f}.collection-choice.is-added .collection-choice-arrow{background:#176a54;color:#d5fff1}
+.collection-dialog-empty{padding:22px;text-align:center;color:#91a9bd;font-size:11px}
+.collection-dialog-status{min-height:18px;margin:12px 0 0;color:#85e6ca;font-size:11px;text-align:center}
+@media(max-width:560px){.collection-dialog{padding:10px}.collection-dialog-card{padding:16px;border-radius:19px}.collection-dialog-card header h2{font-size:18px}}
+</style></head>
 <body>
 <header><div class="wrap nav"><a class="logo" href="index.html"><b>LO</b>ANIME</a><div class="navlinks"><a href="index.html">الرئيسية</a><a href="category.html?type=anime">الأنمي</a><a href="category.html?type=manga">المانغا</a><a href="category.html?type=manhwa">المانهوا</a></div></div></header>
 <main class="wrap" id="app"><div class="missing">جارٍ تحميل تفاصيل العمل...</div></main>
@@ -207,7 +234,8 @@ $('#stars').addEventListener('click',async e=>{const b=e.target.closest('[data-r
 }});
 $('#favoriteWork').addEventListener('click',async()=>{const button=$('#favoriteWork');button.disabled=true;try{const result=await window.LOANIME_CLOUD.toggleFavorite(item.id);favorites=result.ids;button.textContent=result.favorite?'★ في المفضلة':'☆ أضف للمفضلة';toast(result.favorite?'أضيف العمل إلى مفضلتك':'أزيل العمل من مفضلتك')}catch(error){toast(error.message||'تعذر تحديث المفضلة')}finally{button.disabled=false}});
 const collectionButton=$('#addCollectionWork');
-let collectionRows=[],collectionPanel=null;
+let collectionRows=[],collectionDialog=null;
+const closeCollectionDialog=()=>{if(collectionDialog){collectionDialog.classList.remove('is-open');collectionDialog.setAttribute('aria-hidden','true');document.body.classList.remove('collection-dialog-open')}};
 collectionButton.addEventListener('click',async()=>{
  const button=collectionButton;if(button.disabled)return;button.disabled=true;
  try{
@@ -218,21 +246,34 @@ collectionButton.addEventListener('click',async()=>{
   const meta=(()=>{try{return JSON.parse(localStorage.getItem('loanime-anime-meta')||'{}')}catch{return {}}})();
   meta[item.id]={id:item.id,title:item.title,titleAr:item.titleAr,image:item.image,type:item.type,typeLabel:item.typeLabel,year:item.year};
   localStorage.setItem('loanime-anime-meta',JSON.stringify(meta));
-  if(!collectionPanel){
-   collectionPanel=document.createElement('div');collectionPanel.className='anime-collection-picker';
-   collectionPanel.innerHTML='<span>اختر المجموعة التي تريد إضافة هذا العمل إليها</span><div><select aria-label="اختر مجموعة"></select><button type="button">أضف إلى المجموعة</button></div><small role="status" aria-live="polite"></small>';
-   button.insertAdjacentElement('afterend',collectionPanel);
-   collectionPanel.querySelector('button').addEventListener('click',async()=>{
-    const save=collectionPanel.querySelector('button'),select=collectionPanel.querySelector('select'),selected=collectionRows.find(row=>String(row.id)===select.value);
-    if(!selected)return;save.disabled=true;collectionPanel.querySelector('small').textContent='جارٍ الإضافة إلى المجموعة...';
-    try{await cloud.addToCollection(selected.id,item.id,{title:item.title,titleAr:item.titleAr,image:item.image,type:item.type,typeLabel:item.typeLabel,year:item.year,url:'work.html?id='+encodeURIComponent(item.id)});collectionPanel.querySelector('small').textContent='✓ أضيف «'+item.titleAr+'» إلى «'+selected.name+'».';button.textContent='✓ أضيف إلى مجموعة';}
-    catch(error){collectionPanel.querySelector('small').textContent=error.message||'تعذرت الإضافة.';}
-    finally{save.disabled=false;}
+  if(!collectionDialog){
+   collectionDialog=document.createElement('div');collectionDialog.className='collection-dialog';collectionDialog.setAttribute('aria-hidden','true');
+   collectionDialog.innerHTML='<div class="collection-dialog-backdrop" data-collection-close></div><section class="collection-dialog-card" role="dialog" aria-modal="true" aria-labelledby="collectionDialogTitle"><header><div><small>LOANIME COLLECTIONS</small><h2 id="collectionDialogTitle">أضف العمل إلى مجموعة</h2><p>اختر القائمة التي تريد حفظ هذا العمل بداخلها</p></div><button type="button" class="collection-dialog-close" data-collection-close aria-label="إغلاق">×</button></header><div class="collection-dialog-work"><img src="'+safeText(item.image||'')+'" alt=""><div><b>'+safeText(item.titleAr||item.title)+'</b><small>سيُضاف إلى المجموعة التي تختارها</small></div></div><label class="collection-dialog-search"><span>⌕</span><input type="search" placeholder="ابحث عن مجموعة..." aria-label="ابحث عن مجموعة"></label><div class="collection-dialog-list"></div><p class="collection-dialog-status" role="status" aria-live="polite"></p></section>';
+   document.body.appendChild(collectionDialog);
+   collectionDialog.addEventListener('click',e=>{if(e.target.closest('[data-collection-close]'))closeCollectionDialog();});
+   collectionDialog.querySelector('input').addEventListener('input',()=>paintCollectionChoices());
+   document.addEventListener('keydown',e=>{if(e.key==='Escape')closeCollectionDialog()});
+  }
+  const paintCollectionChoices=()=>{
+   const q=collectionDialog.querySelector('input').value.trim().toLocaleLowerCase();
+   const list=collectionDialog.querySelector('.collection-dialog-list');
+   const filtered=collectionRows.filter(row=>String(row.name||'').toLocaleLowerCase().includes(q));
+   list.innerHTML=filtered.length?filtered.map(row=>'<button type="button" class="collection-choice" data-collection-choice="'+safeText(row.id)+'"><span class="collection-choice-art"'+(row.cover_url?' style="background-image:url(&quot;'+safeText(row.cover_url)+'&quot;)"':'')+'><i>✦</i></span><span class="collection-choice-info"><b>'+safeText(row.name)+'</b><small>'+Number((row.items||[]).length)+' أعمال · '+(row.is_public?'عامة':'خاصة')+'</small></span><span class="collection-choice-arrow">＋</span></button>').join(''):'<div class="collection-dialog-empty">لا توجد مجموعة بهذا الاسم.</div>';
+  };
+  if(!collectionDialog.dataset.bound){
+   collectionDialog.dataset.bound='1';
+   collectionDialog.querySelector('.collection-dialog-list').addEventListener('click',async e=>{
+    const choice=e.target.closest('[data-collection-choice]');if(!choice)return;
+    const row=collectionRows.find(x=>String(x.id)===choice.dataset.collectionChoice);if(!row)return;
+    const status=collectionDialog.querySelector('.collection-dialog-status');collectionDialog.querySelectorAll('[data-collection-choice]').forEach(x=>x.disabled=true);
+    status.textContent='جارٍ إضافة العمل...';
+    try{await cloud.addToCollection(row.id,item.id,{title:item.title,titleAr:item.titleAr,image:item.image,type:item.type,typeLabel:item.typeLabel,year:item.year,url:'work.html?id='+encodeURIComponent(item.id)});status.textContent='✓ تمت إضافة العمل إلى «'+row.name+'» بنجاح.';choice.classList.add('is-added');choice.querySelector('.collection-choice-arrow').textContent='✓';collectionButton.textContent='✓ أضيف إلى مجموعة';}
+    catch(error){status.textContent=error.message||'تعذرت الإضافة إلى المجموعة.';collectionDialog.querySelectorAll('[data-collection-choice]').forEach(x=>x.disabled=false);}
    });
   }
-  collectionPanel.querySelector('select').innerHTML=collectionRows.map(row=>'<option value="'+safeText(row.id)+'">'+safeText(row.name)+'</option>').join('');
-  collectionPanel.hidden=!collectionPanel.hidden;
-  if(!collectionPanel.hidden)collectionPanel.querySelector('select').focus();
+  collectionDialog.querySelector('input').value='';collectionDialog.querySelector('.collection-dialog-status').textContent='';paintCollectionChoices();
+  collectionDialog.classList.add('is-open');collectionDialog.setAttribute('aria-hidden','false');document.body.classList.add('collection-dialog-open');
+  collectionDialog.querySelector('input').focus();
  }catch(error){toast(error.message||'تعذر تحميل المجموعات.');}
  finally{button.disabled=false;}
 });
