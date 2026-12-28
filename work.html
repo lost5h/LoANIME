@@ -206,15 +206,35 @@ $('#stars').addEventListener('click',async e=>{const b=e.target.closest('[data-r
   toast('حُفظ التقييم محلياً مؤقتاً');
 }});
 $('#favoriteWork').addEventListener('click',async()=>{const button=$('#favoriteWork');button.disabled=true;try{const result=await window.LOANIME_CLOUD.toggleFavorite(item.id);favorites=result.ids;button.textContent=result.favorite?'★ في المفضلة':'☆ أضف للمفضلة';toast(result.favorite?'أضيف العمل إلى مفضلتك':'أزيل العمل من مفضلتك')}catch(error){toast(error.message||'تعذر تحديث المفضلة')}finally{button.disabled=false}});
-$('#addCollectionWork').addEventListener('click',async()=>{
- const button=$('#addCollectionWork');button.disabled=true;
- try{await window.LOANIME_CLOUD_READY;const cloud=window.LOANIME_CLOUD;if(!(await cloud.isSignedIn())){location.href='account.html';return;}
-  const rows=await cloud.getCollections();if(!rows.length){if(confirm('ليس لديك مجموعات بعد. هل تريد إنشاء مجموعتك الأولى؟')){location.href='collections.html';return;}button.disabled=false;return;}
-  const meta=(()=>{try{return JSON.parse(localStorage.getItem('loanime-anime-meta')||'{}')}catch{return {}}})();meta[item.id]={id:item.id,title:item.title,titleAr:item.titleAr,image:item.image,type:item.type,typeLabel:item.typeLabel,year:item.year};localStorage.setItem('loanime-anime-meta',JSON.stringify(meta));
-  const panel=document.createElement('div');panel.className='anime-collection-picker';panel.innerHTML='<span>اختر المجموعة التي تريد إضافة هذا العمل إليها</span><div><select aria-label="اختر مجموعة">'+rows.map(row=>'<option value="'+safeText(row.id)+'">'+safeText(row.name)+'</option>').join('')+'</select><button type="button">إضافة</button></div><small role="status"></small>';
-  button.insertAdjacentElement('afterend',panel);button.disabled=true;
-  panel.querySelector('button').addEventListener('click',async()=>{const save=panel.querySelector('button'),selected=rows.find(row=>row.id===panel.querySelector('select').value);save.disabled=true;try{await cloud.addToCollection(selected.id,item.id,{title:item.title,titleAr:item.titleAr,image:item.image,type:item.type,typeLabel:item.typeLabel,year:item.year,url:'work.html?id='+encodeURIComponent(item.id)});panel.querySelector('small').textContent='أضيف إلى «'+selected.name+'» بنجاح.';button.textContent='✓ في مجموعاتي'}catch(error){panel.querySelector('small').textContent=error.message||'تعذرت الإضافة.'}finally{save.disabled=false}});
- }catch(error){button.disabled=false;toast(error.message||'تعذر تحميل المجموعات.');}
+const collectionButton=$('#addCollectionWork');
+let collectionRows=[],collectionPanel=null;
+collectionButton.addEventListener('click',async()=>{
+ const button=collectionButton;if(button.disabled)return;button.disabled=true;
+ try{
+  await window.LOANIME_CLOUD_READY;const cloud=window.LOANIME_CLOUD;
+  if(!(await cloud.isSignedIn())){location.href='account.html';return;}
+  collectionRows=await cloud.getCollections();
+  if(!collectionRows.length){if(confirm('ليس لديك مجموعات بعد. انتقل إلى مكتبتي لإنشاء أول مجموعة؟'))location.href='watchlist.html#myCollections';return;}
+  const meta=(()=>{try{return JSON.parse(localStorage.getItem('loanime-anime-meta')||'{}')}catch{return {}}})();
+  meta[item.id]={id:item.id,title:item.title,titleAr:item.titleAr,image:item.image,type:item.type,typeLabel:item.typeLabel,year:item.year};
+  localStorage.setItem('loanime-anime-meta',JSON.stringify(meta));
+  if(!collectionPanel){
+   collectionPanel=document.createElement('div');collectionPanel.className='anime-collection-picker';
+   collectionPanel.innerHTML='<span>اختر المجموعة التي تريد إضافة هذا العمل إليها</span><div><select aria-label="اختر مجموعة"></select><button type="button">أضف إلى المجموعة</button></div><small role="status" aria-live="polite"></small>';
+   button.insertAdjacentElement('afterend',collectionPanel);
+   collectionPanel.querySelector('button').addEventListener('click',async()=>{
+    const save=collectionPanel.querySelector('button'),select=collectionPanel.querySelector('select'),selected=collectionRows.find(row=>String(row.id)===select.value);
+    if(!selected)return;save.disabled=true;collectionPanel.querySelector('small').textContent='جارٍ الإضافة إلى المجموعة...';
+    try{await cloud.addToCollection(selected.id,item.id,{title:item.title,titleAr:item.titleAr,image:item.image,type:item.type,typeLabel:item.typeLabel,year:item.year,url:'work.html?id='+encodeURIComponent(item.id)});collectionPanel.querySelector('small').textContent='✓ أضيف «'+item.titleAr+'» إلى «'+selected.name+'».';button.textContent='✓ أضيف إلى مجموعة';}
+    catch(error){collectionPanel.querySelector('small').textContent=error.message||'تعذرت الإضافة.';}
+    finally{save.disabled=false;}
+   });
+  }
+  collectionPanel.querySelector('select').innerHTML=collectionRows.map(row=>'<option value="'+safeText(row.id)+'">'+safeText(row.name)+'</option>').join('');
+  collectionPanel.hidden=!collectionPanel.hidden;
+  if(!collectionPanel.hidden)collectionPanel.querySelector('select').focus();
+ }catch(error){toast(error.message||'تعذر تحميل المجموعات.');}
+ finally{button.disabled=false;}
 });
 $('#saveWork').addEventListener('click',async()=>{
  const button=$('#saveWork');
