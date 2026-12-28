@@ -167,7 +167,7 @@ async function initCollections(workId){
  let rows=[];
  button.addEventListener('click',async()=>{
   button.disabled=true;
-  try{await window.LOANIME_CLOUD_READY;const cloud=window.LOANIME_CLOUD;if(!(await cloud.isSignedIn())){location.href='account.html';return;}
+  try{await window.LOANIME_CLOUD_READY;const cloud=window.LOANIME_CLOUD;if(!(await cloud.requestSignIn('سجّل الدخول لإضافة هذا العمل إلى مجموعاتك.')))return;
    rows=await cloud.getCollections();if(!rows.length){if(confirm('ليس لديك مجموعات بعد. هل تريد إنشاء مجموعتك الأولى؟'))location.href='watchlist.html#myCollections';return;}
    $('#animeCollectionSelect').innerHTML=rows.map(row=>'<option value="'+esc(row.id)+'">'+esc(row.name)+'</option>').join('');
    panel.hidden=!panel.hidden;
