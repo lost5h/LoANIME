@@ -269,6 +269,16 @@ function readableError(error) {
   if (/Email not confirmed/i.test(text)) return "تحقق من بريدك الإلكتروني أولاً ثم سجّل الدخول.";
   return text || "حدث خطأ غير متوقع. حاول مرة أخرى.";
 }
+// Supabase may restore the recovery session before the PASSWORD_RECOVERY
+// callback is delivered. Detect the one-time recovery redirect first so the
+// normal signed-in profile can never replace the password form during startup.
+let recoveryFlowActive = (() => {
+  try {
+    const query = new URLSearchParams(location.search);
+    const hash = new URLSearchParams(location.hash.replace(/^#/, ""));
+    return query.get("type") === "recovery" || hash.get("type") === "recovery" || query.has("code");
+  } catch { return false; }
+})();
 async function init() {
   if (!configured) {
     showMessage(message, "نظام الحسابات جاهز، لكنه يحتاج ربط مشروع Supabase أولاً. أضف Project URL و anon/public key في assets/js/supabase-config.js بعد إنشاء المشروع.", "error");
@@ -278,13 +288,23 @@ async function init() {
   supabase = createClient(config.url, config.anonKey, {
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
   });
-  const { data: { session } } = await supabase.auth.getSession();
-  if (session?.user) showAccount(session.user);
   supabase.auth.onAuthStateChange((event, sessionNow) => {
-    if (event === "PASSWORD_RECOVERY") { showRecovery(); return; }
+    if (event === "PASSWORD_RECOVERY") {
+      recoveryFlowActive = true;
+      showRecovery();
+      return;
+    }
+    if (recoveryFlowActive) {
+      showRecovery();
+      return;
+    }
     if (sessionNow?.user) showAccount(sessionNow.user,event === "USER_UPDATED");
     else showAuth();
   });
+  const { data: { session }, error } = await supabase.auth.getSession();
+  if (error) console.warn("LOANIME session restore:", error);
+  if (recoveryFlowActive) showRecovery();
+  else if (session?.user) showAccount(session.user);
 }
 document.querySelectorAll("[data-mode]").forEach(button =>
   button.addEventListener("click", () => setMode(button.dataset.mode))
@@ -377,7 +397,12 @@ $("#recoveryForm").addEventListener("submit", async (event) => {
   try {
     const { data, error } = await supabase.auth.updateUser({ password: $("#newPassword").value });
     if (error) throw error;
-    showMessage(target, "تم تحديث كلمة المرور بنجاح. يمكنك متابعة استخدام حسابك.", "success");
+    recoveryFlowActive = false;
+    // Remove the one-time recovery code/token from the address bar after it
+    // has been consumed; the authenticated session remains stored by Supabase.
+    try { history.replaceState({}, document.title, location.pathname); } catch {}
+    showMessage(target, "تم تحديث كلمة المرور بنجاح. يمكنك الآن تسجيل الدخول بكلمة المرور الجديدة.", "success");
+    $("#newPassword").value = "";
     if (data.user) setTimeout(() => showAccount(data.user), 900);
   } catch (error) {
     showMessage(target, readableError(error), "error");
