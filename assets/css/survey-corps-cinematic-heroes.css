@@ -17,3 +17,21 @@ body.neo-app main .sc-cinematic-page-hero .sc-opening-index{position:absolute!im
 body.neo-app main .sc-cinematic-page-hero h1{color:#f6eee4!important;text-shadow:0 3px 20px #000b}
 body.neo-app main .sc-cinematic-page-hero p{color:#e0d5c6!important}
 @media(max-width:760px){body.neo-app main .sc-cinematic-page-hero{min-height:220px!important;padding:24px 20px!important;margin:14px 0 18px!important;background-position:center,center,center 38%!important;background-size:100% 100%,100% 100%,cover!important;border-radius:15px 15px 4px 15px!important}body.neo-app main .sc-cinematic-page-hero .sc-opening-index{right:20px;top:17px;font-size:8px}}
+
+/* The public-profile identity card is not a page banner. Keep its personal cover
+   inside a compact landscape frame so portrait uploads cannot stretch the page. */
+body.neo-app.account-page main #accountPublicHero{
+ position:relative!important;isolation:isolate!important;display:flex!important;align-items:center!important;
+ width:100%!important;height:clamp(150px,18vw,220px)!important;min-height:150px!important;max-height:220px!important;
+ box-sizing:border-box!important;overflow:hidden!important;padding:18px!important;
+ border-radius:5px 16px 5px 16px!important;background-size:cover!important;background-position:center 42%!important;
+}
+body.neo-app.account-page main #accountPublicHero>.account-cover-video{
+ position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+ min-width:100%!important;min-height:100%!important;max-width:none!important;max-height:none!important;
+ object-fit:cover!important;object-position:center 42%!important;
+}
+body.neo-app.account-page main #accountPublicHero:after{z-index:1!important}
+body.neo-app.account-page main #accountPublicHero>.account-public-avatar,
+body.neo-app.account-page main #accountPublicHero>.account-public-identity{position:relative!important;z-index:2!important}
+@media(max-width:640px){body.neo-app.account-page main #accountPublicHero{height:160px!important;min-height:160px!important;max-height:160px!important;padding:14px!important}}
