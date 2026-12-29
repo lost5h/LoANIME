@@ -26,7 +26,7 @@ document.querySelectorAll('main .hero,main .intro').forEach(el=>el.classList.add
 /* Fixed Attack on Titan artwork per destination. Never borrow images from page content. */
 if(normalizedPath!=='index'){
  const mainContent=document.querySelector('main');
- const pageHero=mainContent?.querySelector('.library-hero,.release-hero,.intro,.hero,.progress-hero,.news-hero,.page-hero,.account-public-hero');
+ const pageHero=mainContent?.querySelector('.library-hero,.release-hero,.intro,.hero,.progress-hero,.news-hero,.page-hero');
  const aotArt={
   category:'/assets/img/aot-covers/01-explore.webp',
   'anime-news':'/assets/img/aot-covers/02-news.webp',
