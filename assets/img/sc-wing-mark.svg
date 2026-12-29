@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 150" role="img" aria-label="Survey wings emblem">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e5c69e"/><stop offset=".55" stop-color="#bd8d68"/><stop offset="1" stop-color="#7f3439"/></linearGradient></defs>
+<g fill="none" stroke="url(#g)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M116 73C88 31 51 14 13 16c26 16 43 35 55 58-18-10-37-13-57-10 25 12 43 28 57 49 17-7 33-19 48-40Z"/>
+<path d="M124 73c28-42 65-59 103-57-26 16-43 35-55 58 18-10 37-13 57-10-25 12-43 28-57 49-17-7-33-19-48-40Z"/>
+<path d="M120 20v102M101 61l19 18 19-18M108 95l12 13 12-13"/>
+<path d="M24 33l39 20M32 56l37 18M43 81l30 14M216 33l-39 20M208 56l-37 18M197 81l-30 14"/>
+</g><path d="M120 5l8 18h-16Z" fill="#e5c69e"/><circle cx="120" cy="132" r="5" fill="#b98e6a"/>
+</svg>
