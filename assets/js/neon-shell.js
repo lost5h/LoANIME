@@ -28,5 +28,5 @@ const footer=document.querySelector('footer');if(footer)footer.classList.add('ne
 const journeyStyle=document.createElement('link');journeyStyle.rel='stylesheet';journeyStyle.href='/assets/css/journey-hub.css?v=5';document.head.append(journeyStyle);
 const journeyScript=document.createElement('script');journeyScript.src='/assets/js/journey-hub.js?v=5';journeyScript.defer=true;document.body.append(journeyScript);
 
-const authGate=document.createElement('script');authGate.src='/assets/js/auth-gate.js?v=1';authGate.defer=true;document.body.append(authGate);
+const authGate=document.createElement('script');authGate.src='/assets/js/auth-gate.js?v=2';authGate.defer=true;document.body.append(authGate);
 })();
