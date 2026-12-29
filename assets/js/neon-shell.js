@@ -30,14 +30,16 @@ if(normalizedPath!=='index'){
  const aotArt={
   category:'https://m.media-amazon.com/images/M/MV5BYzM1NTExMWItOGE2Yi00ZDk0LWE2YmYtMzE3NGZiMDJhNDAyXkEyXkFqcGc%40._V1_.jpg',
   'anime-news':'https://www.hindustantimes.com/ht-img/img/2023/03/03/1600x900/Attack_On_Titan_1677867744761_1677867756302_1677867756302.png',
-  watchlist:'https://images.everyeye.it/img-notizie/attack-on-titan-differenze-manga-puntata-finale-v4-681490-1280x960.webp',
-  progress:'https://m.media-amazon.com/images/M/MV5BYzM1NTExMWItOGE2Yi00ZDk0LWE2YmYtMzE3NGZiMDJhNDAyXkEyXkFqcGc%40._V1_.jpg',
+  watchlist:'https://images.everyeye.it/img-singole/articolo-148251.jpg',
+  progress:'https://images6.alphacoders.com/804/804980.png',
   calendar:'https://images.justwatch.com/backdrop/269928140/s1440/Staffel-1',
   account:'https://images.everyeye.it/img-notizie/attack-on-titan-differenze-manga-puntata-finale-v4-681490-1280x960.webp'
  };
+ const heroHeading=(pageHero?.querySelector('h1')?.textContent||'').trim();
+ const selectedArtwork=/تقدم|التقدم/.test(heroHeading)?'https://images.justwatch.com/backdrop/269928140/s1440/Staffel-1':aotArt[normalizedPath]||aotArt.category;
  if(pageHero){
   pageHero.classList.add('sc-cinematic-page-hero');
-  const artwork=aotArt[normalizedPath]||aotArt.category;
+  const artwork=selectedArtwork;
   pageHero.style.setProperty('--sc-opening-image','url("'+artwork+'")');
   pageHero.classList.add('sc-has-opening-image');
   if(!pageHero.querySelector('.sc-opening-index')){
