@@ -122,3 +122,17 @@ body.neo-app footer{border-top:1px solid var(--sc-edge)!important;background:lin
  body.neo-app main :where(.card,.item,.story,.episode-card){min-width:0}
 }
 @media(prefers-reduced-motion:reduce){body.neo-app main *{scroll-behavior:auto!important;transition:none!important}}
+
+/* Remaining routed sections */
+body.neo-app.anime-news-page main .news-grid,
+body.neo-app.trending-page main .grid,
+body.neo-app.member-page main .member-works{align-items:stretch;gap:clamp(12px,1.5vw,20px)!important}
+body.neo-app.anime-news-page main .news-grid>*,
+body.neo-app.trending-page main .grid>*,
+body.neo-app.member-page main .member-works>*{min-width:0;overflow:hidden}
+body.neo-app.work-page main :where(.missing,.work-hero,.detail-hero,.anime-hero){border:1px solid var(--sc-edge)!important;border-radius:5px 16px 5px 16px!important;background:var(--sc-glass)!important}
+body.neo-app.member-page main .member-stats{gap:12px!important}
+body.neo-app.member-page main .member-section{border-top:1px solid var(--sc-edge)!important}
+body.neo-app.trending-page main .feature{overflow:hidden}
+body.neo-app.index-page main .shortcuts{gap:12px!important}
+body.neo-app.index-page main .shortcut{min-height:76px!important}
