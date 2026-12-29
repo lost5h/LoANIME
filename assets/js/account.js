@@ -340,8 +340,20 @@ form.addEventListener("submit", async (event) => {
         options: { data: { display_name: displayName } }
       });
       if (error) throw error;
-      if (data.session) showAccount(data.user);
-      else showMessage(message, "تم إنشاء طلب الحساب. افتح رسالة التأكيد التي أرسلناها إلى بريدك الإلكتروني، ثم عد لتسجيل الدخول.", "success");
+      if (data.session) {
+        showAccount(data.user);
+      } else {
+        // Email confirmation is enabled: the account exists, but Supabase
+        // will not issue a session until the address is confirmed.
+        const enteredEmail = email;
+        setMode("login");
+        $("#email").value = enteredEmail;
+        $("#password").value = "";
+        const alreadyRegistered = Array.isArray(data.user?.identities) && data.user.identities.length === 0;
+        showMessage(message, alreadyRegistered
+          ? "هذا البريد مرتبط بحساب موجود بالفعل. سجّل الدخول مباشرة بكلمة المرور نفسها، ولا تنشئ حساباً جديداً."
+          : "تم إنشاء حسابك بنجاح. أكّد بريدك الإلكتروني مرة واحدة فقط، ثم سجّل الدخول بهذا البريد وكلمة المرور في كل مرة.", "success");
+      }
     } else {
       const { data, error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) throw error;
