@@ -11,6 +11,7 @@ const sidebar=document.createElement('aside');sidebar.className='neo-sidebar';si
 const main=document.querySelector('main');if(!main)return;
 const top=document.createElement('div');top.className='neo-topbar';top.innerHTML='<button class="neo-menu" aria-label="فتح القائمة">☰</button><div class="neo-crumb">LOANIME <span>/</span> '+(document.querySelector('h1')?.textContent||'BEYOND THE SCREEN')+'</div><div class="neo-top-actions"><div class="neo-account-wrap"><button class="neo-account-trigger" type="button" aria-label="قائمة حسابك" aria-expanded="false"><span class="neo-account-avatar">L</span><span class="neo-account-label">حسابي</span><span class="neo-account-chevron">⌄</span></button><div class="neo-account-menu" hidden><div class="neo-account-summary"><span class="neo-account-avatar neo-account-avatar-large">L</span><span><b class="neo-account-name">حساب LOANIME</b><small class="neo-account-email">سجّل الدخول لمزامنة حسابك</small></span></div><a href="account.html">إدارة الحساب <span>↗</span></a></div></div></div>';
 document.body.classList.add('neo-app');
+document.body.classList.add(normalizedPath+'-page');
 const aotTheme=document.createElement('link');aotTheme.rel='stylesheet';aotTheme.href='/assets/css/aot-total-redesign.css?v=1';document.head.append(aotTheme);
 const unifiedTheme=document.createElement('link');unifiedTheme.rel='stylesheet';unifiedTheme.href='/assets/css/survey-corps-unified.css?v=3';document.head.append(unifiedTheme);
 document.body.prepend(sidebar);main.prepend(top);
@@ -29,6 +30,7 @@ const footer=document.querySelector('footer');if(footer)footer.classList.add('ne
 const journeyStyle=document.createElement('link');journeyStyle.rel='stylesheet';journeyStyle.href='/assets/css/journey-hub.css?v=5';document.head.append(journeyStyle);
 const fitStyle=document.createElement('link');fitStyle.rel='stylesheet';fitStyle.href='/assets/css/survey-corps-fit.css?v=1';document.head.append(fitStyle);
 const viewportStyle=document.createElement('link');viewportStyle.rel='stylesheet';viewportStyle.href='/assets/css/survey-corps-viewport.css?v=1';document.head.append(viewportStyle);
+const completeStyle=document.createElement('link');completeStyle.rel='stylesheet';completeStyle.href='/assets/css/survey-corps-complete.css?v=1';document.head.append(completeStyle);
 const journeyScript=document.createElement('script');journeyScript.src='/assets/js/journey-hub.js?v=5';journeyScript.defer=true;document.body.append(journeyScript);
 
 const authGate=document.createElement('script');authGate.src='/assets/js/auth-gate.js?v=2';authGate.defer=true;document.body.append(authGate);
