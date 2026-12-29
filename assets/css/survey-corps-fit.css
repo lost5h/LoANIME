@@ -45,7 +45,7 @@ body.neo-app #homeHero .controls{max-width:calc(100% - 24px)}
 }
 @media(max-width:650px){
  body.neo-app main.wrap{width:calc(100% - 24px)!important;max-width:none!important}
- body.neo-app #homeHero.slider{height:auto!important;min-height:0!important;aspect-ratio:auto!important}
+ body.neo-app #homeHero.slider{height:620px!important;min-height:620px!important;max-height:none!important;aspect-ratio:auto!important}
  body.neo-app #homeHero .aurora-slide{min-height:620px!important;height:620px!important}
  body.neo-app #homeHero .aurora-visual{flex:0 0 255px!important;min-height:255px!important}
  body.neo-app #homeHero .aurora-poster-frame{width:auto!important;height:205px!important;max-height:205px!important;max-width:48%!important}
