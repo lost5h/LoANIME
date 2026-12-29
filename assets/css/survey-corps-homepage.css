@@ -1,0 +1,68 @@
+/* Survey Corps homepage rebuild */
+body.neo-app main.wrap{width:min(1450px,calc(100% - 68px))!important;max-width:1450px!important}
+body.neo-app main.wrap>.hero{padding:16px 0 30px!important}
+body.neo-app .sc-briefing-head{min-height:235px!important;display:flex!important;align-items:center!important;padding:38px clamp(25px,5vw,72px)!important;margin:0 0 16px!important;border-radius:4px 24px 4px 24px!important;border:1px solid rgba(206,174,133,.42)!important;background:#11191a!important;box-shadow:0 24px 75px #0007!important}
+body.neo-app .sc-briefing-head:before{background-image:url('/assets/img/survey-corps-frontier.svg')!important;background-size:cover!important;background-position:center 56%!important;opacity:.9!important;filter:none!important}
+body.neo-app .sc-briefing-head:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(8,12,13,.18),rgba(8,12,13,.6) 43%,rgba(8,12,13,.96) 100%),linear-gradient(0deg,rgba(8,12,13,.45),transparent 70%)}
+body.neo-app .sc-briefing-copy{max-width:720px;position:relative}
+body.neo-app .sc-briefing-copy>span{display:inline-flex;align-items:center;gap:10px;font:700 10px Outfit,'IBM Plex Sans Arabic';letter-spacing:1.4px;color:#e2c39d!important}
+body.neo-app .sc-briefing-copy>span:before{content:"";width:27px;height:1px;background:#c49c70}
+body.neo-app .sc-briefing-copy h2{font-size:clamp(28px,4.1vw,52px)!important;line-height:1.32!important;max-width:700px;margin:14px 0 10px!important;letter-spacing:-.6px;text-shadow:0 5px 28px #000}
+body.neo-app .sc-briefing-copy p{font-size:13px!important;color:#d0c6b9!important;max-width:600px;line-height:2}
+body.neo-app .sc-briefing-stamp{width:122px!important;height:122px!important;min-width:122px;border:1px solid #d1ad82!important;box-shadow:0 0 0 9px #ffffff08,inset 0 0 0 5px #ffffff08!important;background-color:#0b1112a8!important}
+body.neo-app .slider{height:clamp(390px,42vw,590px)!important;border:1px solid rgba(207,176,137,.34)!important;border-radius:3px 22px 3px 22px!important;box-shadow:0 24px 65px #0007!important;background:#101718!important}
+body.neo-app .slide>img{filter:brightness(.62) saturate(.76) contrast(1.08)!important;transition:transform 8s ease!important}
+body.neo-app .slide.active>img{transform:scale(1.045)!important}
+body.neo-app .slide:after{background:linear-gradient(0deg,#080d0f 0%,rgba(8,13,15,.91) 14%,rgba(8,13,15,.3) 61%,rgba(8,13,15,.1)),linear-gradient(90deg,rgba(8,13,15,.06),rgba(8,13,15,.42))!important}
+body.neo-app .slide-copy{right:clamp(25px,6vw,90px)!important;bottom:clamp(58px,7vw,90px)!important;max-width:690px!important}
+body.neo-app .slide .eyebrow{background:rgba(145,48,49,.36)!important;border:1px solid rgba(219,179,137,.5)!important;color:#f0d8b9!important;border-radius:2px!important;letter-spacing:1px!important}
+body.neo-app .slide h1{font-size:clamp(34px,5.1vw,66px)!important;line-height:1.2!important;text-shadow:0 5px 28px #000!important}
+body.neo-app .slide p{color:#e1d9cd!important;font-size:14px!important;line-height:1.9!important}
+body.neo-app .slide .primary{background:linear-gradient(120deg,#a03b3e,#72272d)!important;border:1px solid #d19b7a!important;border-radius:3px!important;padding:12px 23px!important}
+body.neo-app .slide .secondary{border:1px solid rgba(219,190,154,.55)!important;border-radius:3px!important;background:rgba(9,14,15,.55)!important}
+body.neo-app .controls .arrow{border:1px solid #c6a47b!important;background:#0b1112d9!important;color:#f0d8b9!important}
+body.neo-app .dots .dot{background:#8b8174!important}.dots .dot.active{background:#c8a47b!important;width:22px!important;border-radius:3px!important}
+body.neo-app .status{color:#b9ac9b!important;font:600 10px Outfit,'IBM Plex Sans Arabic'!important;letter-spacing:.5px!important;padding:12px 3px!important}
+body.neo-app .shortcuts{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:10px!important;margin-top:12px!important}
+body.neo-app .shortcut{min-height:76px;padding:13px 15px!important;border-radius:3px 13px 3px 13px!important;background:linear-gradient(125deg,rgba(29,39,39,.96),rgba(13,19,20,.98))!important;position:relative;overflow:hidden}
+body.neo-app .shortcut:after{content:"";position:absolute;inset:auto 0 0;height:2px;background:linear-gradient(90deg,transparent,#9c3a3d,#c6a47b);transform:scaleX(.22);transform-origin:right;transition:transform .3s}
+body.neo-app .shortcut:hover:after{transform:scaleX(1)}
+body.neo-app .shortcut i{border-radius:3px!important;background:rgba(150,53,55,.17)!important;color:#e4c59e!important;border:1px solid rgba(198,164,123,.25)}
+body.neo-app .shortcut strong{color:#eee2d2!important;font-size:13px!important}body.neo-app .shortcut small{color:#aa9f91!important}
+.sc-mission-board{position:relative;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:30px;align-items:center;min-height:290px;margin:22px 0 26px;padding:30px clamp(20px,4vw,48px);overflow:hidden;border:1px solid rgba(198,164,123,.28);border-radius:3px 19px 3px 19px;background:linear-gradient(115deg,rgba(22,31,32,.98),rgba(11,16,18,.98));box-shadow:0 18px 55px #0005}
+.sc-mission-board:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.16;background-image:linear-gradient(rgba(207,186,156,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(207,186,156,.12) 1px,transparent 1px);background-size:28px 28px;mask-image:linear-gradient(90deg,#000,transparent 90%)}
+.sc-board-art{position:relative;min-height:235px;display:grid;place-items:center;order:0}.sc-board-art:before{content:"";position:absolute;width:230px;height:230px;border:1px solid rgba(199,164,122,.18);border-radius:50%;box-shadow:0 0 0 22px rgba(199,164,122,.025),0 0 0 48px rgba(199,164,122,.02)}
+.sc-board-art svg{position:relative;width:min(100%,510px);filter:drop-shadow(0 8px 20px #0008)}.sc-board-grid{position:absolute;inset:0;background:radial-gradient(ellipse,rgba(151,50,52,.12),transparent 65%)}
+.sc-board-copy{position:relative;z-index:1}.sc-board-kicker{font:700 9px Outfit,sans-serif;letter-spacing:2px;color:#c7a47d}
+.sc-board-copy h2{font-size:clamp(23px,3vw,34px);color:#f1e5d5;margin:8px 0}.sc-board-copy p{font-size:12px;line-height:1.9;color:#b8afa2;max-width:520px;margin:0 0 16px}
+.sc-sector-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.sc-sector-links a{display:flex;align-items:center;gap:10px;min-width:0;padding:10px 11px;border:1px solid rgba(198,164,123,.18);background:rgba(6,11,12,.38);transition:.22s}
+.sc-sector-links a:hover{background:rgba(145,49,51,.16);border-color:rgba(204,165,124,.5);transform:translateY(-2px)}
+.sc-sector-links i{font:700 10px Outfit;color:#b98f6a;font-style:normal}.sc-sector-links span{min-width:0;display:flex;flex-direction:column}
+.sc-sector-links b{font-size:11px;color:#e8dccb}.sc-sector-links small{font:600 7px Outfit;letter-spacing:1px;color:#8e887e}.sc-sector-links em{margin-inline-start:auto;color:#c5a47e;font-style:normal}
+.sc-board-seal{position:absolute;top:18px;left:20px;display:flex;align-items:center;gap:7px;opacity:.55}.sc-board-seal img{width:45px;height:34px;object-fit:contain}.sc-board-seal span{font:700 7px Outfit;letter-spacing:1.2px;color:#d5c1a4}
+body.neo-app main.wrap>.section{padding:32px 0 19px!important;margin-top:8px!important;position:relative}
+body.neo-app main.wrap>.section:before{content:"";position:absolute;top:0;right:0;width:100%;height:1px;background:linear-gradient(90deg,transparent,rgba(194,158,120,.2),transparent)}
+body.neo-app main.wrap>.section .section-head{margin-bottom:19px!important;align-items:center!important}
+body.neo-app main.wrap>.section .section-title{gap:14px!important}
+body.neo-app main.wrap>.section .section-title h2{font-size:clamp(19px,2.3vw,25px)!important;letter-spacing:-.3px}
+body.neo-app main.wrap>.section .section-title p{font-size:11px!important;color:#9f9689!important}
+body.neo-app main.wrap>.section .section-title .mark{height:37px!important;width:4px!important;border-radius:0!important}
+body.neo-app main.wrap>.section .more{padding:7px 12px;border:1px solid rgba(198,164,123,.2);color:#d6b78f!important;font-size:10px!important}
+body.neo-app main.wrap>.section .rail{grid-auto-columns:clamp(155px,17vw,220px)!important;gap:15px!important;padding:4px 2px 18px!important;scrollbar-color:#795d4a #11191c!important}
+body.neo-app main.wrap>.section .card{border-radius:3px 13px 3px 13px!important;border-color:rgba(198,164,123,.19)!important;background:linear-gradient(155deg,#1b2425,#101617)!important}
+body.neo-app main.wrap>.section .card:hover{transform:translateY(-5px)!important;border-color:rgba(213,174,128,.6)!important}
+body.neo-app main.wrap>.section .poster{height:clamp(220px,24vw,300px)!important;background:#101719!important}
+body.neo-app main.wrap>.section .poster:after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(0deg,rgba(5,9,10,.6),transparent);pointer-events:none}
+body.neo-app main.wrap>.section .type,body.neo-app main.wrap>.section .rating{border-radius:2px!important;border-color:rgba(211,180,143,.32)!important}
+body.neo-app main.wrap>.section .copy{padding:12px 13px 15px!important}
+body.neo-app main.wrap>.section .copy h3{font-size:13px!important;color:#eee4d7!important}
+body.neo-app main.wrap>.section .copy p{color:#a99f92!important}
+body.neo-app main.wrap>.section .season{border-radius:3px 15px 3px 15px!important;border:1px solid rgba(198,164,123,.32)!important;background:linear-gradient(110deg,rgba(30,39,39,.98),rgba(13,18,19,.98))!important;position:relative;overflow:hidden}
+body.neo-app main.wrap>.section .season:after{content:"";position:absolute;left:0;top:0;bottom:0;width:34%;background:linear-gradient(90deg,rgba(151,50,52,.12),transparent);pointer-events:none}
+body.neo-app main.wrap>.section .season h2{color:#eadac4!important}body.neo-app main.wrap>.section .season p{color:#aaa092!important}
+body.neo-app main.wrap>.section .badge{border-radius:2px!important;letter-spacing:1px}
+body.neo-app footer{margin-top:40px!important}body.neo-app footer .foot{border-top:1px solid rgba(198,164,123,.25)!important}body.neo-app .copyright{color:#81796e!important}
+@media(max-width:900px){body.neo-app main.wrap{width:min(100% - 34px,1450px)!important}.sc-mission-board{grid-template-columns:1fr;gap:6px;padding:25px}.sc-board-art{min-height:180px;order:2}.sc-board-art svg{max-width:420px}.sc-board-copy{order:1}.sc-board-seal{top:12px;left:12px}}
+@media(max-width:620px){body.neo-app main.wrap{width:calc(100% - 24px)!important}body.neo-app main.wrap>.hero{padding-top:8px!important}body.neo-app .sc-briefing-head{min-height:220px!important;padding:25px 18px!important;margin-bottom:10px!important}body.neo-app .sc-briefing-copy h2{font-size:26px!important;max-width:78%}body.neo-app .sc-briefing-copy p{font-size:11px!important;max-width:75%}body.neo-app .sc-briefing-stamp{width:78px!important;height:78px!important;min-width:78px}body.neo-app .slider{height:430px!important;border-radius:3px 15px 3px 15px!important}body.neo-app .slide-copy{right:19px!important;left:19px!important;bottom:62px!important}body.neo-app .slide h1{font-size:32px!important}body.neo-app .slide p{font-size:12px!important}body.neo-app .shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}body.neo-app .shortcut{min-height:67px;padding:10px!important;gap:9px!important}body.neo-app .shortcut i{width:33px;height:33px;min-width:33px}.sc-mission-board{margin:15px 0 18px;padding:22px 15px;gap:0}.sc-board-copy h2{font-size:23px}.sc-board-copy p{font-size:11px}.sc-sector-links{gap:6px}.sc-sector-links a{padding:9px 7px;gap:7px}.sc-sector-links b{font-size:10px}.sc-sector-links small{font-size:6px}.sc-board-art{min-height:140px}.sc-board-art:before{width:150px;height:150px}body.neo-app main.wrap>.section{padding:25px 0 12px!important}body.neo-app main.wrap>.section .rail{grid-auto-columns:clamp(145px,43vw,185px)!important;gap:10px!important}body.neo-app main.wrap>.section .poster{height:220px!important}body.neo-app main.wrap>.section .section-title h2{font-size:18px!important}body.neo-app main.wrap>.section .section-title p{font-size:10px!important}}
+@media(prefers-reduced-motion:reduce){.sc-sector-links a,body.neo-app .slide>img{transition:none!important}}
