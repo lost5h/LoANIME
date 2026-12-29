@@ -66,7 +66,7 @@ async function initialize() {
 }
 initPromise = initialize();
 
-async function requireReady() { await initPromise; }
+async function requireReady() { await Promise.race([initPromise.catch(error=>{console.warn('LOANIME session initialization deferred:',error);}),new Promise(resolve=>setTimeout(resolve,2500))]); }
 function openAuthModal(message) {
   const show=()=>{if(window.LOANIME_AUTH_GATE?.open)window.LOANIME_AUTH_GATE.open(message);else window.dispatchEvent(new CustomEvent("loanime:auth-required",{detail:{message}}));};
   if(window.LOANIME_AUTH_GATE?.open){show();return;}
@@ -87,17 +87,17 @@ async function requestSignIn(message="سجّل الدخول للمتابعة.") 
   return false;
 }
 async function signIn(email,password) {
-  await requireReady();if(!client)throw new Error("إعدادات تسجيل الدخول غير مكتملة حالياً.");
+  if(!client)throw new Error("إعدادات تسجيل الدخول غير مكتملة حالياً.");
   const {data,error}=await client.auth.signInWithPassword({email:String(email||"").trim().toLowerCase(),password:String(password||"")});
   if(error)throw error;user=data.user||data.session?.user||null;emit();return data;
 }
 async function resetPasswordForEmail(email,redirectTo=location.origin+"/account.html") {
-  await requireReady();if(!client)throw new Error("إعدادات استعادة كلمة المرور غير مكتملة حالياً.");
+  if(!client)throw new Error("إعدادات استعادة كلمة المرور غير مكتملة حالياً.");
   const address=String(email||"").trim().toLowerCase();if(!address)throw new Error("اكتب بريدك الإلكتروني أولاً.");
   const {error}=await client.auth.resetPasswordForEmail(address,{redirectTo});if(error)throw error;return true;
 }
 async function signUp(email,password,displayName) {
-  await requireReady();if(!client)throw new Error("إعدادات تسجيل الحساب غير مكتملة حالياً.");
+  if(!client)throw new Error("إعدادات تسجيل الحساب غير مكتملة حالياً.");
   const {data,error}=await client.auth.signUp({email:String(email||"").trim(),password:String(password||""),options:{data:{display_name:String(displayName||"").trim().slice(0,40)}}});
   if(error)throw error;if(data.user&&data.session)user=data.user;emit();return data;
 }
