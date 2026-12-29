@@ -1,12 +1,29 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" fill="none">
-<defs><linearGradient id="g" x1="25" y1="20" x2="215" y2="220" gradientUnits="userSpaceOnUse"><stop stop-color="#f0d7ad"/><stop offset=".52" stop-color="#b88d61"/><stop offset="1" stop-color="#704d38"/></linearGradient><linearGradient id="b" x1="30" y1="30" x2="210" y2="210"><stop stop-color="#dce8ed"/><stop offset="1" stop-color="#688397"/></linearGradient></defs>
-<path d="M120 15 224 54 194 181 120 225 46 181 16 54 120 15Z" stroke="url(#g)" stroke-width="3" opacity=".8"/>
-<path d="M120 36 120 202" stroke="url(#g)" stroke-width="3"/>
-<path d="M111 75 78 52 27 72 54 104 35 121 80 131 104 111 111 75Z" fill="url(#b)" stroke="#e4d0ad" stroke-width="3"/>
-<path d="M104 111 62 127 30 158 79 164 110 139Z" fill="url(#b)" stroke="#e4d0ad" stroke-width="3"/>
-<path d="M129 75 162 52 213 72 186 104 205 121 160 131 136 111 129 75Z" fill="#9eabb1" stroke="#e4d0ad" stroke-width="3"/>
-<path d="M136 111 178 127 210 158 161 164 130 139Z" fill="#9eabb1" stroke="#e4d0ad" stroke-width="3"/>
-<path d="M120 42 132 62 120 82 108 62 120 42Z" fill="#a63c3f" stroke="#e8cda7" stroke-width="2"/>
-<path d="M120 151 143 178 120 207 97 178 120 151Z" fill="#a63c3f" stroke="#e8cda7" stroke-width="2"/>
-<path d="M120 88 105 115 120 143 135 115 120 88Z" fill="#d4b48b" stroke="#604735" stroke-width="2"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 650" role="img" aria-labelledby="title">
+<title id="title">Attack on Titan — Wings of Freedom / Survey Corps insignia</title>
+<path d="M250 35 465 105 430 475 250 610 70 475 35 105Z" fill="#777b7c" stroke="#d8dadd" stroke-width="13" stroke-linejoin="round"/>
+<path d="M250 63 438 123 408 453 250 570 92 453 62 123Z" fill="#f5f5f2" stroke="#55595b" stroke-width="9"/>
+<path d="M250 66V570" stroke="#686d70" stroke-width="13"/>
+<!-- Left blue wing: layered flight feathers -->
+<g fill="#172b9b" stroke="#f4f5f7" stroke-width="8" stroke-linejoin="round">
+ <path d="M245 235 112 72 76 83 104 171 224 277Z"/>
+ <path d="M238 277 79 151 53 174 91 258 221 320Z"/>
+ <path d="M230 322 58 245 44 278 96 347 216 365Z"/>
+ <path d="M220 366 61 336 57 371 118 429 207 407Z"/>
+ <path d="M207 408 91 418 101 454 164 492 201 450Z"/>
+ <path d="M195 451 139 478 164 511 205 529 211 480Z"/>
+ <path d="M184 490 177 532 218 552 229 510Z"/>
+</g>
+<!-- Right white wing -->
+<g fill="#f8f8f5" stroke="#aeb2b5" stroke-width="8" stroke-linejoin="round">
+ <path d="M255 235 388 72 424 83 396 171 276 277Z"/>
+ <path d="M262 277 421 151 447 174 409 258 279 320Z"/>
+ <path d="M270 322 442 245 456 278 404 347 284 365Z"/>
+ <path d="M280 366 439 336 443 371 382 429 293 407Z"/>
+ <path d="M293 408 409 418 399 454 336 492 299 450Z"/>
+ <path d="M305 451 361 478 336 511 295 529 289 480Z"/>
+ <path d="M316 490 323 532 282 552 271 510Z"/>
+</g>
+<!-- crossed lower quills -->
+<path d="M112 535 235 420 260 443 155 575Z" fill="#f8f8f5" stroke="#aeb2b5" stroke-width="8" stroke-linejoin="round"/>
+<path d="M388 535 265 420 240 443 345 575Z" fill="#172b9b" stroke="#f4f5f7" stroke-width="8" stroke-linejoin="round"/>
 </svg>
