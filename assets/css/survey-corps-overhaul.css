@@ -196,7 +196,9 @@ body.neo-app a:hover{text-decoration:none}
  body.neo-app>main{padding-inline:22px!important}
 }
 @media(max-width:760px){
- .neo-sidebar{width:min(292px,86vw)!important;transform:translateX(110%);transition:transform .25s ease!important;z-index:1000!important}
+ .neo-sidebar{width:min(292px,86vw)!important;transform:translateX(-110%);transition:transform .25s ease!important;z-index:1000!important}
+ .neo-menu{display:block!important}
+ body.neo-app>main{width:calc(100% - 28px)!important;margin:0 14px!important}
  .neo-sidebar.open{transform:translateX(0)!important}
  body.neo-app>main{padding:0 14px 38px!important}
  .neo-topbar{min-height:58px!important;padding:8px 13px!important}
