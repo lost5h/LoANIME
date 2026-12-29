@@ -23,39 +23,30 @@ const applyProfile=profile=>{if(!profile)return;const name=profile.display_name|
 const loadProfile=async()=>{try{if(!window.LOANIME_SUPABASE_CONFIG)await new Promise(resolve=>{const script=document.createElement('script');script.src='/assets/js/supabase-config.js';script.onload=resolve;script.onerror=resolve;document.head.append(script)});if(!window.LOANIME_CLOUD)await import('./cloud-library.js');const cloud=window.LOANIME_CLOUD;await cloud.ready;const profile=await cloud.getProfile();if(profile)applyProfile(profile);else{const signed=await cloud.isSignedIn();if(!signed){top.querySelector('.neo-account-name').textContent='مرحباً بك';top.querySelector('.neo-account-email').textContent='سجّل الدخول إلى حسابك'}}}catch(error){console.debug('Account menu profile is unavailable:',error)}};
 loadProfile();
 document.querySelectorAll('main .hero,main .intro').forEach(el=>el.classList.add('neo-page-hero'));
-/* Cinematic opening artwork for each destination page (not sidebar thumbnails). */
+/* Apply artwork to the EXISTING page hero; do not add a second title/header. */
 if(normalizedPath!=='index'){
  const mainContent=document.querySelector('main');
- const pageTitle=(mainContent?.querySelector('h1')?.textContent||activeLink?.[2]||'استكشف عوالم LOANIME').trim();
- const pageCopy={
-  category:['بوابة الاستكشاف','اكتشف عوالم جديدة وابحث عن عملك القادم.'],
-  'anime-news':['غرفة الأخبار','آخر المستجدات والتقارير من عوالم الأنمي.'],
-  watchlist:['أرشيفك الخاص','كل الأعمال التي اخترتها محفوظة في مكان واحد.'],
-  progress:['سجل الرحلة','تابع رحلتك وما أنجزته من مشاهدة وقراءة.'],
-  calendar:['جدول الإصدارات','مواعيد المواسم والحلقات والأعمال القادمة.'],
-  account:['ملف المستكشف','هويتك ورحلتك داخل أرشيف LOANIME.'],
-  anime:['ملفات الأنمي','ادخل إلى تفاصيل الأعمال ومواسمها وحلقاتها.'],
-  'cinema-watch':['قاعة العرض','الأفلام والمسلسلات في تجربة سينمائية واحدة.']
- };
- const copy=pageCopy[normalizedPath]||['أرشيف فيلق الاستطلاع','استكشف المزيد من العوالم والقصص.'];
- const existingHero=mainContent?.querySelector('.neo-page-hero');
- const candidates=[...mainContent.querySelectorAll('img')].filter(img=>{
-  const src=img.currentSrc||img.src||'';
-  const box=img.getBoundingClientRect();
-  return src&&!/logo|avatar|emblem|icon|placeholder/i.test(src)&&box.width>=110&&box.height>=100;
- });
- const image=candidates[0];
- const hero=document.createElement('section');
- hero.className='sc-cinematic-opening';
- hero.setAttribute('aria-label',pageTitle);
- if(image){hero.style.setProperty('--sc-opening-image','url("'+image.src.replace(/["\\]/g,'')+'")');}
- else{hero.classList.add('sc-opening-no-image');}
- hero.innerHTML='<div class="sc-opening-shade"></div><div class="sc-opening-copy"><span class="sc-opening-kicker">SURVEY CORPS / FIELD ARCHIVE</span><h1></h1><p></p></div><span class="sc-opening-index">LOANIME • FIELD OPERATIONS</span>';
- hero.querySelector('h1').textContent=pageTitle;
- hero.querySelector('p').textContent=copy[1];
- if(existingHero){existingHero.before(hero);}else if(mainContent){mainContent.insertBefore(hero,mainContent.querySelector(':scope > :not(.neo-topbar)')||null);}
+ const pageHero=mainContent?.querySelector('.library-hero,.release-hero,.intro,.hero,.progress-hero,.news-hero,.page-hero');
+ if(pageHero){
+  pageHero.classList.add('sc-cinematic-page-hero');
+  const applyArtwork=()=>{
+   const image=[...mainContent.querySelectorAll('img')].find(img=>{
+    const src=img.currentSrc||img.src||'';
+    return src&&!/logo|avatar|emblem|icon|placeholder/i.test(src)&&!img.closest('.neo-sidebar');
+   });
+   if(image){pageHero.style.setProperty('--sc-opening-image','url("'+(image.currentSrc||image.src).replace(/["\\]/g,'')+'")');pageHero.classList.add('sc-has-opening-image');return true;}
+   return false;
+  };
+  if(!applyArtwork()){
+   const observer=new MutationObserver(()=>{if(applyArtwork())observer.disconnect();});
+   observer.observe(mainContent,{childList:true,subtree:true,attributes:true,attributeFilter:['src']});
+   setTimeout(()=>observer.disconnect(),15000);
+  }
+  if(!pageHero.querySelector('.sc-opening-index')){
+   const index=document.createElement('span');index.className='sc-opening-index';index.textContent='LOANIME • FIELD OPERATIONS';pageHero.append(index);
+  }
+ }
 }
-
 document.querySelectorAll('main .grid,main .articles,main .character-grid').forEach(el=>el.classList.add('neo-content-grid'));
 document.querySelectorAll('main .card,main .item,main .story,main .character').forEach(el=>el.classList.add('neo-content-card'));
 document.querySelectorAll('main .section-head').forEach(el=>el.classList.add('neo-section-head'));
