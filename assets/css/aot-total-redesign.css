@@ -1,0 +1,88 @@
+/* LOANIME — ATTACK ON TITAN / SURVEY CORPS TOTAL CAMPAIGN v1 */
+:root{
+ --aot-night:#080d0f;--aot-iron:#131b1d;--aot-iron2:#1b2627;--aot-paper:#eee5d7;
+ --aot-muted:#a99f91;--aot-brass:#c8a77e;--aot-red:#96383b;--aot-line:rgba(201,169,128,.25);
+ --aot-glow:0 22px 65px rgba(0,0,0,.42);
+}
+html{background:var(--aot-night)!important;scroll-behavior:smooth}
+body.neo-app,body{--bg:var(--aot-night);background-color:var(--aot-night)!important;color:var(--aot-paper)!important}
+body.neo-app{background-image:radial-gradient(ellipse at 50% -18%,rgba(147,48,48,.2),transparent 44%),radial-gradient(ellipse at 100% 55%,rgba(179,145,105,.07),transparent 34%),linear-gradient(180deg,#101719 0%,#080d0f 58%,#0a0e10 100%)!important}
+body.neo-app:before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.10;background-image:linear-gradient(115deg,transparent 48%,rgba(220,203,177,.12) 49%,transparent 50%),linear-gradient(rgba(220,203,177,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(220,203,177,.035) 1px,transparent 1px);background-size:100% 100%,38px 38px,38px 38px;mask-image:linear-gradient(#000,transparent 88%)}
+body.neo-app>*{position:relative}
+body.neo-app>.neo-sidebar{z-index:1500!important;background:linear-gradient(180deg,#172022 0%,#0c1214 58%,#090d0f 100%)!important;border-right:1px solid var(--aot-line)!important;box-shadow:16px 0 55px #0008!important}
+.neo-sidebar:after{content:"";position:absolute;inset:auto 18px 92px;height:1px;background:linear-gradient(90deg,transparent,var(--aot-brass),transparent);opacity:.5}
+.neo-brand{position:relative;border-bottom:1px solid var(--aot-line)!important}
+.neo-mark{background:linear-gradient(145deg,#d9c09d,#8b6749)!important;color:#16110d!important;box-shadow:0 5px 25px #b58a5a55!important}
+.neo-brand>span:last-child{color:#f0e4d2!important;font-family:Outfit,sans-serif;letter-spacing:1.1px}
+.neo-brand small{font-family:'IBM Plex Sans Arabic',sans-serif!important;letter-spacing:0!important;color:#c1a982!important}
+.neo-nav-label{font:800 9px Outfit,sans-serif!important;letter-spacing:2px!important;color:#b99a75!important}
+.neo-sidebar nav a{position:relative!important;min-height:42px;border:1px solid transparent!important;border-radius:3px 11px 3px 11px!important;color:#c9c0b4!important;transition:background .2s,border-color .2s,transform .2s!important}
+.neo-sidebar nav a:before{content:"";position:absolute;inset:7px auto 7px 0;width:2px;background:var(--aot-red);transform:scaleY(0);transition:transform .2s}
+.neo-sidebar nav a:hover,.neo-sidebar nav a.active{background:linear-gradient(100deg,rgba(147,52,54,.22),rgba(198,164,123,.07))!important;border-color:rgba(201,169,128,.2)!important;color:#f1dfc6!important}
+.neo-sidebar nav a.active:before{transform:scaleY(1)}
+.neo-sidebar nav a i{color:#d1b28a!important}
+.neo-side-bottom{color:#c4ad8e!important;font-size:10px!important}
+.neo-live{background:#a34242!important;box-shadow:0 0 12px #a34242!important}
+.neo-topbar{min-height:52px!important;background:rgba(10,15,17,.88)!important;border:1px solid rgba(201,169,128,.18)!important;border-radius:3px 13px 3px 13px!important;box-shadow:0 12px 35px #0004!important;backdrop-filter:blur(20px)!important}
+.neo-crumb{color:#d1c2ae!important;font-size:10px!important;letter-spacing:.4px}
+.neo-crumb span{color:#a44849!important}
+.neo-menu,.neo-account-trigger{border:1px solid var(--aot-line)!important;border-radius:3px 9px 3px 9px!important;background:#1b2526!important;color:#ebd9bd!important}
+.neo-account-avatar{border:1px solid #b99a75!important;background:linear-gradient(145deg,#8f383a,#392628)!important;color:#f5e4cc!important}
+.neo-account-menu{background:#11191b!important;border:1px solid var(--aot-line)!important;border-radius:4px 13px 4px 13px!important}
+body.neo-app main{min-width:0!important;color:var(--aot-paper)!important}
+body.neo-app main.wrap{max-width:1500px!important}
+body.neo-app main .sc-command-hero,body.neo-app main .sc-briefing-head{border:1px solid rgba(201,169,128,.36)!important;border-radius:3px 22px 3px 22px!important;box-shadow:var(--aot-glow)!important}
+.sc-command-hero:before,.sc-briefing-head:before{background-image:linear-gradient(90deg,rgba(6,10,11,.35),rgba(6,10,11,.83) 53%,rgba(6,10,11,.97)),url('/assets/img/survey-corps-frontier.svg')!important;background-size:cover!important;background-position:center!important;opacity:1!important;filter:none!important}
+.sc-command-hero:after,.sc-briefing-head:after{background:linear-gradient(0deg,rgba(5,9,10,.5),transparent 62%)!important}
+.sc-command-kicker,.sc-briefing-copy>span{color:#d7b58b!important;letter-spacing:1.7px!important}
+.sc-command-hero h1,.sc-briefing-copy h2{color:#f4eadc!important;text-shadow:0 4px 24px #000!important}
+.sc-command-hero p,.sc-briefing-copy p{color:#d0c5b6!important}
+.sc-command-stamp,.sc-briefing-stamp{border:1px solid #d2b48d!important;background:rgba(10,15,16,.68)!important;box-shadow:0 0 0 7px #ffffff09,inset 0 0 30px #0007!important}
+body.neo-app main .hero,body.neo-app main .intro,body.neo-app main .neo-page-hero{border:1px solid var(--aot-line)!important;border-radius:3px 19px 3px 19px!important;background:linear-gradient(130deg,rgba(26,36,37,.96),rgba(10,15,17,.98))!important;box-shadow:0 15px 45px #0004!important}
+body.neo-app h1,body.neo-app h2,body.neo-app h3,body.neo-app .section-title h2{color:#f0e7d9!important}
+body.neo-app .section-head,body.neo-app .section-title{position:relative}
+body.neo-app .section-title .mark{background:linear-gradient(180deg,#d8bb91,#94383b)!important;border-radius:0!important;box-shadow:0 0 16px #9a3d3d55}
+body.neo-app .section-head:after{content:"";position:absolute;right:0;bottom:-8px;width:58px;height:1px;background:linear-gradient(90deg,#9c3b3e,transparent)}
+body.neo-app .section-title p,body.neo-app .section-head p{color:#a99f91!important}
+body.neo-app .more{color:#d6b58a!important}
+body.neo-app .card,body.neo-app .neo-content-card,body.neo-app .panel,body.neo-app .account-section,body.neo-app .account-profile-card,body.neo-app .account-public-block,body.neo-app .work-panel,body.neo-app .detail-panel,body.neo-app .article-card,body.neo-app .sidebox,body.neo-app .character,body.neo-app .story,body.neo-app .stat-card,body.neo-app .metric-card{background:linear-gradient(145deg,rgba(28,39,39,.97),rgba(12,18,19,.99))!important;border:1px solid rgba(201,169,128,.2)!important;border-radius:3px 14px 3px 14px!important;box-shadow:0 12px 35px #0003!important}
+body.neo-app .card:hover,body.neo-app .neo-content-card:hover,body.neo-app .character:hover{border-color:rgba(216,181,139,.58)!important;box-shadow:0 20px 45px #0007!important;transform:translateY(-4px)}
+body.neo-app .poster,body.neo-app .work-poster,body.neo-app .detail-poster{border:1px solid rgba(201,169,128,.23)!important;background:#11191a!important}
+body.neo-app .poster img,body.neo-app .card img,body.neo-app .neo-content-card img{filter:saturate(.82) contrast(1.04)}
+body.neo-app .rail{scrollbar-color:#80634a #101718!important;overscroll-behavior-inline:contain}
+body.neo-app .shortcut{position:relative;overflow:hidden;border:1px solid rgba(201,169,128,.22)!important;border-radius:3px 13px 3px 13px!important;background:linear-gradient(125deg,#202c2c,#101718)!important}
+body.neo-app .shortcut:after{content:"";position:absolute;inset:auto 0 0;height:2px;background:linear-gradient(90deg,transparent,#96383b,#c8a77e);transform:scaleX(.18);transform-origin:right;transition:transform .25s}
+body.neo-app .shortcut:hover:after{transform:scaleX(1)}
+body.neo-app .shortcut i{background:rgba(150,56,59,.2)!important;border:1px solid var(--aot-line)!important;color:#e3c49c!important;border-radius:3px 10px 3px 10px!important}
+body.neo-app button,body.neo-app .btn,body.neo-app .primary,body.neo-app .submit{transition:filter .2s,transform .2s,border-color .2s}
+body.neo-app .primary,body.neo-app button.primary,body.neo-app .submit,body.neo-app .btn-primary{background:linear-gradient(130deg,#a34446,#762b30)!important;border:1px solid #c28c6c!important;color:#fff1df!important;border-radius:3px 10px 3px 10px!important;box-shadow:0 8px 23px #742b303d!important}
+body.neo-app .secondary,body.neo-app .btn-secondary,body.neo-app .tab{background:rgba(198,164,123,.07)!important;border:1px solid rgba(201,169,128,.3)!important;color:#e2c7a4!important;border-radius:3px 9px 3px 9px!important}
+body.neo-app input,body.neo-app textarea,body.neo-app select{background:#0b1214!important;border:1px solid rgba(201,169,128,.27)!important;color:#f1e7d8!important;border-radius:3px 9px 3px 9px!important}
+body.neo-app input:focus,body.neo-app textarea:focus,body.neo-app select:focus{border-color:#d0aa7e!important;box-shadow:0 0 0 3px rgba(208,170,126,.12)!important}
+body.neo-app .tab.active,body.neo-app button[aria-selected=true]{border-color:#c7a47c!important;color:#f4dfc0!important;box-shadow:inset 0 -2px #96383b!important}
+body.neo-app .player,body.neo-app .video-player,body.neo-app .watch-player,body.neo-app .player-shell{background:#030607!important;border:1px solid rgba(201,169,128,.34)!important;border-radius:3px 15px 3px 15px!important;box-shadow:0 20px 50px #0008!important}
+body.neo-app .episode,body.neo-app .episode-card,body.neo-app .chapter-card{background:linear-gradient(130deg,#1c2828,#0e1517)!important;border:1px solid rgba(201,169,128,.2)!important;border-radius:3px 10px 3px 10px!important;color:#e8dece!important}
+body.neo-app .episode:hover,body.neo-app .episode-card:hover,body.neo-app .chapter-card:hover,body.neo-app .episode.active{border-color:#c7a47c!important;background:rgba(150,56,59,.18)!important}
+body.neo-app .loanime-progress-panel{background:linear-gradient(145deg,#202b2a,#101718)!important;border:1px solid var(--aot-line)!important}
+body.neo-app .badge,body.neo-app .eyebrow,body.neo-app .type,body.neo-app .rating{background:rgba(150,56,59,.16)!important;border:1px solid rgba(201,169,128,.28)!important;color:#e8cda8!important;border-radius:2px!important}
+body.neo-app .stat,body.neo-app .stat-card,body.neo-app .metric-card{background:linear-gradient(145deg,#202b2a,#101718)!important;border:1px solid var(--aot-line)!important}
+body.neo-app .stat strong,body.neo-app .stat-card strong,body.neo-app .metric-card strong{color:#e1bf92!important}
+body.neo-app table,body.neo-app .table-wrap{border-color:var(--aot-line)!important}
+body.neo-app th{background:rgba(150,56,59,.14)!important;color:#e6c9a4!important}
+body.neo-app td{border-color:rgba(201,169,128,.13)!important}
+body.neo-app .empty,body.neo-app .empty-state{background:linear-gradient(140deg,#1b2727,#0e1516)!important;border:1px dashed rgba(201,169,128,.32)!important;color:#b9ad9e!important}
+body.neo-app footer,body.neo-app .neo-footer{background:linear-gradient(180deg,transparent,#080d0fee)!important;border-top:1px solid var(--aot-line)!important}
+body.neo-app footer:before,body.neo-app .neo-footer:before{content:"自由 • شينزو وو ساساغيو";display:block;text-align:center;padding-top:14px;color:#b99b78;font-size:9px;letter-spacing:2px;opacity:.7}
+body.neo-app a{text-decoration-thickness:1px;text-underline-offset:4px}
+body.neo-app main :focus-visible{outline:2px solid #d7b58b!important;outline-offset:3px}
+.sc-mission-board{border-radius:3px 18px 3px 18px!important;border-color:var(--aot-line)!important;background:linear-gradient(115deg,#1b2828,#0b1113)!important}
+.sc-mission-board:before{opacity:.2!important}
+.sc-board-copy h2{color:#f0e3d1!important}
+.sc-sector-links a{border-radius:3px 9px 3px 9px!important;border-color:rgba(201,169,128,.22)!important;background:#09101288!important}
+.sc-sector-links a:hover{border-color:#c7a47c!important;background:#8f373a2b!important}
+.sc-sector-links b{color:#ebdfcf!important}
+.sc-sector-links small{color:#b19c7d!important}
+@media(min-width:851px){body.neo-app>.neo-sidebar{width:258px!important}body.neo-app main{margin-left:0!important;min-width:0!important}body.neo-app main.wrap{width:min(1500px,calc(100% - 300px))!important;margin-right:24px!important;margin-left:276px!important}}
+@media(max-width:850px){body.neo-app>.neo-sidebar{width:min(280px,84vw)!important;z-index:1600!important}body.neo-app main{width:auto!important;max-width:none!important;margin:0!important;padding-inline:16px!important}}
+@media(max-width:620px){body.neo-app main{padding-inline:12px!important}body.neo-app .neo-topbar{min-height:46px!important}.sc-command-hero{min-height:220px!important}.sc-command-hero h1{font-size:25px!important}.sc-mission-board{padding:20px 14px!important}body.neo-app .rail{grid-auto-columns:minmax(142px,43vw)!important;gap:10px!important}}
+@media(prefers-reduced-motion:reduce){body.neo-app *,body.neo-app *:before,body.neo-app *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
