@@ -234,3 +234,30 @@ footer,.neo-footer{background:#090f11!important;border-color:rgba(198,164,123,.2
 .wrap>nav a{color:#c9bba9!important}.wrap>nav a.active,.wrap>nav a[aria-current=page]{color:#f2d5ae!important}
 @media(max-width:900px){.news-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.detail-tabs{grid-template-columns:1fr}.neo-admin-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:600px){.news-grid{grid-template-columns:1fr}.cms-form{grid-template-columns:1fr}.cms-wide{grid-column:auto}.neo-admin-grid{grid-template-columns:1fr}.member-works{grid-template-columns:repeat(2,minmax(0,1fr))}.member-section-head{align-items:flex-start;flex-direction:column}.detail-tab{padding:12px!important}.loanime-progress-heading{display:grid;gap:10px}}
+
+
+/* v3 — insignia, editorial ornaments and practical navigation affordances */
+.neo-sidebar{position:relative;overflow:hidden}
+.neo-sidebar:before{content:"";position:absolute;inset:0 0 auto;height:190px;pointer-events:none;background:radial-gradient(ellipse at 50% 0%,rgba(164,61,62,.16),transparent 70%)}
+.neo-brand{position:relative;z-index:1}
+.neo-side-seal{position:relative;display:grid;justify-items:center;gap:5px;margin:22px 15px 15px;padding:16px 10px 14px;border:1px solid rgba(198,164,123,.23);border-radius:15px;background:linear-gradient(145deg,rgba(31,39,39,.92),rgba(12,18,19,.92));overflow:hidden}
+.neo-side-seal:before,.neo-side-seal:after{content:"";position:absolute;top:50%;width:23%;height:1px;background:linear-gradient(90deg,transparent,#9e7957);opacity:.8}
+.neo-side-seal:before{right:0}.neo-side-seal:after{left:0;transform:rotate(180deg)}
+.neo-side-seal img{width:94px;height:94px;object-fit:contain;filter:drop-shadow(0 7px 13px #0009);animation:sc-seal-float 6s ease-in-out infinite}
+.neo-side-seal span{font:800 9px Outfit,sans-serif;letter-spacing:2px;color:#d7b58b}
+.neo-side-seal small{font-size:10px;color:#a99c8d}
+@keyframes sc-seal-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.neo-reading-track{position:fixed;z-index:1000;top:0;right:0;left:0;height:3px;pointer-events:none;background:rgba(255,255,255,.04)}
+.neo-reading-track:after{content:"";display:block;width:var(--reading-progress,0%);height:100%;margin-left:auto;background:linear-gradient(90deg,#6e242a,#c59a70,#ead2b2);box-shadow:0 0 12px #c59a7080;transition:width .08s linear}
+.neo-back-top{position:fixed;z-index:90;left:25px;bottom:25px;width:46px;height:46px;display:grid;place-items:center;border-radius:14px;border:1px solid rgba(198,164,123,.5);background:linear-gradient(145deg,#263032,#11191b);color:#ead2b2;box-shadow:0 10px 28px #0008;opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity .2s,transform .2s,visibility .2s;cursor:pointer}
+.neo-back-top span{font-size:22px;line-height:1}.neo-back-top.visible{opacity:1;visibility:visible;transform:translateY(0)}
+.neo-back-top:hover{background:linear-gradient(135deg,#812f35,#43282a);border-color:#c58c75}
+.sc-decorated-heading{position:relative;padding:0 0 12px 48px;border-bottom:1px solid rgba(198,164,123,.17)}
+.sc-decorated-heading:after{content:attr(data-sc-chapter);position:absolute;left:2px;bottom:10px;font:700 10px Outfit,sans-serif;letter-spacing:1.5px;color:#b99772;opacity:.9}
+.sc-decorated-heading .mark{position:relative;width:5px!important;height:30px!important;border-radius:4px!important;background:linear-gradient(180deg,#d5b58e,#7e3035)!important;box-shadow:0 0 12px #9c5d4440}
+.sc-decorated-heading .mark:after{content:"";position:absolute;top:50%;left:12px;width:23px;height:23px;transform:translateY(-50%);background:url('/assets/img/loanime-survey-emblem.svg') center/contain no-repeat;opacity:.72}
+.neo-section-head{border-bottom-color:rgba(198,164,123,.17)!important}
+.neo-topbar{position:relative}
+.neo-topbar:after{content:"";position:absolute;right:0;bottom:0;width:100%;height:1px;background:linear-gradient(90deg,transparent,rgba(198,164,123,.32),transparent);pointer-events:none}
+@media(max-width:760px){.neo-side-seal{margin:16px 12px 12px;padding:10px}.neo-side-seal img{width:72px;height:72px}.neo-back-top{left:14px;bottom:16px;width:42px;height:42px}.sc-decorated-heading{padding-left:40px}}
+@media(prefers-reduced-motion:reduce){.neo-side-seal img{animation:none}.neo-back-top{transition:none}}
