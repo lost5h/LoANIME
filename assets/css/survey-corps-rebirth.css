@@ -221,3 +221,33 @@ body.neo-app .neo-sidebar nav a.active:after{content:"";position:absolute;inset-
 @media(prefers-reduced-motion:reduce){
  body.neo-app>.neo-sidebar,body.neo-app main *{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important}
 }
+
+
+/* Homepage spotlight — Survey Corps command archive treatment */
+#homeHero.slider{border:1px solid rgba(198,164,123,.32)!important;background:#0b1113!important;box-shadow:0 26px 72px rgba(0,0,0,.48),inset 0 1px rgba(255,255,255,.035)!important;border-radius:4px 22px 4px 22px!important}
+#homeHero .aurora-slide{background:#0b1113!important}
+#homeHero .aurora-visual{background:#10191b!important}
+#homeHero .aurora-visual:before{background:linear-gradient(90deg,rgba(8,13,14,.04),rgba(8,13,14,.2)),linear-gradient(0deg,rgba(8,13,14,.55),transparent 48%)!important}
+#homeHero .aurora-bg{filter:blur(25px) brightness(.28) saturate(.72)!important;opacity:.82!important}
+#homeHero .aurora-poster-frame{background:linear-gradient(145deg,rgba(214,184,145,.42),rgba(92,61,49,.18))!important;border:1px solid rgba(207,171,127,.55)!important;box-shadow:0 24px 60px #0009,0 0 34px rgba(156,62,57,.12)!important;border-radius:4px 16px 4px 16px!important}
+#homeHero .aurora-poster{background:#080d0f!important;border-radius:3px 12px 3px 12px!important}
+#homeHero .aurora-image-glow{background:rgba(158,55,57,.24)!important}
+#homeHero .aurora-copy-panel{background:radial-gradient(ellipse at 90% 8%,rgba(155,54,52,.15),transparent 42%),linear-gradient(145deg,#172022 0%,#0d1416 72%,#090e10 100%)!important}
+#homeHero .aurora-kicker{border-color:rgba(198,164,123,.3)!important;border-radius:3px 12px 3px 12px!important;background:rgba(198,164,123,.07)!important;color:#e1c29b!important}
+#homeHero .aurora-kicker-dot{background:#bd5550!important;box-shadow:0 0 12px #bd5550!important}
+#homeHero .aurora-overline{color:#c6a47b!important}
+#homeHero .aurora-copy-panel h1{color:#f3eadf!important;text-shadow:0 4px 26px #0009!important}
+#homeHero .aurora-meta{background:rgba(198,164,123,.07)!important;border-color:rgba(198,164,123,.18)!important;color:#d7c4ac!important}
+#homeHero .aurora-copy-panel p{color:#c7c1b7!important}
+#homeHero .aurora-watch{background:linear-gradient(120deg,#a33a3d,#74272c)!important;color:#fff1e2!important;border:1px solid #c17b68!important;box-shadow:0 9px 25px rgba(132,38,43,.25)!important;border-radius:3px 12px 3px 12px!important}
+#homeHero .aurora-browse{background:rgba(198,164,123,.07)!important;border:1px solid rgba(198,164,123,.28)!important;color:#e6d3ba!important;border-radius:3px 12px 3px 12px!important}
+#homeHero .aurora-index{color:#e6d3ba!important}
+#homeHero .aurora-index i{background:rgba(198,164,123,.55)!important}
+#homeHero .aurora-index small{color:rgba(230,211,186,.5)!important}
+#homeHero .controls{background:rgba(7,12,14,.86)!important;border-color:rgba(198,164,123,.25)!important;box-shadow:0 10px 28px #0008!important}
+#homeHero .arrow{background:rgba(198,164,123,.1)!important;border-color:rgba(198,164,123,.22)!important;color:#f0ddc3!important}
+#homeHero .dot.active{background:#b75a53!important}
+@media(max-width:650px){
+ #homeHero.slider{border-radius:4px 16px 4px 16px!important}
+ #homeHero .aurora-copy-panel{background:linear-gradient(180deg,#172022,#0b1113)!important}
+}
