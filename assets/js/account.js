@@ -299,7 +299,7 @@ $("#togglePassword").addEventListener("click", () => {
 });
 $("#forgotPassword").addEventListener("click", async () => {
   if (!supabase) return;
-  const email = $("#email").value.trim();
+  const email = $("#email").value.trim().toLowerCase();
   if (!email) {
     showMessage(message, "اكتب بريدك الإلكتروني أولاً، ثم اضغط نسيت كلمة المرور.", "error");
     $("#email").focus();
