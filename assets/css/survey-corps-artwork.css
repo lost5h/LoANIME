@@ -1,0 +1,46 @@
+/* Illustrated navigation and section artwork — Survey Corps atlas */
+body.neo-app>.neo-sidebar nav a.neo-nav-link{
+ display:flex!important;align-items:center!important;gap:12px!important;
+ min-height:58px!important;padding:8px 12px!important;
+}
+body.neo-app>.neo-sidebar nav a.neo-nav-link>.neo-nav-art{
+ display:block!important;flex:0 0 42px!important;width:42px!important;height:42px!important;
+ border:1px solid rgba(214,183,143,.46)!important;border-radius:5px 12px 5px 12px!important;
+ background-image:url('/assets/img/survey-corps-nav-atlas.svg')!important;
+ background-repeat:no-repeat!important;background-size:700% 100%!important;
+ box-shadow:0 5px 15px #0007,inset 0 1px #fff2!important;
+}
+body.neo-app>.neo-sidebar nav a.neo-nav-art-1>.neo-nav-art{background-position:0% 50%!important}
+body.neo-app>.neo-sidebar nav a.neo-nav-art-2>.neo-nav-art{background-position:16.6667% 50%!important}
+body.neo-app>.neo-sidebar nav a.neo-nav-art-3>.neo-nav-art{background-position:33.3333% 50%!important}
+body.neo-app>.neo-sidebar nav a.neo-nav-art-4>.neo-nav-art{background-position:50% 50%!important}
+body.neo-app>.neo-sidebar nav a.neo-nav-art-5>.neo-nav-art{background-position:66.6667% 50%!important}
+body.neo-app>.neo-sidebar nav a.neo-nav-art-6>.neo-nav-art{background-position:83.3333% 50%!important}
+body.neo-app>.neo-sidebar nav a.neo-nav-art-7>.neo-nav-art{background-position:100% 50%!important}
+body.neo-app>.neo-sidebar nav a.neo-nav-link>span:last-child{min-width:0;flex:1;text-align:start}
+body.neo-app>.neo-sidebar nav a.neo-nav-link.active>.neo-nav-art{
+ border-color:#e2c39b!important;box-shadow:0 0 0 2px #c8a77e22,0 0 20px #b88b5b55!important
+}
+body.neo-app main :where(.section-head,.member-section-head,.account-section-heading,.progress-panel-head,.episode-heading){
+ position:relative;display:flex!important;align-items:center!important;gap:12px!important;min-height:54px
+}
+body.neo-app main .sc-section-art{
+ display:block!important;flex:0 0 58px!important;width:58px!important;height:48px!important;
+ border:1px solid rgba(200,167,126,.38)!important;border-radius:4px 13px 4px 13px!important;
+ background-image:url('/assets/img/survey-corps-nav-atlas.svg')!important;
+ background-repeat:no-repeat!important;background-size:700% 100%!important;
+ box-shadow:0 8px 20px #0006!important;overflow:hidden
+}
+body.neo-app main .sc-art-1{background-position:0% 50%!important}
+body.neo-app main .sc-art-2{background-position:16.6667% 50%!important}
+body.neo-app main .sc-art-3{background-position:33.3333% 50%!important}
+body.neo-app main .sc-art-4{background-position:50% 50%!important}
+body.neo-app main .sc-art-5{background-position:66.6667% 50%!important}
+body.neo-app main .sc-art-6{background-position:83.3333% 50%!important}
+body.neo-app main .sc-art-7{background-position:100% 50%!important}
+body.neo-app main :where(.section-head h2,.section-title h2,.member-section-head h2,.account-section-heading h2,.progress-panel-head h2,.episode-heading h2){flex:1;min-width:0}
+@media(max-width:650px){
+ body.neo-app>.neo-sidebar nav a.neo-nav-link{min-height:54px!important;gap:9px!important}
+ body.neo-app>.neo-sidebar nav a.neo-nav-link>.neo-nav-art{flex-basis:38px!important;width:38px!important;height:38px!important}
+ body.neo-app main .sc-section-art{flex-basis:46px!important;width:46px!important;height:42px!important}
+}
