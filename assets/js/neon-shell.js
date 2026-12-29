@@ -31,6 +31,7 @@ const journeyStyle=document.createElement('link');journeyStyle.rel='stylesheet';
 const fitStyle=document.createElement('link');fitStyle.rel='stylesheet';fitStyle.href='/assets/css/survey-corps-fit.css?v=1';document.head.append(fitStyle);
 const viewportStyle=document.createElement('link');viewportStyle.rel='stylesheet';viewportStyle.href='/assets/css/survey-corps-viewport.css?v=1';document.head.append(viewportStyle);
 const completeStyle=document.createElement('link');completeStyle.rel='stylesheet';completeStyle.href='/assets/css/survey-corps-complete.css?v=1';document.head.append(completeStyle);
+const artworkStyle=document.createElement('link');artworkStyle.rel='stylesheet';artworkStyle.href='/assets/css/survey-corps-artwork.css?v=1';document.head.append(artworkStyle);
 const journeyScript=document.createElement('script');journeyScript.src='/assets/js/journey-hub.js?v=5';journeyScript.defer=true;document.body.append(journeyScript);
 
 const authGate=document.createElement('script');authGate.src='/assets/js/auth-gate.js?v=2';authGate.defer=true;document.body.append(authGate);
