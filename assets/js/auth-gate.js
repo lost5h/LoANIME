@@ -10,15 +10,40 @@ $('#loanimeAuthForgot').addEventListener('click',async()=>{if(busy)return;const 
 form.addEventListener('submit',async e=>{e.preventDefault();if(busy)return;busy=true;const submit=$('#loanimeAuthSubmit'),message=$('#loanimeAuthMessage');submit.disabled=true;submit.textContent=mode==='signup'?'جارٍ إنشاء الحساب...':'جارٍ تسجيل الدخول...';message.textContent='';message.className='loanime-auth-message';try{if(!window.LOANIME_SUPABASE_CONFIG){await new Promise(resolve=>{const s=document.createElement('script');s.src='/assets/js/supabase-config.js';s.onload=resolve;s.onerror=resolve;document.head.append(s)})}if(!window.LOANIME_CLOUD)await import('./cloud-library.js');const cloud=window.LOANIME_CLOUD;const email=$('#loanimeAuthEmail').value.trim().toLowerCase(),password=$('#loanimeAuthPassword').value;if(mode==='signup'){const result=await cloud.signUp(email,password,$('#loanimeAuthName').value);if(!result.session){const alreadyRegistered=Array.isArray(result.user?.identities)&&result.user.identities.length===0;setMode('login');$('#loanimeAuthEmail').value=email;$('#loanimeAuthPassword').value='';message.textContent=alreadyRegistered?'هذا البريد مرتبط بحساب موجود بالفعل. سجّل الدخول مباشرة بكلمة المرور نفسها، ولا تنشئ حساباً جديداً.':'تم إنشاء حسابك بنجاح. أكّد بريدك الإلكتروني مرة واحدة فقط، ثم سجّل الدخول بهذا البريد وكلمة المرور في كل مرة.';message.classList.add('success');}else{message.textContent='تم إنشاء حسابك وتسجيل دخولك بنجاح.';message.classList.add('success');setTimeout(()=>location.reload(),650)}}else{await cloud.signIn(email,password);message.textContent='تم تسجيل الدخول بنجاح. جارٍ تحديث الصفحة...';message.classList.add('success');setTimeout(()=>location.reload(),500)}}catch(error){message.textContent=error?.message||'تعذر إكمال العملية. حاول مجدداً.';message.classList.add('error')}finally{busy=false;submit.disabled=false;submit.textContent=mode==='signup'?'إنشاء الحساب':'تسجيل الدخول'}});
 function open(message='هذه الميزة تحتاج إلى حساب. سجّل الدخول أو أنشئ حساباً مجاناً للمتابعة.'){
  $('#loanimeAuthReason').textContent=message;
+ // Enforce viewport-fixed positioning inline so site-wide layout rules cannot turn the dialog into page content.
+ overlay.style.setProperty('position','fixed','important');
+ overlay.style.setProperty('inset','0','important');
+ overlay.style.setProperty('z-index','2147483000','important');
+ overlay.style.setProperty('width','100vw','important');
+ overlay.style.setProperty('height','100dvh','important');
+ overlay.style.setProperty('min-height','100vh','important');
+ overlay.style.setProperty('display','grid','important');
+ overlay.style.setProperty('place-items','center','important');
+ overlay.style.setProperty('overflow-y','auto','important');
+ overlay.style.setProperty('box-sizing','border-box','important');
  overlay.classList.add('is-open');
  overlay.setAttribute('aria-hidden','false');
  document.body.classList.add('loanime-auth-open');
+ document.body.style.setProperty('overflow','hidden','important');
+ document.documentElement.style.setProperty('overflow','hidden','important');
  setTimeout(()=>$('#loanimeAuthEmail').focus(),40);
 }
 function close(){
  overlay.classList.remove('is-open');
  overlay.setAttribute('aria-hidden','true');
+ overlay.style.removeProperty('position');
+ overlay.style.removeProperty('inset');
+ overlay.style.removeProperty('z-index');
+ overlay.style.removeProperty('width');
+ overlay.style.removeProperty('height');
+ overlay.style.removeProperty('min-height');
+ overlay.style.removeProperty('display');
+ overlay.style.removeProperty('place-items');
+ overlay.style.removeProperty('overflow-y');
+ overlay.style.removeProperty('box-sizing');
  document.body.classList.remove('loanime-auth-open');
+ document.body.style.removeProperty('overflow');
+ document.documentElement.style.removeProperty('overflow');
 }
 $('.loanime-auth-close').addEventListener('click',close);
 overlay.addEventListener('click',event=>{if(event.target===overlay)close()});
