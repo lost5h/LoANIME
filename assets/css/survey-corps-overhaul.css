@@ -1,0 +1,221 @@
+/* LOANIME — Survey Corps full visual system v3
+   Visual-only layer: preserves existing page markup, data flows and feature logic. */
+:root{
+  --sc-bg:#080b0e;--sc-bg2:#0d1216;--sc-panel:#11191e;--sc-panel2:#172127;
+  --sc-line:rgba(190,160,126,.24);--sc-line-strong:rgba(202,165,122,.46);
+  --sc-red:#a92f37;--sc-red2:#d05250;--sc-bronze:#bd9870;--sc-gold:#e0c29d;
+  --sc-text:#f3eee7;--sc-muted:#a99f94;--sc-steel:#9eb1b8;
+  color-scheme:dark;
+}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{background:
+ radial-gradient(ellipse at 78% -12%,rgba(95,119,123,.13),transparent 34%),
+ radial-gradient(ellipse at 12% 18%,rgba(145,39,46,.12),transparent 31%),
+ linear-gradient(180deg,#0b1014 0%,#080b0e 52%,#0b0d0e 100%)!important;
+ color:var(--sc-text)!important;font-family:'IBM Plex Sans Arabic',sans-serif!important}
+body:before{opacity:.075!important;background:
+ repeating-linear-gradient(0deg,transparent 0 5px,rgba(220,210,195,.035) 6px),
+ repeating-linear-gradient(90deg,transparent 0 79px,rgba(190,160,126,.025) 80px)!important}
+::selection{background:#a92f37;color:#fff}
+a{color:inherit}
+button,input,select,textarea{font-family:inherit}
+button{transition:background .2s,border-color .2s,color .2s,transform .2s,box-shadow .2s}
+:focus-visible{outline:2px solid #d1a77d!important;outline-offset:3px}
+hr{border:0;border-top:1px solid var(--sc-line)}
+/* Main frame and command navigation */
+body.neo-app{background-color:var(--sc-bg)!important;color:var(--sc-text)!important}
+.neo-sidebar{width:258px!important;padding:25px 17px 18px!important;direction:rtl!important;
+ background:linear-gradient(180deg,rgba(21,29,32,.98),rgba(9,13,16,.99) 72%)!important;
+ border-right:1px solid rgba(190,160,126,.23)!important;box-shadow:14px 0 48px #0005!important}
+.neo-brand{gap:12px!important;padding:5px 8px 27px!important;color:#f7eee4!important}
+.neo-brand>span:last-child{font-size:18px!important;letter-spacing:1.2px!important}
+.neo-brand small{font:700 8px 'IBM Plex Sans Arabic',sans-serif!important;letter-spacing:1.7px!important;color:#b79b7d!important}
+.neo-mark{position:relative;width:45px!important;height:45px!important;flex:0 0 45px!important;
+ border:1px solid #b18b68!important;border-radius:4px 14px 4px 14px!important;
+ background:linear-gradient(145deg,#9e3037,#4c2528)!important;box-shadow:0 0 25px #a52b3230,inset 0 0 0 3px #ffffff0a!important;
+ color:#f4dfc8!important;font:800 22px Outfit,sans-serif!important}
+.neo-mark:after{content:"";position:absolute;inset:5px;border:1px solid #e6c59a55;border-radius:2px 9px 2px 9px;pointer-events:none}
+.neo-nav-label{padding:8px 12px 10px!important;color:#987d65!important;font-size:9px!important;letter-spacing:2px!important}
+.neo-sidebar nav{gap:6px!important}
+.neo-sidebar nav a{position:relative;min-height:44px;padding:10px 12px!important;gap:12px!important;
+ border:1px solid transparent!important;border-radius:3px 12px 3px 12px!important;
+ color:#b8b7b0!important;font-size:12px!important}
+.neo-sidebar nav a i{width:24px!important;color:#c19a75!important;font-size:17px!important}
+.neo-sidebar nav a:hover,.neo-sidebar nav a.active{
+ background:linear-gradient(100deg,#8f293033,rgba(169,47,55,.07))!important;
+ border-color:#a65b5055!important;color:#fff0df!important;box-shadow:inset -3px 0 #b63c43!important}
+.neo-sidebar nav a.active i{color:#f0c59b!important;text-shadow:0 0 14px #b63c4355!important}
+.neo-side-bottom{border:1px solid var(--sc-line)!important;border-radius:3px 13px 3px 13px!important;
+ background:linear-gradient(135deg,#201a18,#11191d)!important;color:#d1b99d!important}
+.neo-live{background:#b64a45!important;box-shadow:0 0 12px #b64a45!important}
+.neo-side-bottom small{color:#8e8b83!important}
+.neo-topbar{min-height:64px!important;padding:10px clamp(18px,3vw,36px)!important;
+ background:rgba(8,12,15,.91)!important;border-bottom:1px solid var(--sc-line)!important;
+ backdrop-filter:blur(18px)!important;box-shadow:0 10px 28px #0003!important}
+.neo-crumb{color:#c7b9a8!important;font-size:11px!important;letter-spacing:.3px}
+.neo-crumb span{color:#a33b40!important;padding:0 7px}
+.neo-menu,.menu{border-radius:4px 11px 4px 11px!important}
+.neo-account-trigger{border:1px solid var(--sc-line-strong)!important;border-radius:4px 12px 4px 12px!important;
+ background:linear-gradient(120deg,#1b2428,#111719)!important;color:#f2e5d7!important}
+.neo-account-avatar{background:linear-gradient(145deg,#a6383d,#55272b)!important;color:#fff!important}
+.neo-account-menu{background:#121a1e!important;border:1px solid var(--sc-line-strong)!important;color:var(--sc-text)!important;box-shadow:0 22px 60px #000b!important}
+/* Main content spacing */
+body.neo-app>main{max-width:1540px!important;padding:0 clamp(20px,3.1vw,46px) 55px!important}
+body.neo-app .wrap{max-width:100%!important}
+body.neo-app main>section,body.neo-app main>.section{position:relative}
+body.neo-app .hero:before,body.neo-app .hero:after{content:none!important;display:none!important}
+body.neo-app .eyebrow{color:#e4c39e!important;letter-spacing:1.6px!important}
+body.neo-app h1,body.neo-app h2,body.neo-app h3{color:#f3ece3}
+body.neo-app p{color:inherit}
+/* Homepage: cinematic field briefing */
+body.neo-app .hero{padding:22px 0 20px!important}
+body.neo-app .slider,body.neo-app #homeHero{height:clamp(430px,47vw,600px)!important;
+ border:1px solid var(--sc-line-strong)!important;border-radius:5px 25px 5px 25px!important;
+ background:linear-gradient(115deg,#1a2428,#111416 62%,#211719)!important;
+ box-shadow:0 30px 80px #0009,inset 0 0 70px #0007!important}
+body.neo-app #homeHero:before{content:"SURVEY CORPS  /  LOANIME ARCHIVE"!important;
+ top:20px!important;right:24px!important;color:#f0d3b1!important;font:700 10px Outfit,sans-serif!important;letter-spacing:2.3px!important}
+body.neo-app #homeHero:after{content:"BEYOND THE WALLS  •  DISCOVER YOUR NEXT WORLD"!important;
+ bottom:18px!important;right:24px!important;color:#d0b18f!important;font:700 9px Outfit,sans-serif!important;letter-spacing:2px!important}
+body.neo-app .slide>img{filter:brightness(.62) saturate(.78)!important}
+body.neo-app .slide:after{background:linear-gradient(0deg,#080c0f 0%,#080c0fce 18%,#080c0f45 65%,#080c0f12)!important}
+body.neo-app .slide-copy{max-width:650px!important}
+body.neo-app .slide h1{font-size:clamp(32px,4.8vw,60px)!important;line-height:1.22!important;text-shadow:0 5px 30px #000!important}
+body.neo-app .slide p{color:#d6d0c7!important;line-height:1.9!important}
+body.neo-app .slide .eyebrow{display:inline-flex!important;align-items:center!important;gap:8px!important;
+ border:1px solid #c29b765e!important;border-radius:3px 10px 3px 10px!important;background:#8d29334a!important;padding:7px 13px!important}
+body.neo-app .primary,body.neo-app .btn-primary,body.neo-app .submit{
+ border:1px solid #d16c61!important;border-radius:3px 12px 3px 12px!important;
+ background:linear-gradient(120deg,#8f2731,#bd4147)!important;color:#fff!important;
+ box-shadow:0 9px 25px #8e273133!important}
+body.neo-app .secondary{border:1px solid #b18a675c!important;border-radius:3px 12px 3px 12px!important;
+ background:#11191dc9!important;color:#f0dfcd!important}
+body.neo-app .controls .arrow{border:1px solid #ad8968!important;background:#11191de8!important}
+body.neo-app .controls .dot.active{background:#c34c4d!important}
+body.neo-app .shortcuts{gap:12px!important;margin-top:16px!important}
+body.neo-app .shortcut{position:relative;min-height:76px!important;overflow:hidden!important;
+ border:1px solid var(--sc-line)!important;border-radius:4px 14px 4px 14px!important;
+ background:linear-gradient(115deg,#1b2529,#111619)!important;box-shadow:0 12px 28px #0005!important}
+body.neo-app .shortcut:before{content:"";position:absolute;inset:0 0 0 auto;width:3px;background:linear-gradient(#bd4248,#b38a65)}
+body.neo-app .shortcut i{border:1px solid #b65a4c55!important;border-radius:4px!important;background:#8f2d3540!important;color:#e6c39f!important}
+body.neo-app .shortcut strong{color:#f4e9dc!important}
+body.neo-app .shortcut small{color:#a9a49a!important}
+body.neo-app .shortcut:hover{transform:translateY(-3px)!important;border-color:#bd6a5d!important}
+/* Section headers and horizontal rails */
+body.neo-app .section{padding:29px 0 12px!important}
+body.neo-app .section-head{padding-bottom:12px!important;margin-bottom:17px!important;border-bottom:1px solid var(--sc-line)!important}
+body.neo-app .section-title{gap:13px!important}
+body.neo-app .section-title .mark,body.neo-app .mark{width:4px!important;height:36px!important;border-radius:0!important;background:linear-gradient(#c84b4e,#997454)!important;box-shadow:0 0 18px #a52b3233!important}
+body.neo-app .section-title h2{font-size:clamp(18px,2vw,23px)!important;color:#f1e8dd!important}
+body.neo-app .section-title p{color:#aaa197!important}
+body.neo-app .more{color:#d7b18a!important}
+body.neo-app .rail{gap:14px!important;padding:3px 2px 17px!important;scrollbar-color:#8d4545 #171d20!important;overscroll-behavior-inline:contain!important}
+body.neo-app .card{overflow:hidden!important;border:1px solid var(--sc-line)!important;border-radius:4px 14px 4px 14px!important;
+ background:linear-gradient(145deg,#1a2428,#101518)!important;box-shadow:0 13px 28px #0006!important}
+body.neo-app .card:hover{transform:translateY(-5px)!important;border-color:#b9655c!important;box-shadow:0 20px 38px #0009!important}
+body.neo-app .poster{background:#182125!important}
+body.neo-app .poster img{filter:saturate(.9)!important}
+body.neo-app .type{background:#852c33!important;color:#fff0e6!important;border:1px solid #d17a6755!important;border-radius:3px 8px 3px 8px!important}
+body.neo-app .rating{background:#0b1114df!important;color:#e6c69f!important}
+body.neo-app .copy h3{color:#f3ece4!important}
+body.neo-app .copy p{color:#a9a39b!important}
+body.neo-app .season{border:1px solid var(--sc-line-strong)!important;border-right:4px solid var(--sc-red)!important;
+ border-radius:4px 17px 4px 17px!important;background:radial-gradient(ellipse at 8% 50%,#a52b3230,transparent 45%),linear-gradient(110deg,#1b2528,#111719)!important}
+body.neo-app .badge{background:#8f29333d!important;border:1px solid #b66a5c!important;color:#efd0ad!important}
+/* Interior pages — titles, toolbars, cards and filters */
+body.neo-app .neo-page-hero,body.neo-app .page-hero,body.neo-app .category-hero{
+ border:1px solid var(--sc-line-strong)!important;border-right:4px solid var(--sc-red)!important;
+ border-radius:4px 18px 4px 18px!important;background:
+ radial-gradient(ellipse at 90% 0%,#a52b322e,transparent 45%),linear-gradient(115deg,#1b2529,#111619 72%)!important;
+ box-shadow:0 18px 44px #0005!important}
+body.neo-app .toolbar,body.neo-app .filters,body.neo-app .tabs{border-color:var(--sc-line)!important}
+body.neo-app .filter,body.neo-app .filter-btn,body.neo-app .tab,body.neo-app .choice,body.neo-app .season-tab{
+ border:1px solid var(--sc-line)!important;border-radius:3px 9px 3px 9px!important;
+ background:#131b1f!important;color:#c6bdb2!important}
+body.neo-app .filter.active,body.neo-app .filter-btn.active,body.neo-app .tab.active,body.neo-app .choice.active,body.neo-app .season-tab.active{
+ background:#852b33!important;border-color:#ca7668!important;color:#fff!important}
+body.neo-app .grid>.card,body.neo-app .grid>.item,body.neo-app .content-card,body.neo-app .panel,
+body.neo-app .sidebox,body.neo-app .guide-card,body.neo-app .item,body.neo-app .story,
+body.neo-app .watch-item,body.neo-app .character,body.neo-app .category-tile,body.neo-app .dialog,
+body.neo-app .library-card,body.neo-app .collection-card,body.neo-app .profile-card,body.neo-app .stat-card,
+body.neo-app .episode-card,body.neo-app .account-section,body.neo-app .account-profile-card{
+ border-color:var(--sc-line)!important;background:linear-gradient(145deg,#1a2428,#101619)!important;
+ box-shadow:0 14px 34px #0005!important}
+body.neo-app .empty,body.neo-app .empty-state{border-color:#80624a!important;background:#151d20!important;color:#c2b6a9!important}
+/* Detail pages: dramatic cover panel and information hierarchy */
+body.neo-app .crumb{color:#a9a198!important}
+body.neo-app .crumb a{color:#d2a77f!important}
+body.neo-app .work-hero,body.neo-app .detail-hero,body.neo-app .anime-hero,body.neo-app .profile-hero,
+body.neo-app .member-profile,body.neo-app .account-hero{
+ border-color:var(--sc-line-strong)!important;background:linear-gradient(120deg,#1a2529,#111719)!important}
+body.neo-app .synopsis{color:#d1c9bf!important}
+body.neo-app .tags span,body.neo-app .genres span{border-color:#80654d!important;color:#e0c09a!important;background:#8e633018!important}
+body.neo-app .facts .fact,body.neo-app .fact{color:#aaa197!important}
+body.neo-app .facts b,body.neo-app .fact b{color:#f1e8de!important}
+body.neo-app .rating-panel{border:1px solid var(--sc-line)!important;border-radius:4px 14px 4px 14px!important;background:#131c20!important}
+body.neo-app .star.active,body.neo-app .star:hover{background:#c08e5d!important;border-color:#e0bb91!important;color:#171311!important}
+/* Episodes and video surfaces */
+body.neo-app .player,body.neo-app .player-shell,body.neo-app .video-wrap,body.neo-app .watch-player,
+body.neo-app .player-frame{border:1px solid var(--sc-line-strong)!important;border-radius:5px 17px 5px 17px!important;
+ background:#020506!important;box-shadow:0 22px 60px #0009!important}
+body.neo-app .episode,body.neo-app .episode-row,body.neo-app .episode-card{
+ border:1px solid var(--sc-line)!important;border-radius:4px 11px 4px 11px!important;
+ background:linear-gradient(120deg,#182328,#111719)!important;color:#e8e0d7!important}
+body.neo-app .episode:hover,body.neo-app .episode.active,body.neo-app .episode-row.active,
+body.neo-app .episode-card:hover,body.neo-app .episode-card.active{
+ border-color:#c36e61!important;background:linear-gradient(120deg,#54262c,#1a2225)!important;color:#fff1e4!important}
+body.neo-app .player-shell{padding:10px!important}
+/* Account, library and journey panels */
+body.neo-app .account-public-hero,body.neo-app .account-welcome,body.neo-app .journey-hero,
+body.neo-app .library-hero,body.neo-app .profile-banner{
+ border:1px solid var(--sc-line-strong)!important;border-radius:4px 18px 4px 18px!important;
+ background:linear-gradient(120deg,#202a2d,#111719)!important}
+body.neo-app .account-public-stat,body.neo-app .journey-stat,body.neo-app .library-stat{
+ border:1px solid var(--sc-line)!important;border-radius:4px 12px 4px 12px!important;background:#141d21!important}
+body.neo-app .account-public-stat strong,body.neo-app .journey-stat strong{color:#e8bd91!important}
+body.neo-app .account-public-work,body.neo-app .account-public-collection{border-color:var(--sc-line)!important;background:#121a1e!important}
+body.neo-app .account-kicker,body.neo-app .account-section-icon{color:#d4aa82!important}
+body.neo-app .account-signout,body.neo-app .secondary,.secondary-btn{
+ border-color:#a77c5c!important;color:#e9c7a2!important}
+body.neo-app .progress-bar,body.neo-app .meter>i,body.neo-app .account-public-meter i{background:linear-gradient(90deg,#8d2932,#d0a078)!important}
+/* Inputs and feedback */
+body.neo-app input,body.neo-app select,body.neo-app textarea{
+ border:1px solid #55483d!important;border-radius:4px 10px 4px 10px!important;
+ background:#0c1316!important;color:#f2e9df!important}
+body.neo-app input:focus,body.neo-app select:focus,body.neo-app textarea:focus{
+ border-color:#c09068!important;box-shadow:0 0 0 3px #b9825b20!important}
+body.neo-app .message.success{border-color:#718d6c!important;background:#334a3022!important;color:#c4dfb6!important}
+body.neo-app .message.error{border-color:#a65c55!important;background:#572b2922!important;color:#f0b8ad!important}
+body.neo-app footer{border-top:1px solid var(--sc-line)!important;background:linear-gradient(180deg,#10171a,#080b0e)!important}
+body.neo-app .copyright{border-color:var(--sc-line)!important;color:#837e76!important}
+/* Avoid global text-decoration artifacts; preserve explicit semantic underlines only */
+body.neo-app a{text-decoration:none}
+body.neo-app a:hover{text-decoration:none}
+@media(max-width:1050px){
+ .neo-sidebar{width:232px!important}
+ body.neo-app>main{padding-inline:22px!important}
+}
+@media(max-width:760px){
+ .neo-sidebar{width:min(292px,86vw)!important;transform:translateX(110%);transition:transform .25s ease!important;z-index:1000!important}
+ .neo-sidebar.open{transform:translateX(0)!important}
+ body.neo-app>main{padding:0 14px 38px!important}
+ .neo-topbar{min-height:58px!important;padding:8px 13px!important}
+ body.neo-app .slider,body.neo-app #homeHero{height:460px!important}
+ body.neo-app .shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+ body.neo-app .shortcut{min-height:68px!important;padding:10px!important}
+ body.neo-app .section{padding-top:23px!important}
+ body.neo-app .section-title h2{font-size:19px!important}
+ body.neo-app .rail{grid-auto-columns:clamp(142px,40vw,180px)!important;gap:10px!important}
+ body.neo-app .poster{height:210px!important}
+}
+@media(max-width:480px){
+ body.neo-app>main{padding-inline:11px!important}
+ body.neo-app .slider,body.neo-app #homeHero{height:430px!important;border-radius:4px 16px 4px 16px!important}
+ body.neo-app .slide-copy{right:18px!important;left:16px!important;bottom:66px!important;max-width:none!important}
+ body.neo-app .slide h1{font-size:30px!important}
+ body.neo-app .slide p{font-size:12px!important;-webkit-line-clamp:3}
+ body.neo-app .shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ body.neo-app .shortcut strong{font-size:11px!important}
+ body.neo-app .shortcut small{font-size:9px!important}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
