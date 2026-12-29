@@ -79,8 +79,12 @@ function accountRequired(message="سجّل الدخول لاستخدام هذه 
   openAuthModal(message);return error;
 }
 async function requestSignIn(message="سجّل الدخول للمتابعة.") {
-  await requireReady();if(user)return true;
-  openAuthModal(message);return false;
+  if(user)return true;
+  // Never let a slow Supabase session check block the UI or prevent the login dialog.
+  await Promise.race([requireReady().catch(()=>{}),new Promise(resolve=>setTimeout(resolve,900))]);
+  if(user)return true;
+  openAuthModal(message);
+  return false;
 }
 async function signIn(email,password) {
   await requireReady();if(!client)throw new Error("إعدادات تسجيل الدخول غير مكتملة حالياً.");
