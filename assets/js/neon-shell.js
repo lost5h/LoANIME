@@ -26,15 +26,14 @@ document.querySelectorAll('main .hero,main .intro').forEach(el=>el.classList.add
 /* Fixed Attack on Titan artwork per destination. Never borrow images from page content. */
 if(normalizedPath!=='index'){
  const mainContent=document.querySelector('main');
- const pageHero=mainContent?.querySelector('.library-hero,.release-hero,.intro,.hero,.progress-hero,.news-hero,.page-hero');
+ const pageHero=mainContent?.querySelector('.library-hero,.release-hero,.intro,.hero,.progress-hero,.news-hero,.page-hero,.account-public-hero');
  const aotArt={
-  category:'https://m.media-amazon.com/images/M/MV5BYzM1NTExMWItOGE2Yi00ZDk0LWE2YmYtMzE3NGZiMDJhNDAyXkEyXkFqcGc%40._V1_.jpg',
-  'anime-news':'https://www.hindustantimes.com/ht-img/img/2023/03/03/1600x900/Attack_On_Titan_1677867744761_1677867756302_1677867756302.png',
-  watchlist:'https://images.everyeye.it/img-singole/articolo-148251.jpg',
-  progress:'https://images.justwatch.com/backdrop/269928140/s1440/Staffel-1',
-  journey:'https://images6.alphacoders.com/804/804980.png',
-  calendar:'https://images.justwatch.com/backdrop/269928140/s1440/Staffel-1',
-  account:'https://images.everyeye.it/img-notizie/attack-on-titan-differenze-manga-puntata-finale-v4-681490-1280x960.webp'
+  category:'/assets/img/aot-covers/01-explore.webp',
+  'anime-news':'/assets/img/aot-covers/02-news.webp',
+  account:'/assets/img/aot-covers/03-account.webp',
+  watchlist:'/assets/img/aot-covers/04-library.webp',
+  journey:'/assets/img/aot-covers/05-journey.webp',
+  progress:'/assets/img/aot-covers/06-progress.webp'
  };
  const heroHeading=(pageHero?.querySelector('h1')?.textContent||'').trim();
  const selectedArtwork=/رحلتي/.test(heroHeading)?aotArt.journey:(/تقدم|التقدم/.test(heroHeading)?aotArt.progress:(aotArt[normalizedPath]||aotArt.category));
