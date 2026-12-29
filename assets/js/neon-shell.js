@@ -42,6 +42,14 @@ if(normalizedPath!=='index'){
    observer.observe(mainContent,{childList:true,subtree:true,attributes:true,attributeFilter:['src']});
    setTimeout(()=>observer.disconnect(),15000);
   }
+  if(!pageHero.classList.contains('sc-has-opening-image')){
+   fetch('/api/kitsu?mode=collection&type=anime&sort=trending&limit=8').then(r=>r.ok?r.json():null).then(payload=>{
+    if(pageHero.classList.contains('sc-has-opening-image'))return;
+    const item=(payload?.data||[]).find(x=>x.bannerImage||x.coverImage?.extraLarge||x.coverImage?.large);
+    const artwork=item?.bannerImage||item?.coverImage?.extraLarge||item?.coverImage?.large;
+    if(artwork){pageHero.style.setProperty('--sc-opening-image','url(\\"'+String(artwork).replace(/[\\"\\\\]/g,'')+'\\")');pageHero.classList.add('sc-has-opening-image');}
+   }).catch(()=>{});
+  }
   if(!pageHero.querySelector('.sc-opening-index')){
    const index=document.createElement('span');index.className='sc-opening-index';index.textContent='LOANIME • FIELD OPERATIONS';pageHero.append(index);
   }
