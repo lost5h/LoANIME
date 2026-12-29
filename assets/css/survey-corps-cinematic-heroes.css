@@ -1,7 +1,7 @@
 /* Cinematic treatment for the original page hero only — no duplicate heading. */
 body.neo-app main .sc-cinematic-page-hero{
  position:relative!important;isolation:isolate!important;overflow:hidden!important;
- min-height:clamp(270px,31vw,390px)!important;display:flex!important;align-items:flex-end!important;
+ min-height:clamp(300px,32vw,420px)!important;display:flex!important;align-items:flex-end!important;
  box-sizing:border-box!important;padding:clamp(26px,4vw,48px)!important;
  border:1px solid rgba(205,174,133,.42)!important;border-radius:20px 20px 5px 20px!important;
  background-color:#142023!important;
