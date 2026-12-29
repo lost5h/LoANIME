@@ -96,3 +96,28 @@ body.neo-app .sc-command-hero+*{margin-top:0}
  body.neo-app .section-title h2{font-size:18px!important}
 }
 @media(prefers-reduced-motion:reduce){body.neo-app *,body.neo-app *:before,body.neo-app *:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* Insignia, archival seals and page-specific visual finishing */
+.sc-command-hero .sc-command-stamp,.sc-briefing-stamp{
+ background-image:url('/assets/img/sc-wing-mark.svg')!important;
+ background-repeat:no-repeat!important;background-position:center 10px!important;background-size:42px 27px!important;
+ padding-top:24px!important;
+}
+.sc-command-hero .sc-command-stamp b,.sc-briefing-stamp b{font-size:12px!important;letter-spacing:1px}
+.sc-command-hero .sc-command-stamp span,.sc-briefing-stamp span{font-size:6px!important;letter-spacing:1.3px}
+.sc-command-hero .sc-command-stamp i,.sc-briefing-stamp i{display:none!important}
+body.neo-app main .neo-page-hero,body.neo-app main .intro{padding:26px clamp(18px,3vw,34px)!important}
+body.neo-app main .neo-page-hero h1,body.neo-app main .intro h1{font-size:clamp(25px,3.5vw,39px)!important;line-height:1.3!important}
+body.neo-app .account-section-heading h2,body.neo-app .account-profile-main h2{letter-spacing:-.3px}
+body.neo-app .account-profile-cover{min-height:170px!important}
+body.neo-app .account-profile-cover:after{content:"";display:block;height:100%;min-height:170px;background:linear-gradient(90deg,transparent,rgba(8,12,13,.45)),linear-gradient(0deg,rgba(8,12,13,.35),transparent)}
+body.neo-app .neo-content-card img{transition:transform .45s,filter .45s}
+body.neo-app .neo-content-card:hover img{transform:scale(1.035);filter:saturate(1.05) contrast(1.03)}
+body.neo-app .section{position:relative}
+body.neo-app .section+.section{border-top:1px solid rgba(196,162,126,.07);padding-top:30px}
+body.neo-app .section-head .more{font-weight:700;letter-spacing:.2px}
+@media(max-width:620px){
+ .sc-command-hero .sc-command-stamp,.sc-briefing-stamp{background-size:32px 21px!important;background-position:center 7px!important;padding-top:19px!important}
+ .sc-command-hero .sc-command-stamp b,.sc-briefing-stamp b{font-size:9px!important}
+ .sc-command-hero .sc-command-stamp span,.sc-briefing-stamp span{font-size:5px!important}
+}
