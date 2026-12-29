@@ -24,5 +24,5 @@ const main=document.querySelector('main');const banner=document.createElement('s
 banner.innerHTML='<div class="sc-command-kicker">'+cfg[3]+' · LOANIME FIELD ARCHIVE</div><h1>'+cfg[0]+'</h1><p>'+cfg[2]+'</p><div class="sc-command-stamp" aria-hidden="true"><b>LOANIME</b><span>SURVEY CORPS</span><i>✦</i></div>';
 const top=main.querySelector('.neo-topbar');if(top&&top.nextSibling)main.insertBefore(banner,top.nextSibling);else main.prepend(banner);
 const crumb=document.querySelector('.neo-crumb');if(crumb)crumb.innerHTML='LOANIME <span>/</span> '+cfg[1];
-document.body.classList.add('sc-rebirth');
+document.body.classList.add('neo-app','sc-rebirth');
 })();
