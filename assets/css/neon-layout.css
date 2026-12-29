@@ -376,3 +376,50 @@ body.neo-app .neo-sidebar nav a[aria-current="page"] i{
   color:#a6edff!important;text-shadow:0 0 8px #55d7ff99,0 0 17px #35bdf277!important;
 }
 @media(hover:hover){body.neo-app .neo-sidebar nav a:hover{filter:brightness(1.08)}}
+
+
+/* Survey Corps layout correction — reserve the sidebar column on desktop,
+   switch to an off-canvas drawer on iPad/tablet so content is never covered. */
+body.neo-app > .neo-sidebar{
+  z-index:1000!important;
+  width:246px!important;
+  left:0!important;
+  right:auto!important;
+}
+body.neo-app > main{
+  position:relative!important;
+  z-index:1!important;
+  width:calc(100% - 300px)!important;
+  max-width:1500px!important;
+  margin:0 28px 0 272px!important;
+  min-width:0!important;
+}
+body.neo-app > main .neo-topbar{position:relative;z-index:20}
+.neo-menu{position:relative;z-index:21}
+@media(max-width:1180px){
+  body.neo-app > .neo-sidebar{
+    width:min(290px,82vw)!important;
+    transform:translateX(-105%)!important;
+    transition:transform .28s ease!important;
+    box-shadow:18px 0 55px rgba(0,0,0,.55)!important;
+  }
+  body.neo-app > .neo-sidebar.open{transform:translateX(0)!important}
+  body.neo-app > main{
+    width:calc(100% - 28px)!important;
+    max-width:none!important;
+    margin:0 14px!important;
+    padding-top:15px!important;
+  }
+  body.neo-app .neo-menu{display:inline-flex!important;align-items:center;justify-content:center}
+}
+@media(min-width:1181px){
+  body.neo-app > .neo-sidebar{transform:none!important}
+  body.neo-app > main{
+    width:calc(100% - 300px)!important;
+    margin:0 28px 0 272px!important;
+  }
+  body.neo-app .neo-menu{display:none!important}
+}
+@media(prefers-reduced-motion:reduce){
+  body.neo-app > .neo-sidebar{transition:none!important}
+}
