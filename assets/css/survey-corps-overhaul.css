@@ -221,3 +221,22 @@ body.neo-app a:hover{text-decoration:none}
  body.neo-app .shortcut small{font-size:9px!important}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* Homepage mission briefing masthead */
+body.neo-app .sc-briefing-head{display:flex;align-items:center;justify-content:space-between;gap:22px;
+ padding:8px 2px 22px;border-bottom:1px solid var(--sc-line);margin-bottom:4px}
+body.neo-app .sc-briefing-copy>span{display:inline-block;color:#c49a73;font:700 9px 'IBM Plex Sans Arabic',sans-serif;letter-spacing:1.3px}
+body.neo-app .sc-briefing-copy h2{margin:7px 0 3px;font-size:clamp(20px,2.7vw,31px);line-height:1.4;color:#f4eadf}
+body.neo-app .sc-briefing-copy p{margin:0;color:#a9a198;font-size:11px}
+body.neo-app .sc-briefing-stamp{position:relative;display:grid;justify-items:center;gap:3px;min-width:142px;padding:13px 18px;
+ border:1px solid #a9825d66;border-radius:3px 13px 3px 13px;background:linear-gradient(145deg,#20292b,#13191b)}
+body.neo-app .sc-briefing-stamp b{font:800 20px Outfit,sans-serif;letter-spacing:2px;color:#f1e2d0}
+body.neo-app .sc-briefing-stamp span{font:700 8px Outfit,sans-serif;letter-spacing:1.7px;color:#c59c76}
+body.neo-app .sc-briefing-stamp i{position:absolute;top:-9px;left:-8px;width:24px;height:24px;display:grid;place-items:center;
+ border:1px solid #c19a73;border-radius:50%;background:#11191d;color:#e5c39b;font-style:normal}
+@media(max-width:620px){body.neo-app .sc-briefing-head{align-items:flex-start;padding-bottom:15px}
+ body.neo-app .sc-briefing-stamp{min-width:94px;padding:10px 9px}
+ body.neo-app .sc-briefing-stamp b{font-size:16px}
+ body.neo-app .sc-briefing-stamp span{font-size:6px;letter-spacing:1px}
+ body.neo-app .sc-briefing-copy h2{font-size:20px}
+ body.neo-app .sc-briefing-copy p{font-size:10px;line-height:1.8}}
