@@ -28,12 +28,12 @@ if(normalizedPath!=='index'){
  const mainContent=document.querySelector('main');
  const pageHero=mainContent?.querySelector('.library-hero,.release-hero,.intro,.hero,.progress-hero,.news-hero,.page-hero');
  const aotArt={
-  category:'https://ian.marieclaire.com.tw/assets/mc/202411/673D5C1897CDB1732074520.jpeg?format=jpg&t=auto&w=1200%2C675',
-  'anime-news':'https://images-wixmp-ed30a86b8c4ca887773594c2.wixmp.com/f/dec8a0a7-a90c-4d7b-a95a-4a174b173711/dhrvk33-a5e64cdc-70e6-4de6-a491-248e744010b2.jpg/v1/fill/w_1280%2Ch_732%2Cq_75%2Cstrp/attack_on_titan_wallpaper_pc_hd_4k_levi_mikasa_ere_by_batuhann1923_dhrvk33-fullview.jpg',
-  watchlist:'https://occ-0-8407-2218.1.nflxso.net/dnm/api/v6/E8vDc_W8CLv7-yMQu8KMEC7Rrr8/AAAABXO_nQO7JILrt4INNBr0mmhcO-YLfo5WBedRHA2KbPtF7YjUj2mD-uuKOg6iKWWD0yGzWWOpbuan3UI1PhvE2HnQ0gOkYkoBv1q0.jpg?r=0f4',
-  progress:'https://images.justwatch.com/backdrop/269928140/s1440/Staffel-1',
-  calendar:'https://img3.wallpaperscreen.com/wp/t/5/attack-on-titan-mikasa-eren-armin-t546-wallpaper-4k-wallpaperscreen.com.jpg',
-  account:'https://static.kinoafisha.info/upload/news/424291035112.jpg'
+  category:'https://m.media-amazon.com/images/M/MV5BYzM1NTExMWItOGE2Yi00ZDk0LWE2YmYtMzE3NGZiMDJhNDAyXkEyXkFqcGc%40._V1_.jpg',
+  'anime-news':'https://www.hindustantimes.com/ht-img/img/2023/03/03/1600x900/Attack_On_Titan_1677867744761_1677867756302_1677867756302.png',
+  watchlist:'https://images.everyeye.it/img-notizie/attack-on-titan-differenze-manga-puntata-finale-v4-681490-1280x960.webp',
+  progress:'https://m.media-amazon.com/images/M/MV5BYzM1NTExMWItOGE2Yi00ZDk0LWE2YmYtMzE3NGZiMDJhNDAyXkEyXkFqcGc%40._V1_.jpg',
+  calendar:'https://images.justwatch.com/backdrop/269928140/s1440/Staffel-1',
+  account:'https://images.everyeye.it/img-notizie/attack-on-titan-differenze-manga-puntata-finale-v4-681490-1280x960.webp'
  };
  if(pageHero){
   pageHero.classList.add('sc-cinematic-page-hero');
