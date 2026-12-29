@@ -1,0 +1,91 @@
+/* LOANIME — Survey Corps cinematic identity */
+:root{
+ --bg:#090a0c!important;--panel:#141416!important;--panel2:#1b1a19!important;
+ --line:rgba(206,174,139,.20)!important;--muted:#b7ada3!important;
+ --gold:#c9a477!important;--gold-soft:#e6c8a5!important;
+ --purple:#a32930!important;--cyan:#d0a77d!important;
+ --sc-red:#a5232c;--sc-bronze:#b18b65;--sc-ink:#090a0c;
+ color-scheme:dark;
+}
+html{background:#090a0c!important;scroll-behavior:smooth}
+body{background:
+ radial-gradient(ellipse at 78% -12%,rgba(132,42,38,.22),transparent 38%),
+ radial-gradient(ellipse at 8% 30%,rgba(133,103,74,.10),transparent 35%),
+ #090a0c!important;color:#f4eee7!important;
+ font-family:'IBM Plex Sans Arabic',sans-serif!important}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.12;
+ background-image:linear-gradient(115deg,transparent 48%,rgba(211,185,153,.07) 49%,transparent 50%),
+ repeating-linear-gradient(0deg,transparent 0 5px,rgba(255,255,255,.012) 6px)}
+a{color:inherit}
+header,.top,.nav,.neo-topbar{background:rgba(12,12,13,.88)!important;backdrop-filter:blur(20px)!important;
+ border-color:rgba(201,164,119,.22)!important;box-shadow:0 8px 28px #0005}
+.logo,.brand{color:#f4eee7!important;text-shadow:0 2px 18px #000}
+.logo b,.brand b{color:#bd3439!important}
+nav a,.nav a{transition:color .2s,border-color .2s}
+nav a:hover,nav a.active,.nav a:hover,.nav a.active{color:#f0cba5!important}
+button,.primary,.secondary,.more,.neo-btn,.btn{transition:transform .2s,background .2s,border-color .2s,box-shadow .2s}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #d0a77d!important;outline-offset:3px}
+.primary,.btn-primary,.neo-btn.primary{background:linear-gradient(135deg,#9e2029,#c13a3d)!important;color:#fff!important;border:1px solid #d15a55!important;box-shadow:0 8px 24px #8c202733!important}
+.primary:hover,.btn-primary:hover,.neo-btn.primary:hover{transform:translateY(-2px);box-shadow:0 12px 30px #a3293044!important}
+.secondary,.btn-secondary{background:rgba(255,255,255,.07)!important;border:1px solid rgba(215,185,154,.3)!important;color:#f2e8dc!important}
+.card,.shortcut,.season,.panel,.neo-card,.library-card,.collection-card,.work-card,.news-card,.release-card,
+.profile-card,.stat-card,.episode-card,.member-profile,.collections-hero,.release-hero{
+ background:linear-gradient(145deg,rgba(30,27,25,.94),rgba(15,15,16,.96))!important;
+ border-color:rgba(199,160,119,.22)!important;box-shadow:0 12px 34px rgba(0,0,0,.24)!important;
+}
+.card:hover,.shortcut:hover,.library-card:hover,.collection-card:hover{border-color:rgba(185,54,58,.7)!important;box-shadow:0 16px 36px #0006,0 0 0 1px #a3293022!important}
+.section-title .mark,.section-mark,.accent-line{background:linear-gradient(#d1ae85,#9f252d)!important}
+.section-title h2,.section h2,.page-title,.hero-title{color:#f4eee7!important}
+.more,.section a.more{color:#d7b28a!important}
+input,select,textarea,.field,.search-input{background:#101011!important;color:#f3ece5!important;border-color:rgba(201,164,119,.28)!important}
+input::placeholder,textarea::placeholder{color:#958b81!important}
+.badge,.eyebrow,.tag,.chip{background:rgba(151,42,43,.18)!important;border-color:rgba(194,91,78,.4)!important;color:#e7c3a1!important}
+footer{background:#09090a!important;border-color:rgba(201,164,119,.2)!important}
+.rail{scrollbar-color:#8f3437 #171515!important}
+.poster,.episode-art,.cover{background:#211c19!important}
+hr,.divider{border-color:rgba(201,164,119,.18)!important}
+.scroll-progress{background:linear-gradient(90deg,#7e1c25,#d5ae83)!important}
+.back-top{background:#171312!important;border-color:#9f3437!important;color:#f1d0ac!important}
+/* Home: military dossier framing + cinematic titan-red spotlight */
+.hero{padding-top:24px!important}
+.slider{border:1px solid rgba(201,164,119,.34)!important;border-radius:8px 22px 8px 22px!important;
+ box-shadow:0 28px 70px #0009,0 0 0 5px rgba(173,137,102,.035)!important}
+.slider:before{content:"SURVEY CORPS • LOANIME ARCHIVE";position:absolute;z-index:8;top:16px;right:20px;
+ color:#ead2b7;font:700 9px Outfit,sans-serif;letter-spacing:2px;opacity:.78;pointer-events:none}
+.slide.has-banner:after{background:linear-gradient(90deg,rgba(8,8,9,.08),rgba(8,8,9,.22) 33%,rgba(8,8,9,.82) 62%,rgba(8,8,9,.97)),
+ linear-gradient(0deg,rgba(8,8,9,.65),transparent 72%)!important}
+.slide.has-banner .eyebrow{background:rgba(143,35,40,.28)!important;border-color:rgba(210,143,111,.5)!important;color:#f0d5b7!important}
+.slide.has-banner .primary{background:linear-gradient(135deg,#8e2028,#c0373d)!important;box-shadow:0 9px 26px #8c202755!important}
+.slide.has-banner .secondary{background:rgba(12,12,13,.62)!important;border-color:rgba(221,192,160,.45)!important}
+.controls .dot.active{background:#bd3439!important}
+.shortcut{border-radius:5px 15px 5px 15px!important;position:relative;overflow:hidden}
+.shortcut:after{content:"";position:absolute;inset-inline-start:0;top:12px;bottom:12px;width:3px;background:linear-gradient(#c13a3d,#b18b65);opacity:.85}
+.shortcut i{background:rgba(156,42,45,.2)!important;color:#e3bd97!important;border:1px solid #9e383744}
+.season{border-radius:5px 18px 5px 18px!important;border-inline-start:4px solid #a52a32!important;
+ background:linear-gradient(100deg,rgba(143,36,41,.16),transparent 50%),linear-gradient(110deg,#1b1918,#111112)!important}
+.section{position:relative}
+.section-head{border-bottom:1px solid rgba(201,164,119,.13);padding-bottom:10px}
+.section-title .mark{width:3px!important;background:linear-gradient(#bd3539,#b18b65)!important}
+.card{border-radius:6px 13px 6px 13px!important}
+.card .poster{border-radius:0!important}
+.card .type{background:#8e2028!important;color:#fff!important;border:0!important}
+.card .rating{color:#e8c08c!important}
+.card .copy h3{color:#f4eee7!important}
+/* Common page headers and navigation */
+header .wrap,header .head,.top .wrap{min-height:inherit}
+header .logo:before,.brand:before{content:"翼";display:inline-grid;place-items:center;margin-inline-end:9px;width:27px;height:27px;
+ border:1px solid rgba(204,170,133,.48);color:#d7b38e;font-size:15px;transform:rotate(45deg);border-radius:3px}
+header .logo:before{transform:rotate(0)}
+/* Details, episode lists, watch panels and user spaces */
+.work-hero,.detail-hero,.anime-hero,.profile-hero,.account-hero,.watch-hero{
+ border-color:rgba(201,164,119,.24)!important;
+ background:linear-gradient(110deg,rgba(114,37,39,.16),transparent 55%),rgba(18,17,17,.92)!important}
+.episode,.episode-row,.season-tab,.tab,.filter-btn{background:rgba(255,255,255,.045)!important;border-color:rgba(201,164,119,.2)!important;color:#eee4da!important}
+.episode.active,.season-tab.active,.tab.active,.filter-btn.active{background:rgba(151,37,43,.3)!important;border-color:#a83b3f!important;color:#ffe1c3!important}
+.player,.player-shell,.video-wrap,.watch-player{border:1px solid rgba(201,164,119,.25)!important;background:#050506!important;box-shadow:0 20px 55px #0009!important}
+@media(max-width:650px){
+ .hero{padding-top:13px!important}
+ .slider{border-radius:7px 16px 7px 16px!important}
+ .slider:before{font-size:7px;top:10px;right:12px}
+ .section-head{align-items:center}
+}
