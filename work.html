@@ -53,7 +53,7 @@ header{border-bottom:1px solid var(--line);background:#090909ed}.nav{height:70px
 <header><div class="wrap nav"><a class="logo" href="index.html"><b>LO</b>ANIME</a><div class="navlinks"><a href="index.html">الرئيسية</a><a href="category.html?type=anime">الأنمي</a><a href="category.html?type=manga">المانغا</a><a href="category.html?type=manhwa">المانهوا</a></div></div></header>
 <main class="wrap" id="app"><div class="missing">جارٍ تحميل تفاصيل العمل...</div></main>
 <footer><div class="wrap">© 2026 LOANIME — دليل الأعمال.</div></footer><div class="toast" id="toast"></div>
-<script src="data.js"></script><script src="assets/js/supabase-config.js"></script><script>window.LOANIME_CLOUD_READY=import("./assets/js/cloud-library.js").then(()=>window.LOANIME_CLOUD.ready);</script><script>
+<script src="data.js"></script><script src="assets/js/supabase-config.js"></script><script src="assets/js/auth-gate.js"></script><script>window.LOANIME_CLOUD_READY=import("./assets/js/cloud-library.js").then(()=>window.LOANIME_CLOUD.ready);</script><script>
 const id=new URLSearchParams(location.search).get('id'),item=window.LOANIME_WORKS.find(w=>w.id===id),detail=(window.LOANIME_DETAILS||{})[id]||{},$=s=>document.querySelector(s);
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),1800)}
 if(!item){$('#app').innerHTML='<div class="missing"><h1>لم نعثر على هذا العمل</h1><p>ربما الرابط غير صحيح أو أن العمل غير متاح حالياً.</p><a href="category.html">العودة إلى المكتبة ←</a></div>';}
@@ -63,7 +63,7 @@ let saved=[],ratings={},rating=0,cloudAvailable=false,favorites=[];
 try{
   await Promise.race([
     window.LOANIME_CLOUD_READY,
-    new Promise((_,reject)=>setTimeout(()=>reject(new Error('انتهت مهلة الاتصال بالمزامنة')),7000))
+    new Promise((_,reject)=>setTimeout(()=>reject(new Error('انتهت مهلة الاتصال بالمزامنة')),2200))
   ]);
   saved=await window.LOANIME_CLOUD.getSavedIds();
   ratings=await window.LOANIME_CLOUD.getRatings();
@@ -209,7 +209,7 @@ async function renderWorkComments(){
 }
 commentForm.addEventListener('submit',async event=>{
  event.preventDefault();const button=commentForm.querySelector('button[type="submit"]');button.disabled=true;button.textContent='جارٍ النشر...';commentMessage.textContent='';
- try{await window.LOANIME_CLOUD.submitComment(item.id,$('#workCommentText').value);commentForm.reset();commentMessage.textContent='تم نشر تعليقك بنجاح.';await renderWorkComments();}
+ try{if(!(await window.LOANIME_CLOUD.requestSignIn('سجّل الدخول للمشاركة في نقاش هذا العمل.')))return;await window.LOANIME_CLOUD.submitComment(item.id,$('#workCommentText').value);commentForm.reset();commentMessage.textContent='تم نشر تعليقك بنجاح.';await renderWorkComments();}
  catch(error){commentMessage.textContent=error.message||'تعذر نشر التعليق.'}
  finally{button.disabled=false;button.textContent='نشر التعليق'}
 });
@@ -223,7 +223,7 @@ commentList.addEventListener('click',async event=>{
 renderWorkComments();
 
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{const name=b.dataset.tab;document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!=='panel-'+name)}));
-$('#stars').addEventListener('click',async e=>{const b=e.target.closest('[data-rate]');if(!b)return;const v=Number(b.dataset.rate);try{await window.LOANIME_CLOUD.setRating(item.id,v);document.querySelectorAll('.star').forEach(x=>x.classList.toggle('active',Number(x.dataset.rate)<=v));$('#ratingResult').textContent='تقييمك الحالي: '+v+'/10';toast(await window.LOANIME_CLOUD.isSignedIn()?'تم حفظ تقييمك في حسابك':'تم حفظ تقييمك على هذا الجهاز')}catch(error){
+$('#stars').addEventListener('click',async e=>{const b=e.target.closest('[data-rate]');if(!b)return;const v=Number(b.dataset.rate);try{if(!(await window.LOANIME_CLOUD.requestSignIn('سجّل الدخول لتقييم هذا العمل وحفظ تقييمك.')))return;await window.LOANIME_CLOUD.setRating(item.id,v);document.querySelectorAll('.star').forEach(x=>x.classList.toggle('active',Number(x.dataset.rate)<=v));$('#ratingResult').textContent='تقييمك الحالي: '+v+'/10';toast(await window.LOANIME_CLOUD.isSignedIn()?'تم حفظ تقييمك في حسابك':'تم حفظ تقييمك على هذا الجهاز')}catch(error){
   console.error('Rating sync failed:',error);
   const localRatings=(()=>{try{return JSON.parse(localStorage.getItem('loanime-ratings')||'{}')}catch{return {}}})();
   localRatings[item.id]=v;
@@ -232,15 +232,16 @@ $('#stars').addEventListener('click',async e=>{const b=e.target.closest('[data-r
   $('#ratingResult').textContent='تقييمك الحالي: '+v+'/10';
   toast('حُفظ التقييم محلياً مؤقتاً');
 }});
-$('#favoriteWork').addEventListener('click',async()=>{const button=$('#favoriteWork');button.disabled=true;try{const result=await window.LOANIME_CLOUD.toggleFavorite(item.id);favorites=result.ids;button.textContent=result.favorite?'★ في المفضلة':'☆ أضف للمفضلة';toast(result.favorite?'أضيف العمل إلى مفضلتك':'أزيل العمل من مفضلتك')}catch(error){toast(error.message||'تعذر تحديث المفضلة')}finally{button.disabled=false}});
+$('#favoriteWork').addEventListener('click',async()=>{const button=$('#favoriteWork');button.disabled=true;try{if(!(await window.LOANIME_CLOUD.requestSignIn('سجّل الدخول لإضافة الأعمال إلى مفضلتك.')))return;const result=await window.LOANIME_CLOUD.toggleFavorite(item.id);favorites=result.ids;button.textContent=result.favorite?'★ في المفضلة':'☆ أضف للمفضلة';toast(result.favorite?'أضيف العمل إلى مفضلتك':'أزيل العمل من مفضلتك')}catch(error){toast(error.message||'تعذر تحديث المفضلة')}finally{button.disabled=false}});
 const collectionButton=$('#addCollectionWork');
 let collectionRows=[],collectionDialog=null;
 const closeCollectionDialog=()=>{if(collectionDialog){collectionDialog.classList.remove('is-open');collectionDialog.setAttribute('aria-hidden','true');document.body.classList.remove('collection-dialog-open')}};
 collectionButton.addEventListener('click',async()=>{
  const button=collectionButton;if(button.disabled)return;button.disabled=true;
  try{
-  await window.LOANIME_CLOUD_READY;const cloud=window.LOANIME_CLOUD;
+  const cloud=window.LOANIME_CLOUD;
   if(!(await cloud.requestSignIn('سجّل الدخول لإضافة هذا العمل إلى مجموعاتك.')))return;
+  await window.LOANIME_CLOUD_READY;
   collectionRows=await cloud.getCollections();
   if(!collectionRows.length){if(confirm('ليس لديك مجموعات بعد. انتقل إلى مكتبتي لإنشاء أول مجموعة؟'))location.href='watchlist.html#myCollections';return;}
   const meta=(()=>{try{return JSON.parse(localStorage.getItem('loanime-anime-meta')||'{}')}catch{return {}}})();
@@ -284,8 +285,8 @@ $('#saveWork').addEventListener('click',async()=>{
  const originalText=button.textContent;
  button.textContent='جارٍ التحديث...';
  try{
-  await window.LOANIME_CLOUD_READY;
   if(!(await window.LOANIME_CLOUD.requestSignIn('سجّل الدخول لإضافة الأعمال إلى قائمتك الشخصية.')))return;
+  await window.LOANIME_CLOUD_READY;
   const nowSaved=await window.LOANIME_CLOUD.toggleSaved(item.id);
   button.textContent=nowSaved?'♥ في قائمتي':'♡ أضف إلى قائمتي';
   toast(nowSaved?'أضيف العمل إلى مكتبتك بنجاح':'أزيل العمل من مكتبتك');
