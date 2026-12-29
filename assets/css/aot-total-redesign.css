@@ -32,7 +32,7 @@ body.neo-app>.neo-sidebar{z-index:1500!important;background:linear-gradient(180d
 body.neo-app main{min-width:0!important;color:var(--aot-paper)!important}
 body.neo-app main.wrap{max-width:1500px!important}
 body.neo-app main .sc-command-hero,body.neo-app main .sc-briefing-head{border:1px solid rgba(201,169,128,.36)!important;border-radius:3px 22px 3px 22px!important;box-shadow:var(--aot-glow)!important}
-.sc-command-hero:before,.sc-briefing-head:before{background-image:linear-gradient(90deg,rgba(6,10,11,.35),rgba(6,10,11,.83) 53%,rgba(6,10,11,.97)),url('/assets/img/aot-survey-corps-citadel.svg')!important;background-size:cover!important;background-position:center!important;opacity:1!important;filter:none!important}
+.sc-command-hero:before,.sc-briefing-head:before{background-image:linear-gradient(90deg,rgba(6,10,11,.35),rgba(6,10,11,.83) 53%,rgba(6,10,11,.97)),url('/assets/img/survey-corps-expedition-hero.svg')!important;background-size:cover!important;background-position:center!important;opacity:1!important;filter:none!important}
 .sc-command-hero:after,.sc-briefing-head:after{background:linear-gradient(0deg,rgba(5,9,10,.5),transparent 62%)!important}
 .sc-command-kicker,.sc-briefing-copy>span{color:#d7b58b!important;letter-spacing:1.7px!important}
 .sc-command-hero h1,.sc-briefing-copy h2{color:#f4eadc!important;text-shadow:0 4px 24px #000!important}
@@ -86,3 +86,27 @@ body.neo-app main :focus-visible{outline:2px solid #d7b58b!important;outline-off
 @media(max-width:850px){body.neo-app>.neo-sidebar{width:min(280px,84vw)!important;z-index:1600!important}body.neo-app main{width:auto!important;max-width:none!important;margin:0!important;padding-inline:16px!important}}
 @media(max-width:620px){body.neo-app main{padding-inline:12px!important}body.neo-app .neo-topbar{min-height:46px!important}.sc-command-hero{min-height:220px!important}.sc-command-hero h1{font-size:25px!important}.sc-mission-board{padding:20px 14px!important}body.neo-app .rail{grid-auto-columns:minmax(142px,43vw)!important;gap:10px!important}}
 @media(prefers-reduced-motion:reduce){body.neo-app *,body.neo-app *:before,body.neo-app *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* CAMPAIGN ART DIRECTION — Expedition headquarters */
+body.neo-app .sc-briefing-head{min-height:330px!important;overflow:hidden!important;isolation:isolate!important;background:#10191b!important}
+body.neo-app .sc-briefing-head:before{background-image:linear-gradient(90deg,rgba(5,9,10,.12) 0%,rgba(5,9,10,.36) 34%,rgba(5,9,10,.84) 66%,rgba(5,9,10,.97) 100%),url('/assets/img/survey-corps-expedition-hero.svg')!important;background-size:cover!important;background-position:center 53%!important;opacity:1!important;filter:none!important;transform:scale(1.01)}
+body.neo-app .sc-briefing-head:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,rgba(5,9,10,.68),transparent 45%),linear-gradient(90deg,transparent 0%,rgba(7,12,13,.12) 34%,rgba(7,12,13,.38) 100%)!important;pointer-events:none}
+body.neo-app .sc-briefing-copy{z-index:2!important;max-width:660px!important}
+body.neo-app .sc-briefing-copy>span{display:inline-flex!important;padding:6px 12px!important;border:1px solid rgba(218,188,145,.45)!important;background:rgba(8,14,15,.72)!important;backdrop-filter:blur(10px)!important}
+body.neo-app .sc-briefing-copy h2{font-size:clamp(30px,4.5vw,57px)!important;max-width:650px!important;line-height:1.28!important;text-shadow:0 5px 30px #000!important}
+body.neo-app .sc-briefing-copy p{max-width:500px!important;font-size:14px!important;color:#e2d8c9!important}
+body.neo-app .sc-briefing-stamp{position:relative!important;z-index:2!important;min-width:145px!important;min-height:145px!important;border-radius:50%!important;border:1px solid rgba(222,192,150,.7)!important;outline:1px solid rgba(222,192,150,.26)!important;outline-offset:8px!important;background:rgba(7,13,14,.74)!important;backdrop-filter:blur(9px)!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:4px!important}
+body.neo-app .sc-briefing-stamp:before{content:"";display:block;width:55px;height:55px;background:url('/assets/img/sc-wing-mark.svg') center/contain no-repeat;filter:sepia(.45) brightness(1.4);opacity:.9}
+body.neo-app .sc-briefing-stamp b{font:800 12px Outfit,sans-serif!important;letter-spacing:2px!important;color:#f1dfc4!important}
+body.neo-app .sc-briefing-stamp span{font:700 7px Outfit,sans-serif!important;letter-spacing:1.4px!important;color:#c6a77f!important}
+body.neo-app .sc-briefing-stamp i{display:none!important}
+body.neo-app .sc-mission-board{position:relative!important;overflow:hidden!important;isolation:isolate!important;min-height:320px!important}
+body.neo-app .sc-mission-board:after{content:"";position:absolute;left:3%;top:12%;width:170px;height:170px;background:url('/assets/img/sc-wing-mark.svg') center/contain no-repeat;opacity:.055;filter:sepia(1);pointer-events:none;z-index:-1}
+body.neo-app .sc-board-kicker{display:inline-flex!important;padding:5px 10px!important;border:1px solid rgba(201,169,128,.25)!important;background:rgba(150,56,59,.12)!important;color:#d9bb91!important;letter-spacing:1.5px!important}
+body.neo-app .sc-sector-links a{position:relative!important;overflow:hidden!important}
+body.neo-app .sc-sector-links a:after{content:"";position:absolute;left:0;bottom:0;width:100%;height:1px;background:linear-gradient(90deg,transparent,#a64a49,#c8a77e);transform:scaleX(0);transform-origin:right;transition:transform .25s}
+body.neo-app .sc-sector-links a:hover:after{transform:scaleX(1)}
+body.neo-app .sc-sector-links i{font:800 12px Outfit,sans-serif!important;color:#d9b98e!important}
+body.neo-app .sc-board-seal{border-color:rgba(201,169,128,.4)!important}
+@media(max-width:850px){body.neo-app .sc-briefing-head{min-height:290px!important;padding:28px 24px!important}body.neo-app .sc-briefing-stamp{min-width:112px!important;min-height:112px!important}body.neo-app .sc-briefing-stamp:before{width:42px;height:42px}}
+@media(max-width:620px){body.neo-app .sc-briefing-head{min-height:315px!important;align-items:flex-end!important;padding:24px 18px!important}body.neo-app .sc-briefing-head:before{background-position:38% center!important}body.neo-app .sc-briefing-copy h2{font-size:30px!important}body.neo-app .sc-briefing-copy p{font-size:11px!important;max-width:90%!important}body.neo-app .sc-briefing-stamp{position:absolute!important;top:22px!important;left:25px!important;min-width:76px!important;min-height:76px!important;outline-offset:4px!important}body.neo-app .sc-briefing-stamp:before{width:30px;height:30px}body.neo-app .sc-briefing-stamp b{font-size:8px!important}body.neo-app .sc-briefing-stamp span{font-size:5px!important}}
