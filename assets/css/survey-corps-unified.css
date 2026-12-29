@@ -124,3 +124,113 @@ footer,.neo-footer{background:#090f11!important;border-color:rgba(198,164,123,.2
  .account-content-grid,.progress-dashboard-grid{grid-template-columns:1fr!important}
 }
 @media(prefers-reduced-motion:reduce){body.neo-app *,body.neo-app *:before,body.neo-app *:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+
+/* v2 — page-specific finishing pass: news, editorial, administration, member and work details */
+.neo-admin-wrap{display:grid;gap:22px;margin:24px 0 54px}
+.neo-admin-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.neo-admin-stat,.neo-admin-section,.neo-admin-empty,.cms-item,.neo-admin-review,.comment-slide{
+ background:linear-gradient(145deg,#192326,#0c1315 82%)!important;border:1px solid rgba(198,164,123,.24)!important;
+ border-radius:18px!important;box-shadow:0 14px 34px #0004!important;color:#eee8df!important
+}
+.neo-admin-stat{padding:20px!important}.neo-admin-stat small{color:#aaa197!important}.neo-admin-stat strong{display:block;color:#e4c49c!important;font-size:clamp(24px,3vw,36px);margin-top:8px}
+.neo-admin-section{padding:clamp(18px,3vw,28px)!important;margin:0!important}
+.neo-admin-section h2,.neo-admin-section h3{color:#ead8c1!important}
+.neo-admin-section p{color:#aaa197!important}
+.cms-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.cms-form label,.review-form label{display:grid;gap:8px;color:#d8cbbb!important;font-weight:600}
+.cms-wide{grid-column:1/-1}.cms-form input,.cms-form select,.cms-form textarea{width:100%;min-height:46px;border-radius:11px!important;padding:11px 13px!important}
+.cms-form textarea{min-height:110px;resize:vertical}
+.cms-actions{display:flex;flex-wrap:wrap;gap:10px}
+.cms-btn,.cms-item-actions button,.neo-admin-action,.comment-filter button{
+ border:1px solid #70583f!important;border-radius:11px!important;padding:10px 16px!important;background:#202a2b!important;color:#ead8c1!important
+}
+.cms-btn:not(.secondary),.neo-admin-action:not(.danger){background:linear-gradient(120deg,#812b32,#b04443)!important;color:#fff!important}
+.cms-status{color:#b9ad9e!important}
+.cms-list{display:grid;gap:10px}.cms-item{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:15px!important}
+.cms-item-info{color:#eee8df!important}.cms-item-actions{display:flex;gap:8px;flex-wrap:wrap}
+.cms-item-actions .danger,.neo-admin-action.danger{background:#4b2023!important;border-color:#9b4b4c!important;color:#ffe1dc!important}
+.comment-filter{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}
+.comment-filter button.active{background:#842e35!important;border-color:#c07a70!important;color:white!important}
+.comment-slider{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:12px}
+.comment-slide,.neo-admin-review{padding:16px!important}
+.neo-admin-empty{padding:20px!important;text-align:center;color:#c9bba9!important}
+.news-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:24px 0}
+.news-grid>.card,.news-grid>article,.news-grid>.story{overflow:hidden;border-radius:17px!important}
+.news-grid img{width:100%;aspect-ratio:16/9;object-fit:cover}
+.news-grid h2,.news-grid h3{color:#eee8df!important}.news-grid p{color:#aaa197!important;line-height:1.8}
+.status{color:#c4b7a7!important}
+#article{max-width:960px;margin:24px auto 60px;padding:clamp(18px,4vw,42px);border:1px solid rgba(198,164,123,.22);border-radius:22px;background:linear-gradient(145deg,#182124,#0d1315 80%);box-shadow:0 22px 55px #0005}
+#article .crumb,#article .summary,#article .note{color:#aaa197!important}
+#article h1,#article h2,#article h3{color:#f0e8dd!important;line-height:1.5}
+#article .cover{width:100%;max-height:460px;object-fit:cover;border-radius:16px}
+#article .content{color:#d2c9bd!important;line-height:2;font-size:1.04rem}
+#article .tools{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}
+#article .related{border-top:1px solid rgba(198,164,123,.2);padding-top:20px}
+.member-profile,.member-stats,.member-section{background:linear-gradient(145deg,#182124,#0d1315 82%)!important;border:1px solid rgba(198,164,123,.23)!important;border-radius:18px!important;box-shadow:0 14px 34px #0004!important}
+.member-profile{overflow:hidden;margin:22px 0}.member-stats{padding:18px!important;margin:14px 0 24px}
+.member-section{padding:clamp(17px,3vw,25px)!important;margin:18px 0!important}
+.member-section-head{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px}
+.member-section-head h2{color:#eee8df!important}.member-section-head p{color:#aaa197!important}
+.member-works{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.member-work{overflow:hidden;border:1px solid rgba(198,164,123,.2)!important;border-radius:14px!important;background:#11191b!important}
+.member-work img{width:100%;aspect-ratio:2/3;object-fit:cover}
+.member-work-body{padding:12px!important;color:#eee8df!important}.member-work-placeholder,.member-empty{background:#11191b!important;border:1px dashed #70583f!important;border-radius:12px!important;color:#aaa197!important;padding:18px!important}
+.member-progress-list{display:grid;gap:10px}.member-progress-list>*{background:#11191b!important;border:1px solid rgba(198,164,123,.18)!important;border-radius:12px!important;padding:13px!important;color:#d8cbbb!important}
+.member-progress-meter{background:#302821!important}.member-progress-meter i{background:linear-gradient(90deg,#8d3038,#d0ad83)!important}
+.profile-badges-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:12px}
+.profile-badge-card{background:#151e20!important;border:1px solid #6a5540!important;border-radius:13px!important;color:#e8d8c3!important;padding:14px!important}
+.loanime-progress-panel,.detail-tabs,.detail-panel,.community-box,.season-hub,.watch-order-panel{
+ border:1px solid rgba(198,164,123,.23)!important;border-radius:18px!important;background:linear-gradient(145deg,#182124,#0d1315 82%)!important;box-shadow:0 14px 34px #0004!important
+}
+.loanime-progress-panel{padding:clamp(18px,3vw,27px)!important;margin:22px 0!important}
+.loanime-progress-heading h2,.detail-panel h2,.community-box h2,.season-hub h2,.watch-order-panel h2{color:#f0e8dd!important}
+.loanime-progress-heading p,.season-hub p,.watch-order-panel p{color:#aaa197!important}
+.loanime-status-choices{display:flex;flex-wrap:wrap;gap:9px;margin:18px 0}
+.loanime-status-choice{background:#182225!important;border:1px solid #70583f!important;border-radius:12px!important;color:#dfd1bf!important;padding:11px 17px!important}
+.loanime-status-choice.active,.loanime-status-choice[aria-pressed="true"]{background:linear-gradient(120deg,#762a31,#a13b3e)!important;border-color:#c07a70!important;color:white!important}
+.loanime-progress-track{background:#302821!important;border-radius:99px!important;overflow:hidden}
+.loanime-progress-track i{background:linear-gradient(90deg,#8d3038,#d0ad83)!important}
+.detail-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:10px!important;margin:20px 0!important}
+.detail-tab{display:flex;align-items:center;gap:12px;text-align:right;padding:14px!important;border:1px solid rgba(198,164,123,.2)!important;border-radius:13px!important;background:#131c1e!important;color:#d8cbbb!important}
+.detail-tab.active{background:linear-gradient(130deg,#51272a,#1b2425)!important;border-color:#b17c61!important}
+.detail-tab .tab-copy{display:grid;gap:4px}.detail-tab .tab-copy small{color:#a79b8d!important}
+.detail-panel{padding:clamp(16px,3vw,26px)!important;margin:16px 0!important}
+.season-hub-head,.watch-order-head,.neo-community-head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.season-eyebrow,.episode-heading>span,.watch-order-head>div>span,.neo-community-kicker{color:#c9a77e!important;letter-spacing:.12em;font-size:.72rem;font-weight:800}
+.season-groups,.season-group-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:13px}
+.season-card,.watch-order-item,.episode-card,.review-card{background:#11191b!important;border:1px solid rgba(198,164,123,.22)!important;border-radius:13px!important;color:#e8ddd0!important}
+.season-card{overflow:hidden}.season-card-copy{padding:12px!important}.season-card-kind{color:#d2ad83!important}
+.watch-order-panel{padding:18px!important;margin-top:22px!important}.watch-order-list{display:grid;gap:9px;margin:14px 0}
+.watch-order-item{display:flex;align-items:center;gap:12px;padding:12px!important}
+.episode-heading{margin:10px 0 18px}.episodes{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:12px}
+.episode-card{overflow:hidden;padding:0!important}.episode-card img,.episode-art{width:100%;aspect-ratio:16/9;object-fit:cover}
+.episode-card-title,.episode-card-meta{display:block;padding:0 11px 8px;color:#eee8df!important}
+.episode-card-meta{color:#aaa197!important;font-size:.82rem}
+.episode.active,.episode-card.active{border-color:#bd8e67!important;box-shadow:0 0 0 1px #bd8e6744!important}
+.player{background:#050809!important;border:1px solid #806449!important;border-radius:15px!important;overflow:hidden;margin-top:18px}
+.community-box{padding:clamp(17px,3vw,25px)!important}.review-form{display:grid;gap:13px;margin:18px 0}
+.review-form button[type=submit]{justify-self:start;background:linear-gradient(120deg,#812b32,#b04443)!important;color:#fff!important;border:1px solid #bd7770!important;border-radius:11px!important;padding:11px 20px!important}
+.review-form input[type=checkbox]{accent-color:#a83b40}
+.review-list{display:grid;gap:12px}.review-card{padding:15px!important}
+.crumb{color:#aa9e90!important}.crumb a{color:#d2ad83!important}
+#app .hero{border-radius:18px!important;overflow:hidden}
+#app .character-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}
+#app .character{border-radius:13px!important;overflow:hidden}
+#app .guide-card,#app .sidebox,#app .rating-panel{border-radius:15px!important;padding:16px!important}
+#app .notice{background:#1d2020!important;border:1px solid #70583f!important;border-radius:12px!important;color:#d6c7b4!important;padding:14px!important}
+#app .tabs{display:flex;gap:8px;flex-wrap:wrap;border-radius:13px;padding:8px}
+#app .tab{border-radius:10px!important;padding:10px 15px!important}
+#app .panel{border-radius:15px!important;padding:18px!important}
+.episode-picker,.player-shell{background:linear-gradient(145deg,#182124,#0d1315 82%)!important;border:1px solid rgba(198,164,123,.24)!important;border-radius:17px!important;padding:clamp(14px,2.5vw,22px)!important}
+.episode-picker-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.episode-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:9px;margin-top:14px}
+.episode-list button{background:#182225!important;border:1px solid #70583f!important;border-radius:10px!important;color:#e8d8c3!important;padding:10px!important}
+.episode-list button.active{background:#842e35!important;border-color:#c07a70!important;color:#fff!important}
+.player-frame{background:#030607!important;border-radius:12px!important;overflow:hidden}
+.below{color:#b8aa99!important}.notice,.error{border-radius:12px!important;padding:14px!important;margin-top:16px!important}
+.error{background:#3b1b20!important;border:1px solid #9b4b4c!important;color:#ffe1dc!important}
+.wrap>nav:not(.detail-tabs){background:rgba(10,15,17,.94)!important;border:1px solid rgba(198,164,123,.2)!important;border-radius:13px!important}
+.wrap>nav a{color:#c9bba9!important}.wrap>nav a.active,.wrap>nav a[aria-current=page]{color:#f2d5ae!important}
+@media(max-width:900px){.news-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.detail-tabs{grid-template-columns:1fr}.neo-admin-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.news-grid{grid-template-columns:1fr}.cms-form{grid-template-columns:1fr}.cms-wide{grid-column:auto}.neo-admin-grid{grid-template-columns:1fr}.member-works{grid-template-columns:repeat(2,minmax(0,1fr))}.member-section-head{align-items:flex-start;flex-direction:column}.detail-tab{padding:12px!important}.loanime-progress-heading{display:grid;gap:10px}}
