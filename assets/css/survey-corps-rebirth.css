@@ -153,3 +153,71 @@ body.neo-app main td{border-color:rgba(198,164,123,.1)!important}
 body.neo-app main .empty,body.neo-app main .empty-state{border-style:dashed!important;border-color:rgba(198,164,123,.27)!important;background:linear-gradient(135deg,rgba(24,33,34,.82),rgba(11,16,18,.9))!important}
 body.neo-app main :focus-visible{outline:2px solid #d0aa7e!important;outline-offset:3px}
 @media(max-width:620px){body.neo-app .neo-topbar:after{display:none}body.neo-app main .section-head:after{width:30px}}
+
+
+/* v205 — structural stacking repair + unified Survey Corps finish */
+body.neo-app>.neo-sidebar{
+ position:fixed!important;inset:0 auto 0 0!important;z-index:1500!important;
+ width:258px!important;max-height:100dvh;overflow-y:auto;overscroll-behavior:contain;
+}
+body.neo-app>main{
+ position:relative!important;z-index:1!important;isolation:isolate;
+}
+body.neo-app>.neo-topbar{position:relative;z-index:40}
+body.neo-app .neo-account-wrap,body.neo-app .neo-account-menu{z-index:1550!important}
+body.neo-app>.neo-footer,body.neo-app>footer{position:relative;z-index:1}
+body.neo-app>.neo-sidebar.open{z-index:1600!important}
+body.neo-app>.neo-sidebar nav{position:relative;z-index:1}
+body.neo-app>.neo-sidebar .neo-brand,body.neo-app>.neo-sidebar .neo-side-bottom{position:relative;z-index:1}
+body.neo-app main{min-width:0;overflow:visible}
+body.neo-app main .section,body.neo-app main>section{min-width:0}
+body.neo-app main .rail{overscroll-behavior-x:contain;scrollbar-width:thin}
+body.neo-app main .rail>*{scroll-snap-align:start}
+body.neo-app main .card,body.neo-app main .article-card,body.neo-app main .character,body.neo-app main .story{min-width:0}
+body.neo-app main .section-head{gap:16px;align-items:end}
+body.neo-app main .section-head h2{letter-spacing:-.35px}
+body.neo-app main .section-head .more{white-space:nowrap}
+body.neo-app main .neo-page-hero,body.neo-app main .sc-command-hero,body.neo-app main .sc-briefing-head{box-shadow:0 18px 48px rgba(0,0,0,.28)}
+body.neo-app main .neo-content-grid{align-items:stretch}
+body.neo-app main .neo-content-grid>*{min-width:0}
+body.neo-app main .card img,body.neo-app main .poster img,body.neo-app main .work-poster img{max-width:100%}
+body.neo-app main .player,body.neo-app main .video-player,body.neo-app main .watch-player{overflow:hidden;border-radius:15px}
+body.neo-app main .episode-list,body.neo-app main .episodes-grid,body.neo-app main .chapter-list{gap:10px}
+body.neo-app main .episode,body.neo-app main .episode-card,body.neo-app main .chapter-card{border-radius:9px 13px 9px 13px}
+body.neo-app main .account-layout,body.neo-app main .account-profile-layout{min-width:0}
+body.neo-app main .account-layout>*{min-width:0}
+body.neo-app main .account-profile-cover,body.neo-app main .profile-cover{background-color:#172022}
+body.neo-app main .table-wrap{max-width:100%;overflow-x:auto}
+body.neo-app main input,body.neo-app main textarea,body.neo-app main select{max-width:100%}
+body.neo-app main button,body.neo-app main .btn{touch-action:manipulation}
+body.neo-app main a:focus-visible,body.neo-app main button:focus-visible{outline-color:#dfbd94!important}
+body.neo-app .neo-sidebar nav a{min-height:46px}
+body.neo-app .neo-sidebar nav a.active{position:relative}
+body.neo-app .neo-sidebar nav a.active:after{content:"";position:absolute;inset-block:9px;inset-inline-start:0;width:2px;background:#c99f76;box-shadow:0 0 12px #c99f76}
+@media(min-width:761px){
+ body.neo-app>.neo-sidebar{transform:none!important}
+ body.neo-app>main{width:min(1500px,calc(100% - 300px))!important;margin:0 28px 0 auto!important}
+}
+@media(max-width:1050px) and (min-width:761px){
+ body.neo-app>.neo-sidebar{width:232px!important}
+ body.neo-app>main{width:calc(100% - 260px)!important;margin:0 16px 0 auto!important;padding-inline:14px!important}
+}
+@media(max-width:760px){
+ body.neo-app>.neo-sidebar{width:min(292px,86vw)!important;transform:translateX(-110%)!important;z-index:1600!important;box-shadow:22px 0 70px #000b!important}
+ body.neo-app>.neo-sidebar.open{transform:translateX(0)!important}
+ body.neo-app>main{width:calc(100% - 28px)!important;margin:0 14px!important;padding:0 0 38px!important}
+ body.neo-app>.neo-topbar{z-index:45}
+ body.neo-app main .section-head{align-items:flex-start}
+ body.neo-app main .section-head .more{font-size:10px}
+ body.neo-app main .neo-content-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
+ body.neo-app main .table-wrap{margin-inline:-2px}
+}
+@media(max-width:420px){
+ body.neo-app>.neo-sidebar{width:min(280px,88vw)!important}
+ body.neo-app main .neo-content-grid{gap:9px!important}
+ body.neo-app main .section-title h2{font-size:17px!important}
+ body.neo-app main .section-title p{font-size:10px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ body.neo-app>.neo-sidebar,body.neo-app main *{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important}
+}
