@@ -33,10 +33,10 @@ if(normalizedPath!=='index'){
   account:'/assets/img/aot-covers/03-account.webp',
   watchlist:'/assets/img/aot-covers/04-library.webp',
   journey:'/assets/img/aot-covers/05-journey.webp',
-  progress:'/assets/img/aot-covers/06-progress.webp'
+  progress:'/assets/img/aot-covers/05-journey.webp'
  };
  const heroHeading=(pageHero?.querySelector('h1')?.textContent||'').trim();
- const selectedArtwork=/رحلتي/.test(heroHeading)?aotArt.journey:(/تقدم|التقدم/.test(heroHeading)?aotArt.progress:(aotArt[normalizedPath]||aotArt.category));
+ const selectedArtwork=/رحلت[يك]/.test(heroHeading)?aotArt.journey:(/تقدم|التقدم/.test(heroHeading)?aotArt.progress:(aotArt[normalizedPath]||aotArt.category));
  if(pageHero){
   pageHero.classList.add('sc-cinematic-page-hero');
   const artwork=selectedArtwork;
