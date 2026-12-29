@@ -121,3 +121,35 @@ body.neo-app .section-head .more{font-weight:700;letter-spacing:.2px}
  .sc-command-hero .sc-command-stamp b,.sc-briefing-stamp b{font-size:9px!important}
  .sc-command-hero .sc-command-stamp span,.sc-briefing-stamp span{font-size:5px!important}
 }
+
+/* Site-wide campaign polish: work dossiers, reading rooms, account, archive and player */
+body.neo-app main>section,body.neo-app main>.section,body.neo-app main>.panel{position:relative}
+body.neo-app main .hero,.neo-page-hero,.sc-command-hero{isolation:isolate}
+body.neo-app main .hero:before{pointer-events:none}
+body.neo-app .neo-topbar:after{content:"FIELD OPERATIONS";font:700 7px Outfit,sans-serif;letter-spacing:1.7px;color:rgba(207,177,139,.48);margin-inline-start:auto}
+body.neo-app .neo-crumb{font:600 10px Outfit,'IBM Plex Sans Arabic';letter-spacing:.4px}
+body.neo-app .neo-account-avatar{border:1px solid rgba(212,176,132,.5)!important;box-shadow:0 0 0 3px rgba(212,176,132,.08)}
+body.neo-app main .section-head{position:relative}
+body.neo-app main .section-head:after{content:"";position:absolute;right:0;bottom:-9px;width:48px;height:1px;background:#a33b3d}
+body.neo-app main .card,body.neo-app main .article-card,body.neo-app main .character,body.neo-app main .story{position:relative;isolation:isolate;overflow:hidden}
+body.neo-app main .card:before,body.neo-app main .article-card:before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;border:1px solid rgba(211,174,130,.08);opacity:0;transition:opacity .25s}
+body.neo-app main .card:hover:before,body.neo-app main .article-card:hover:before{opacity:1}
+body.neo-app main .card .copy,body.neo-app main .article-card>*{position:relative;z-index:1}
+body.neo-app main .card .poster:after{mix-blend-mode:screen}
+body.neo-app main .primary,body.neo-app main button.primary,body.neo-app main .btn-primary{clip-path:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,9px 100%,0 calc(100% - 9px))}
+body.neo-app main .secondary,body.neo-app main .btn-secondary{border-radius:2px!important}
+body.neo-app main .tabs,body.neo-app main .tab-list{border-bottom:1px solid rgba(198,164,123,.2)}
+body.neo-app main .tab.active,body.neo-app main button[aria-selected="true"]{border-color:#c39d75!important;color:#f1d8b7!important;box-shadow:inset 0 -2px #9d393b}
+body.neo-app main .poster,body.neo-app main .work-poster,body.neo-app main .detail-poster{box-shadow:0 15px 38px #0005}
+body.neo-app main .player,body.neo-app main .video-player,body.neo-app main .watch-player{border:1px solid rgba(198,164,123,.3)!important;box-shadow:0 18px 48px #0007!important;background:#050809!important}
+body.neo-app main .episode,body.neo-app main .episode-card,body.neo-app main .chapter-card{border:1px solid rgba(198,164,123,.16)!important;background:linear-gradient(140deg,#1a2223,#0e1416)!important}
+body.neo-app main .episode:hover,body.neo-app main .episode-card:hover,body.neo-app main .chapter-card:hover{border-color:rgba(210,170,126,.55)!important;background:rgba(144,49,51,.14)!important}
+body.neo-app main .profile-cover,body.neo-app main .account-cover{border-bottom:1px solid rgba(198,164,123,.3)}
+body.neo-app main .stat,body.neo-app main .stat-card,body.neo-app main .metric-card{border:1px solid rgba(198,164,123,.18)!important;background:linear-gradient(145deg,rgba(30,40,40,.9),rgba(12,17,18,.95))!important}
+body.neo-app main .stat strong,body.neo-app main .stat-card strong,body.neo-app main .metric-card strong{color:#e7c69e}
+body.neo-app main .table-wrap,body.neo-app main table{border-color:rgba(198,164,123,.2)!important}
+body.neo-app main th{color:#d9bb95!important;background:rgba(147,51,52,.12)!important}
+body.neo-app main td{border-color:rgba(198,164,123,.1)!important}
+body.neo-app main .empty,body.neo-app main .empty-state{border-style:dashed!important;border-color:rgba(198,164,123,.27)!important;background:linear-gradient(135deg,rgba(24,33,34,.82),rgba(11,16,18,.9))!important}
+body.neo-app main :focus-visible{outline:2px solid #d0aa7e!important;outline-offset:3px}
+@media(max-width:620px){body.neo-app .neo-topbar:after{display:none}body.neo-app main .section-head:after{width:30px}}
