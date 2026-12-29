@@ -310,3 +310,58 @@ body.neo-app .neo-sidebar nav a.active:after{content:"";position:absolute;inset-
 @media (prefers-reduced-motion:reduce){
   html body.neo-app > .neo-sidebar{transition:none!important}
 }
+
+
+/* v209 — keep the sidebar beside the page on iPad and desktop.
+   Only narrow phones use the off-canvas drawer. */
+@media (min-width:760px){
+  html body.neo-app > .neo-sidebar{
+    position:fixed!important;
+    inset:0 auto 0 0!important;
+    width:258px!important;
+    max-height:100dvh!important;
+    overflow-y:auto!important;
+    transform:none!important;
+    z-index:1600!important;
+  }
+  html body.neo-app > main,
+  html body.neo-app > main.wrap{
+    display:block!important;
+    box-sizing:border-box!important;
+    width:calc(100% - 310px)!important;
+    max-width:none!important;
+    min-width:0!important;
+    margin:0 24px 0 286px!important;
+    padding:26px 0 50px!important;
+  }
+  html body.neo-app .neo-menu{display:none!important}
+}
+@media (min-width:760px) and (max-width:1100px){
+  html body.neo-app > .neo-sidebar{width:220px!important}
+  html body.neo-app > main,
+  html body.neo-app > main.wrap{
+    width:calc(100% - 252px)!important;
+    margin:0 16px 0 236px!important;
+    padding:18px 0 42px!important;
+  }
+}
+@media (max-width:759px){
+  html body.neo-app > .neo-sidebar{
+    position:fixed!important;
+    inset:0 auto 0 0!important;
+    width:min(292px,86vw)!important;
+    max-height:100dvh!important;
+    overflow-y:auto!important;
+    transform:translateX(-110%)!important;
+    z-index:2000!important;
+    transition:transform .28s ease!important;
+  }
+  html body.neo-app > .neo-sidebar.open{transform:translateX(0)!important}
+  html body.neo-app > main,
+  html body.neo-app > main.wrap{
+    width:calc(100% - 28px)!important;
+    margin:0 14px!important;
+    padding:15px 0 38px!important;
+  }
+  html body.neo-app .neo-menu{display:inline-flex!important;position:relative!important;z-index:2001!important}
+}
