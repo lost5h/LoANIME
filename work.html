@@ -180,6 +180,7 @@ $('#communityReviewList').addEventListener('click',async event=>{
 reviewForm.addEventListener('submit',async event=>{
  event.preventDefault();const button=reviewForm.querySelector('button[type="submit"]');button.disabled=true;button.textContent='جارٍ إرسال المراجعة...';reviewMessage.textContent='';
  try{
+  if(!(await window.LOANIME_CLOUD.requestSignIn('سجّل الدخول لنشر مراجعتك عن هذا العمل.')))return;
   await window.LOANIME_CLOUD.submitReview(item.id,Number($('#communityRating').value),$('#communityReviewText').value,$('#communitySpoiler').checked);
   reviewMessage.textContent='تم نشر مراجعتك مباشرة بنجاح.';reviewForm.reset();await renderCommunityReviews();
  }catch(error){reviewMessage.textContent=error.message||'تعذر إرسال المراجعة.'}
