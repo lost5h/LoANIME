@@ -23,35 +23,25 @@ const applyProfile=profile=>{if(!profile)return;const name=profile.display_name|
 const loadProfile=async()=>{try{if(!window.LOANIME_SUPABASE_CONFIG)await new Promise(resolve=>{const script=document.createElement('script');script.src='/assets/js/supabase-config.js';script.onload=resolve;script.onerror=resolve;document.head.append(script)});if(!window.LOANIME_CLOUD)await import('./cloud-library.js');const cloud=window.LOANIME_CLOUD;await cloud.ready;const profile=await cloud.getProfile();if(profile)applyProfile(profile);else{const signed=await cloud.isSignedIn();if(!signed){top.querySelector('.neo-account-name').textContent='مرحباً بك';top.querySelector('.neo-account-email').textContent='سجّل الدخول إلى حسابك'}}}catch(error){console.debug('Account menu profile is unavailable:',error)}};
 loadProfile();
 document.querySelectorAll('main .hero,main .intro').forEach(el=>el.classList.add('neo-page-hero'));
-/* Apply artwork to the EXISTING page hero; do not add a second title/header. */
+/* Fixed Attack on Titan artwork per destination. Never borrow images from page content. */
 if(normalizedPath!=='index'){
  const mainContent=document.querySelector('main');
  const pageHero=mainContent?.querySelector('.library-hero,.release-hero,.intro,.hero,.progress-hero,.news-hero,.page-hero');
+ const aotArt={
+  category:'https://a.storyblok.com/f/178900/1600/889/78dc033406/640de81b1199db6b707c2b77158e44491607277334_main.png/m/filters:quality(95)format(webp)',
+  'anime-news':'https://static.animecorner.me/2022/11/aot-pt-3.png',
+  watchlist:'https://aot-portal.com/wp/wp-content/uploads/2024/11/animation_movie_kakusei_img-scaled-1600x2231.webp',
+  progress:'https://images.justwatch.com/backdrop/269928140/s1440/Staffel-1',
+  calendar:'https://shingeki.tv/10th/img/keyvisual/visual_season1_01.webp',
+  account:'https://animekabegami.com/image_wallpaper/1454512243.jpg'
+ };
  if(pageHero){
   pageHero.classList.add('sc-cinematic-page-hero');
-  const applyArtwork=()=>{
-   const image=[...mainContent.querySelectorAll('img')].find(img=>{
-    const src=img.currentSrc||img.src||'';
-    return src&&!/logo|avatar|emblem|icon|placeholder/i.test(src)&&!img.closest('.neo-sidebar');
-   });
-   if(image){pageHero.style.setProperty('--sc-opening-image','url("'+(image.currentSrc||image.src).replace(/["\\]/g,'')+'")');pageHero.classList.add('sc-has-opening-image');return true;}
-   return false;
-  };
-  if(!applyArtwork()){
-   const observer=new MutationObserver(()=>{if(applyArtwork())observer.disconnect();});
-   observer.observe(mainContent,{childList:true,subtree:true,attributes:true,attributeFilter:['src']});
-   setTimeout(()=>observer.disconnect(),15000);
-  }
-  if(!pageHero.classList.contains('sc-has-opening-image')){
-   fetch('/api/kitsu?mode=collection&type=anime&sort=trending&limit=8').then(r=>r.ok?r.json():null).then(payload=>{
-    if(pageHero.classList.contains('sc-has-opening-image'))return;
-    const item=(payload?.data||[]).find(x=>x.bannerImage||x.coverImage?.extraLarge||x.coverImage?.large);
-    const artwork=item?.bannerImage||item?.coverImage?.extraLarge||item?.coverImage?.large;
-    if(artwork){pageHero.style.setProperty('--sc-opening-image','url(\\"'+String(artwork).replace(/[\\"\\\\]/g,'')+'\\")');pageHero.classList.add('sc-has-opening-image');}
-   }).catch(()=>{});
-  }
+  const artwork=aotArt[normalizedPath]||aotArt.category;
+  pageHero.style.setProperty('--sc-opening-image','url("'+artwork+'")');
+  pageHero.classList.add('sc-has-opening-image');
   if(!pageHero.querySelector('.sc-opening-index')){
-   const index=document.createElement('span');index.className='sc-opening-index';index.textContent='LOANIME • FIELD OPERATIONS';pageHero.append(index);
+   const index=document.createElement('span');index.className='sc-opening-index';index.textContent='ATTACK ON TITAN • SURVEY CORPS';pageHero.append(index);
   }
  }
 }
