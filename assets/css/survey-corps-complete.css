@@ -93,7 +93,7 @@ body.neo-app.cinema-watch-page main .player-shell{padding:clamp(10px,1.6vw,20px)
 body.neo-app.cinema-watch-page main .player-frame{border:1px solid rgba(200,167,126,.38)!important;border-radius:4px 13px 4px 13px!important;overflow:hidden}
 body.neo-app.cinema-watch-page main .episode-list{gap:9px!important}
 /* Library, collections and progress */
-body.neo-app.watchlist-page,body.neo-app.collections-page main :where(.library-hero,.collections-hero){padding:clamp(18px,3vw,36px)!important}
+body.neo-app.watchlist-page main :where(.library-hero,.collections-hero),body.neo-app.collections-page main :where(.library-hero,.collections-hero){padding:clamp(18px,3vw,36px)!important}
 body.neo-app.progress-page main .progress-stat-grid{gap:12px!important}
 body.neo-app.progress-page main .progress-panel{min-width:0;overflow:hidden}
 body.neo-app.calendar-page main .release-calendar{border:1px solid var(--sc-edge)!important;border-radius:5px 16px 5px 16px!important;overflow:hidden}
