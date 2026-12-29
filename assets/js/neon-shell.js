@@ -28,6 +28,7 @@ document.querySelectorAll('main .section-head').forEach(el=>el.classList.add('ne
 const footer=document.querySelector('footer');if(footer)footer.classList.add('neo-footer');
 const journeyStyle=document.createElement('link');journeyStyle.rel='stylesheet';journeyStyle.href='/assets/css/journey-hub.css?v=5';document.head.append(journeyStyle);
 const fitStyle=document.createElement('link');fitStyle.rel='stylesheet';fitStyle.href='/assets/css/survey-corps-fit.css?v=1';document.head.append(fitStyle);
+const viewportStyle=document.createElement('link');viewportStyle.rel='stylesheet';viewportStyle.href='/assets/css/survey-corps-viewport.css?v=1';document.head.append(viewportStyle);
 const journeyScript=document.createElement('script');journeyScript.src='/assets/js/journey-hub.js?v=5';journeyScript.defer=true;document.body.append(journeyScript);
 
 const authGate=document.createElement('script');authGate.src='/assets/js/auth-gate.js?v=2';authGate.defer=true;document.body.append(authGate);
