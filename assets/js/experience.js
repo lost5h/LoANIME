@@ -20,10 +20,20 @@ function makeSearch(){
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.contains('open'))close();if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)&&!e.ctrlKey&&!e.metaKey){e.preventDefault();open()}});
  const render=(items)=>{results.innerHTML=items.length?items.slice(0,18).map(x=>'<a class="neo-search-result" href="'+esc(x.href)+'"><img loading="lazy" src="'+esc(x.image||'assets/images/placeholder.webp')+'" alt=""><span><b>'+esc(x.title)+'</b><small>'+esc(x.subtitle||'')+'</small></span><i>'+esc(x.label||'عمل')+'</i></a>').join(''):'<div class="neo-search-empty">لم نعثر على نتائج مطابقة. جرّب كتابة الاسم باللغة الأخرى.</div>'};
  async function fetchAnimeSearch(q,signal){
-  const query='query ($search:String){Page(page:1,perPage:18){media(type:ANIME,isAdult:false,search:$search,sort:SEARCH_MATCH){id title{english romaji native} coverImage{extraLarge large} seasonYear format episodes}}}';
-  const parse=payload=>{const media=payload?.data?.Page?.media||payload?.Page?.media;if(!Array.isArray(media))throw Error('AniList returned no media list');return media.map(x=>({title:x.title?.english||x.title?.romaji||x.title?.native||'أنمي',subtitle:'أنمي · '+(x.seasonYear||'')+' · AniList',image:x.coverImage?.extraLarge||x.coverImage?.large,titleAlt:x.title?.romaji||x.title?.native,href:'anime.html?anilist='+encodeURIComponent(x.id),label:'أنمي'}));};
-  try{const r=await fetch('/api/anime-catalog',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({page:1,sort:'popular',search:q}),signal});if(!r.ok)throw Error('Anime catalog HTTP '+r.status);const results=parse(await r.json());if(results.length)return results;throw Error('Empty anime catalog response')}
-  catch(error){if(signal.aborted)throw error;const r=await fetch('https://graphql.anilist.co',{method:'POST',headers:{'content-type':'application/json','accept':'application/json'},body:JSON.stringify({query,variables:{search:q}}),signal});if(!r.ok)throw Error('AniList HTTP '+r.status);const payload=await r.json();if(payload.errors?.length)throw Error(payload.errors[0].message||'AniList search failed');return parse(payload)}
+  const url=new URL('/api/kitsu',location.origin);
+  url.searchParams.set('mode','collection');url.searchParams.set('type','anime');
+  url.searchParams.set('query',q);url.searchParams.set('sort','popular');url.searchParams.set('limit','20');
+  const response=await fetch(url,{signal});
+  const payload=await response.json().catch(()=>({}));
+  if(!response.ok)throw Error(payload.message||payload.error||('Kitsu HTTP '+response.status));
+  return (payload.data||[]).map(x=>({
+   title:x.title?.english||x.title?.romaji||x.title?.native||'أنمي',
+   titleAlt:x.title?.romaji||x.title?.native||'',
+   subtitle:'أنمي · '+(x.seasonYear||'')+' · Kitsu',
+   image:x.coverImage?.extraLarge||x.coverImage?.large||'',
+   href:'anime.html?kitsu='+encodeURIComponent(x.id),
+   label:'أنمي'
+  }));
  }
  async function search(q,id){
   if(controller)controller.abort();controller=new AbortController();const signal=controller.signal;
@@ -41,6 +51,6 @@ function makeSearch(){
  input.addEventListener('input',()=>{clearTimeout(timer);const q=input.value.trim();requestId++;const id=requestId;if(controller)controller.abort();if(q.length<2){results.innerHTML='<div class="neo-search-empty">اكتب حرفين على الأقل لبدء البحث.</div>';return}results.innerHTML='<div class="neo-search-loading">جارٍ البحث في مكتبة LOANIME وAniList وTMDB…</div>';timer=setTimeout(()=>search(q,id).catch(e=>{if(e.name!=='AbortError'&&id===requestId)results.innerHTML='<div class="neo-search-empty">تعذر إكمال البحث حالياً. حاول مرة أخرى.</div>'}),420)});
 }
 function renderRecent(){const main=$('main');if(!main||!location.pathname.endsWith('index.html')&&location.pathname!=='/')return;if($('#neoRecentSection'))return;const works=window.LOANIME_WORKS||[];if(!works.length)return;const ids=read('loanime-recent-works');const recent=ids.map(id=>works.find(w=>w.id===id)).filter(Boolean);const chosen=recent.length?recent:works.slice(0,6);const section=document.createElement('section');section.id='neoRecentSection';section.className='neo-recent-section';section.innerHTML='<div class="neo-recent-heading"><div><span>YOUR NEXT ADVENTURE</span><h2>'+(recent.length?'أكمل من حيث وصلت':'ابدأ رحلتك مع LOANIME')+'</h2><p>'+(recent.length?'آخر الأعمال التي فتحتها، جاهزة للعودة إليها.':'مجموعة مختارة لتبدأ استكشاف مكتبة الأعمال.')+'</p></div><a href="category.html">استكشف المكتبة ←</a></div><div class="neo-recent-track">'+chosen.map(w=>'<a class="neo-recent-card" href="'+workUrl(w)+'"><img loading="lazy" src="'+esc(w.image)+'" alt="'+esc(w.titleAr)+'"><span><b>'+esc(w.titleAr)+'</b><small>'+esc(w.typeLabel)+' · '+esc(w.year)+'</small></span><i>←</i></a>').join('')+'</div>';const hero=$('main .hero');if(hero)hero.insertAdjacentElement('afterend',section);else main.prepend(section)}
-async function init(){restoreScroll();addBackToTop();rememberCurrent();await loadData();makeSearch();renderRecent()}
+async function init(){restoreScroll();addBackToTop();rememberCurrent();await loadData();const file=(location.pathname.split('/').pop()||'index.html').toLowerCase();if(file==='index.html'||file===''||file==='home.html')makeSearch();renderRecent()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
