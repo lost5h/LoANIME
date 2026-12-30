@@ -2,21 +2,22 @@
 const rawPath=location.pathname.split('/').filter(Boolean).pop()||'index.html';
 const normalizePath=value=>String(value||'').toLowerCase().replace('.html','').replace('.htm','');
 const path=normalizePath(rawPath);
-const links=[['index.html','⌂','الرئيسية'],['category.html','▦','استكشاف الأعمال'],['anime-news.html','▤','أخبار الأنمي'],['watchlist.html','♡','مكتبتي'],['progress.html','◷','رحلتي'],['calendar.html','▦','تقويم الإصدارات'],['account.html','◎','حسابي']];
+const links=[['index.html','⌂','الرئيسية','🧣','إيرين'],['category.html','▦','استكشاف الأعمال','📚','أرمين'],['anime-news.html','▤','أخبار الأنمي','🧪','هانجي'],['watchlist.html','♡','مكتبتي','🧣','ميكاسا'],['progress.html','◷','رحلتي','⚔️','ليفاي'],['calendar.html','▦','تقويم الإصدارات','🥔','ساشا'],['account.html','◎','حسابي','🪽','إروين']];
 const aliases={'home':'index','discover':'category','anime-news':'anime-news','news':'anime-news','library':'watchlist','my-library':'watchlist','mylist':'watchlist','my-progress':'progress','profile':'account','my-account':'account'};
 const normalizedPath=aliases[path]||path;
 const activeLink=links.find(([href])=>normalizePath(href)===normalizedPath)||null;
 const active=activeLink?activeLink[0]:'';
-const sidebar=document.createElement('aside');sidebar.className='neo-sidebar';sidebar.innerHTML='<a class="neo-brand" href="index.html"><span class="neo-mark">L</span><span>LOANIME<small>فيلق الاستطلاع • أرشيف العوالم</small></span></a><div class="neo-nav-label">قيادة الاستكشاف</div><nav>'+links.map(([href,icon,label],index)=>'<a class="'+(active===href?'active ':'')+'neo-nav-link neo-nav-art-'+(index+1)+'" href="'+href+'"'+(active===href?' aria-current="page"':'')+'><span class="neo-nav-art" aria-hidden="true"></span><span>'+label+'</span></a>').join('')+'</nav><div class="neo-side-seal"><img src="/assets/img/loanime-survey-emblem.svg" alt=""><span>BEYOND THE WALLS</span><small>استكشف عالماً جديداً</small></div><div class="neo-side-bottom"><span class="neo-live"></span> استكشف ما وراء الجدران <small>© LOANIME 2026</small></div>';
+const sidebar=document.createElement('aside');sidebar.className='neo-sidebar';sidebar.innerHTML='<a class="neo-brand" href="index.html"><span class="neo-mark">L</span><span>LOANIME<small>فيلق الاستطلاع • أرشيف العوالم</small></span></a><div class="neo-nav-label">قيادة الاستكشاف</div><nav>'+links.map(([href,icon,label,mascot,character],index)=>'<a class="'+(active===href?'active ':'')+'neo-nav-link neo-nav-art-'+(index+1)+'" data-mascot="'+mascot+'" data-character="'+character+'" href="'+href+'"'+(active===href?' aria-current="page"':'')+'><span class="neo-nav-art" aria-hidden="true"></span><span>'+label+'</span></a>').join('')+'</nav><div class="neo-side-seal"><img src="/assets/img/loanime-survey-emblem.svg" alt=""><span>BEYOND THE WALLS</span><small>استكشف عالماً جديداً</small></div><div class="neo-side-bottom"><span class="neo-live"></span> استكشف ما وراء الجدران <small>© LOANIME 2026</small></div>';
 const main=document.querySelector('main');if(!main)return;
 
 document.body.classList.add('neo-app');
 document.body.classList.add(normalizedPath+'-page');
 const aotTheme=document.createElement('link');aotTheme.rel='stylesheet';aotTheme.href='/assets/css/aot-total-redesign.css?v=1';document.head.append(aotTheme);
 const unifiedTheme=document.createElement('link');unifiedTheme.rel='stylesheet';unifiedTheme.href='/assets/css/survey-corps-unified.css?v=3';document.head.append(unifiedTheme);
+const mascotTheme=document.createElement('link');mascotTheme.rel='stylesheet';mascotTheme.href='/assets/css/sidebar-mascots.css?v=1';document.head.append(mascotTheme);
 document.body.prepend(sidebar);
 const mobileNav=document.createElement('nav');mobileNav.className='neo-mobile-nav';mobileNav.setAttribute('aria-label','التنقل الرئيسي');
-mobileNav.innerHTML=links.map(([href,icon,label])=>'<a href="'+href+'" class="'+(active===href?'active':'')+'" '+(active===href?'aria-current="page"':'')+'><span aria-hidden="true">'+icon+'</span><small>'+label+'</small></a>').join('');
+mobileNav.innerHTML=links.map(([href,icon,label,mascot,character])=>'<a href="'+href+'" class="'+(active===href?'active':'')+'" data-mascot="'+mascot+'" data-character="'+character+'" '+(active===href?'aria-current="page"':'')+'><span aria-hidden="true">'+icon+'</span><small>'+label+'</small></a>').join('');
 document.body.append(mobileNav);
 
 
