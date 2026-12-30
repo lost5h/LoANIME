@@ -41,32 +41,26 @@ export async function onRequestGet({request}){
    const include='mappings,categories,mediaRelationships.source,mediaRelationships.destination';
    const rootPayload=await upstream('/'+type+'/'+encodeURIComponent(id)+'?include='+include);
    if(!rootPayload.data)return json({error:'Kitsu title not found'},404);
-   const rootResource=rootPayload.data, nodes=new Map([[String(id),rootResource]]), includedMap=new Map();
-   const absorb=(payload)=>{
-    for(const item of payload.included||[])includedMap.set(item.type+':'+String(item.id),item);
-    for(const item of payload.data?[payload.data]:[]){
-     if(item.type==='anime')nodes.set(String(item.id),item);
+   const rootResource=rootPayload.data;
+   // Only use direct, explicitly meaningful franchise relations from the requested title.
+   // Do not recursively walk every connected title: that was pulling in unrelated spin-offs
+   // and other works several relationship steps away.
+   const allowedRoles=new Set(['prequel','sequel','parent','side story','alternative version','alternative setting','summary','full story']);
+   const directRefs=new Map();
+   for(const rel of rootPayload.included||[]){
+    if(rel.type!=='mediaRelationships')continue;
+    const role=String(rel.attributes?.role||'').trim().toLowerCase().replace(/[_-]+/g,' ');
+    if(!allowedRoles.has(role))continue;
+    for(const side of ['source','destination']){
+     const ref=rel.relationships?.[side]?.data;
+     if(ref?.type==='anime'&&ref.id&&String(ref.id)!==String(id))directRefs.set(String(ref.id),role);
     }
-    for(const rel of payload.included||[]){
-     if(rel.type!=='mediaRelationships')continue;
-     for(const side of ['source','destination']){
-      const ref=rel.relationships?.[side]?.data;
-      if(ref?.type==='anime'&&ref.id&&!nodes.has(String(ref.id)))queue.add(String(ref.id));
-     }
-    }
-   };
-   const queue=new Set();
-   absorb(rootPayload);
-   let rounds=0;
-   while(queue.size&&nodes.size<30&&rounds<6){
-    const batch=[...queue].slice(0,Math.min(10,30-nodes.size));batch.forEach(x=>queue.delete(x));rounds++;
-    const responses=await Promise.all(batch.map(async relatedId=>{
-     try{return await upstream('/anime/'+encodeURIComponent(relatedId)+'?include='+include)}catch{return null}
-    }));
-    for(const payload of responses)if(payload?.data)absorb(payload);
    }
-   const allIncluded=[...includedMap.values()];
-   const relations=[...nodes.values()].filter(item=>String(item.id)!==String(id)).map(item=>normalize(item,allIncluded));
+   const relatedPayloads=await Promise.all([...directRefs.keys()].slice(0,24).map(async relatedId=>{
+    try{return{relatedId,payload:await upstream('/anime/'+encodeURIComponent(relatedId)+'?include=mappings,categories')}}catch{return null}
+   }));
+   const relations=relatedPayloads.filter(Boolean).filter(x=>x.payload?.data).map(({relatedId,payload})=>({...normalize(payload.data,payload.included||[]),relationType:directRefs.get(relatedId)}));
+   const allIncluded=rootPayload.included||[];
    const normalized=normalize(rootResource,allIncluded);
    if(mode==='relations')return json({data:relations});
    return json({data:normalized,mappings:allIncluded.filter(x=>x.type==='mappings').map(x=>x.attributes||{}),relations});
