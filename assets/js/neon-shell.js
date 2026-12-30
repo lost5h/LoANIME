@@ -9,17 +9,17 @@ const activeLink=links.find(([href])=>normalizePath(href)===normalizedPath)||nul
 const active=activeLink?activeLink[0]:'';
 const sidebar=document.createElement('aside');sidebar.className='neo-sidebar';sidebar.innerHTML='<a class="neo-brand" href="index.html"><span class="neo-mark">L</span><span>LOANIME<small>فيلق الاستطلاع • أرشيف العوالم</small></span></a><div class="neo-nav-label">قيادة الاستكشاف</div><nav>'+links.map(([href,icon,label],index)=>'<a class="'+(active===href?'active ':'')+'neo-nav-link neo-nav-art-'+(index+1)+'" href="'+href+'"'+(active===href?' aria-current="page"':'')+'><span class="neo-nav-art" aria-hidden="true"></span><span>'+label+'</span></a>').join('')+'</nav><div class="neo-side-seal"><img src="/assets/img/loanime-survey-emblem.svg" alt=""><span>BEYOND THE WALLS</span><small>استكشف عالماً جديداً</small></div><div class="neo-side-bottom"><span class="neo-live"></span> استكشف ما وراء الجدران <small>© LOANIME 2026</small></div>';
 const main=document.querySelector('main');if(!main)return;
-const top=document.createElement('div');top.className='neo-topbar';top.innerHTML='<button class="neo-menu" aria-label="فتح القائمة">☰</button><div class="neo-crumb">LOANIME <span>/</span> '+(document.querySelector('h1')?.textContent||'BEYOND THE SCREEN')+'</div><div class="neo-top-actions"></div>';
+
 document.body.classList.add('neo-app');
 document.body.classList.add(normalizedPath+'-page');
 const aotTheme=document.createElement('link');aotTheme.rel='stylesheet';aotTheme.href='/assets/css/aot-total-redesign.css?v=1';document.head.append(aotTheme);
 const unifiedTheme=document.createElement('link');unifiedTheme.rel='stylesheet';unifiedTheme.href='/assets/css/survey-corps-unified.css?v=3';document.head.append(unifiedTheme);
-document.body.prepend(sidebar);main.prepend(top);
+document.body.prepend(sidebar);
 const mobileNav=document.createElement('nav');mobileNav.className='neo-mobile-nav';mobileNav.setAttribute('aria-label','التنقل الرئيسي');
 mobileNav.innerHTML=links.map(([href,icon,label])=>'<a href="'+href+'" class="'+(active===href?'active':'')+'" '+(active===href?'aria-current="page"':'')+'><span aria-hidden="true">'+icon+'</span><small>'+label+'</small></a>').join('');
 document.body.append(mobileNav);
 
-const menu=top.querySelector('.neo-menu');menu.addEventListener('click',()=>sidebar.classList.toggle('open'));document.addEventListener('click',e=>{if(!sidebar.contains(e.target)&&!menu.contains(e.target))sidebar.classList.remove('open')});
+
 document.querySelectorAll('main .hero,main .intro').forEach(el=>el.classList.add('neo-page-hero'));
 /* Fixed Attack on Titan artwork per destination. Never borrow images from page content. */
 if(normalizedPath!=='index'){
