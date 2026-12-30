@@ -42,25 +42,46 @@ export async function onRequestGet({request}){
    const rootPayload=await upstream('/'+type+'/'+encodeURIComponent(id)+'?include='+include);
    if(!rootPayload.data)return json({error:'Kitsu title not found'},404);
    const rootResource=rootPayload.data;
-   // Only use direct, explicitly meaningful franchise relations from the requested title.
-   // Do not recursively walk every connected title: that was pulling in unrelated spin-offs
-   // and other works several relationship steps away.
-   const allowedRoles=new Set(['prequel','sequel','parent','side story','alternative version','alternative setting','summary','full story']);
-   const directRefs=new Map();
-   for(const rel of rootPayload.included||[]){
-    if(rel.type!=='mediaRelationships')continue;
-    const role=String(rel.attributes?.role||'').trim().toLowerCase().replace(/[_-]+/g,' ');
-    if(!allowedRoles.has(role))continue;
-    for(const side of ['source','destination']){
-     const ref=rel.relationships?.[side]?.data;
-     if(ref?.type==='anime'&&ref.id&&String(ref.id)!==String(id))directRefs.set(String(ref.id),role);
+   // Walk the complete franchise chain in both directions, but only through
+   // continuity-preserving Kitsu roles. This lets a later season discover earlier
+   // and subsequent seasons without importing unrelated character/alternative works.
+   const allowedRoles=new Set(['prequel','sequel','parent','side story']);
+   const nodes=new Map([[String(id),rootResource]]);
+   const includedMap=new Map();
+   const relationRoles=new Map();
+   const absorb=(payload)=>{
+    for(const item of payload?.included||[]){
+     includedMap.set(item.type+':'+String(item.id),item);
+     if(item.type!=='mediaRelationships')continue;
+     const role=String(item.attributes?.role||'').trim().toLowerCase().replace(/[_-]+/g,' ');
+     if(!allowedRoles.has(role))continue;
+     for(const side of ['source','destination']){
+      const ref=item.relationships?.[side]?.data;
+      if(ref?.type==='anime'&&ref.id&&String(ref.id)!==String(id)){
+       const key=String(ref.id);
+       if(!relationRoles.has(key))relationRoles.set(key,role);
+       if(!nodes.has(key))pending.add(key);
+      }
+     }
+    }
+   };
+   const pending=new Set();
+   absorb(rootPayload);
+   let rounds=0;
+   while(pending.size&&nodes.size<100&&rounds<12){
+    const batch=[...pending].slice(0,Math.min(10,100-nodes.size));
+    batch.forEach(key=>pending.delete(key));rounds++;
+    const responses=await Promise.all(batch.map(async relatedId=>{
+     try{return{relatedId,payload:await upstream('/anime/'+encodeURIComponent(relatedId)+'?include=mappings,categories,mediaRelationships.source,mediaRelationships.destination')}}catch{return null}
+    }));
+    for(const result of responses){
+     if(!result?.payload?.data)continue;
+     nodes.set(String(result.relatedId),result.payload.data);
+     absorb(result.payload);
     }
    }
-   const relatedPayloads=await Promise.all([...directRefs.keys()].slice(0,24).map(async relatedId=>{
-    try{return{relatedId,payload:await upstream('/anime/'+encodeURIComponent(relatedId)+'?include=mappings,categories')}}catch{return null}
-   }));
-   const relations=relatedPayloads.filter(Boolean).filter(x=>x.payload?.data).map(({relatedId,payload})=>({...normalize(payload.data,payload.included||[]),relationType:directRefs.get(relatedId)}));
-   const allIncluded=rootPayload.included||[];
+   const allIncluded=[...includedMap.values()];
+   const relations=[...nodes.entries()].filter(([key])=>key!==String(id)).map(([key,item])=>({...normalize(item,allIncluded),relationType:relationRoles.get(key)||''}));
    const normalized=normalize(rootResource,allIncluded);
    if(mode==='relations')return json({data:relations});
    return json({data:normalized,mappings:allIncluded.filter(x=>x.type==='mappings').map(x=>x.attributes||{}),relations});
