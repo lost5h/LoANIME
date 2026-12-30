@@ -3,7 +3,7 @@
 .neo-sidebar nav a.neo-nav-link.active{margin-top:18px}
 .neo-sidebar nav a.neo-nav-link .sc-nav-mascot{display:none;position:absolute;z-index:8;top:-49px;right:24px;width:48px;height:62px;pointer-events:none;filter:drop-shadow(0 3px 4px #0009)}
 .neo-sidebar nav a.neo-nav-link.active .sc-nav-mascot{display:block;animation:sc-chibi-peek .38s cubic-bezier(.2,.8,.2,1) both}
-.sc-nav-mascot svg{display:block;width:100%;height:100%;overflow:visible}
+.sc-nav-mascot img{display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom;overflow:visible}
 .neo-sidebar nav a.neo-nav-link.active{box-shadow:0 7px 22px #35bdf21c,inset 0 0 0 1px #6bdcff22}
 .neo-sidebar nav a.neo-nav-link.active>span:last-of-type{position:relative;z-index:2}
 .neo-mobile-nav a{position:relative;overflow:visible}
