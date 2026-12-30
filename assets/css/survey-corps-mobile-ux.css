@@ -1,0 +1,51 @@
+/* LOANIME — persistent navigation and phone-first layout */
+html,body{max-width:100%;overflow-x:clip!important}
+body.neo-app>.neo-sidebar{position:fixed!important;inset:0 auto 0 0!important;right:auto!important;left:0!important;transform:none!important;transition:none!important;z-index:1600!important;width:246px!important;max-width:none!important;height:100vh!important;height:100dvh!important;overflow-x:hidden!important;overflow-y:auto!important}
+body.neo-app>main{position:relative!important;min-width:0!important;width:calc(100% - 300px)!important;max-width:1500px!important;margin:0 24px 0 276px!important;padding-inline:0!important}
+body.neo-app .neo-menu{display:none!important}
+@media(min-width:701px) and (max-width:1180px){
+ body.neo-app>.neo-sidebar{width:214px!important;padding:20px 12px!important}
+ body.neo-app>main{width:calc(100% - 242px)!important;margin:0 14px 0 228px!important;padding:15px 0 42px!important}
+ body.neo-app>.neo-sidebar .neo-side-seal{margin:12px 8px!important}
+ body.neo-app>.neo-sidebar .neo-side-seal img{width:62px!important;height:62px!important}
+ body.neo-app .neo-topbar{margin-bottom:16px!important}
+ body.neo-app main .hero,body.neo-app main .intro{min-width:0!important}
+}
+@media(max-width:700px){
+ body.neo-app>.neo-sidebar{width:68px!important;min-width:68px!important;padding:12px 6px!important;align-items:stretch!important}
+ body.neo-app>.neo-sidebar .neo-brand{justify-content:center!important;gap:0!important;padding:8px 0 14px!important}
+ body.neo-app>.neo-sidebar .neo-brand>span:last-child,
+ body.neo-app>.neo-sidebar .neo-nav-label,
+ body.neo-app>.neo-sidebar .neo-side-seal,
+ body.neo-app>.neo-sidebar .neo-side-bottom{display:none!important}
+ body.neo-app>.neo-sidebar nav{display:grid!important;gap:8px!important;margin-top:12px!important}
+ body.neo-app>.neo-sidebar nav a{display:grid!important;place-items:center!important;gap:0!important;min-height:48px!important;height:48px!important;padding:4px!important;text-align:center!important}
+ body.neo-app>.neo-sidebar nav a>span:last-child{display:none!important}
+ body.neo-app>.neo-sidebar nav a .neo-nav-art{display:block!important;width:34px!important;height:34px!important;margin:0!important}
+ body.neo-app>main{width:calc(100% - 84px)!important;max-width:none!important;margin:0 8px 0 76px!important;padding:10px 0 36px!important}
+ body.neo-app .neo-menu{display:none!important}
+ body.neo-app .neo-topbar{min-height:44px!important;margin-bottom:12px!important;padding:5px 8px!important;gap:6px!important}
+ body.neo-app .neo-crumb{font-size:9px!important;min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+ body.neo-app .neo-account-trigger{min-height:34px!important;padding:3px 6px!important}
+ body.neo-app main .sc-cinematic-page-hero{min-height:190px!important;padding:18px 14px!important}
+ body.neo-app main .account-layout{grid-template-columns:minmax(0,1fr)!important}
+ body.neo-app main .account-content-grid,body.neo-app main .progress-dashboard-grid{grid-template-columns:minmax(0,1fr)!important}
+ body.neo-app main .detail-tabs{grid-template-columns:minmax(0,1fr)!important}
+ body.neo-app main .season-group-grid{overflow-x:auto!important;overscroll-behavior-inline:contain!important;scroll-snap-type:x mandatory!important}
+ body.neo-app main .season-group-grid>.season-card{flex:0 0 min(78vw,250px)!important;min-width:0!important}
+ body.neo-app main .episodes,body.neo-app main #episodeGrid.episodes{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+ body.neo-app main .episode-card{min-width:0!important}
+ body.neo-app main .episode-card-title strong{font-size:11px!important}
+ body.neo-app main .loanime-status-choices{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ body.neo-app main .anime-insights-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ body.neo-app main .anime-insights-details{grid-template-columns:minmax(0,1fr)!important}
+ body.neo-app main :where(input,select,textarea,button){min-width:0}
+}
+@media(max-width:380px){
+ body.neo-app>.neo-sidebar{width:60px!important;min-width:60px!important;padding-inline:4px!important}
+ body.neo-app>main{width:calc(100% - 74px)!important;margin-left:66px!important;margin-right:8px!important}
+ body.neo-app>.neo-sidebar nav a{min-height:44px!important;height:44px!important}
+ body.neo-app>.neo-sidebar nav a .neo-nav-art{width:30px!important;height:30px!important}
+ body.neo-app main .season-group-grid>.season-card{flex-basis:82vw!important}
+}
+@media(prefers-reduced-motion:reduce){body.neo-app>.neo-sidebar{transition:none!important}}
