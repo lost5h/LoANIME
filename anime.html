@@ -250,23 +250,23 @@ try{
  else{
   const external=rawId.replace(/^mal-/,'');
   const mapUrl=new URL('/api/kitsu',location.origin);mapUrl.searchParams.set('mode','mapping');mapUrl.searchParams.set('type','anime');mapUrl.searchParams.set('id',external);mapUrl.searchParams.set('site',params.get('anilist')?'anilist/anime':'myanimelist/anime');
-  const mr=await fetch(mapUrl);const md=await mr.json().catch(()=>({}));if(!mr.ok||!md.data)throw Error('تعذر ربط هذا العمل بمعرّف Kitsu.');details=md;
+  const mr=await fetch(mapUrl);const md=await mr.json().catch(()=>({}));if(!mr.ok||!md.data)throw Error('تعذر ربط هذا العمل بمعرّف Kitsu.');details=await getKitsuDetails(md.data.id);
  }
  const meta=details.data||{},mappings=details.mappings||[];
  const anilistId=mappings.find(x=>x.externalSite==='anilist/anime')?.externalId||meta.legacyId?.replace('anilist-','')||'';
  const malId=mappings.find(x=>x.externalSite==='myanimelist/anime')?.externalId||meta.idMal||'';
  const providerId=anilistId|| (malId?'mal-'+malId:'');
- if(!providerId)throw Error('بيانات Kitsu متاحة، لكن لا يوجد معرّف مطابق لمزوّد الحلقات لهذا العمل بعد.');
- const title=await get(API+'/titles/'+encodeURIComponent(providerId));
- if(!title?.anilistId)throw Error('لم يعثر مزود الحلقات على هذا العمل.');
- const workId=meta.legacyId||('anilist-'+title.anilistId);
+ let title=null;
+ if(providerId){try{title=await get(API+'/titles/'+encodeURIComponent(providerId));if(!title?.anilistId)title=null;}catch(error){console.warn('Episode provider metadata unavailable; keep anime details and relations visible:',error);}}
+
+ const workId=meta.legacyId||(title?.anilistId?('anilist-'+title.anilistId):('kitsu-'+meta.id));
  const displayTitle=meta.title?.english||meta.title?.romaji||meta.title?.native||title.title||'أنمي';
- const poster=meta.coverImage?.extraLarge||meta.coverImage?.large||title.poster||'';
- const synopsis=meta.description||title.synopsis||'لا يتوفر ملخص لهذا العمل حالياً.';
+ const poster=meta.coverImage?.extraLarge||meta.coverImage?.large||title?.poster||'';
+ const synopsis=meta.description||title?.synopsis||'لا يتوفر ملخص لهذا العمل حالياً.';
  document.title=displayTitle+' | LOANIME';$('#detailStatus').textContent='معلومات الأنمي والمواسم والحلقات المتاحة';$('#animeHero').hidden=false;
- window.LOANIME_CURRENT_META={id:workId,anilistId:title.anilistId,kitsuId:meta.id,title:displayTitle,titleAr:displayTitle,type:'anime',typeLabel:'أنمي',genre:meta.genres||title.genres||[],year:meta.seasonYear||'',status:meta.status||title.status||'',image:poster,synopsis,description:synopsis,source:'Kitsu'};
- $('#animeHero').innerHTML='<img class="poster" src="'+esc(poster)+'" alt=""><div><div class="en">'+esc(meta.title?.native||meta.title?.romaji||title.nativeTitle||title.title)+'</div><h1>'+esc(displayTitle)+'</h1><div class="tags">'+(meta.genres||[]).map(g=>'<span>'+esc(g)+'</span>').join('')+'</div><p class="synopsis">'+esc(synopsis)+'</p><p class="muted">'+esc([meta.seasonYear,meta.format,meta.status,meta.episodes?(meta.episodes+' حلقة'):'',meta.averageScore?'التقييم '+(meta.averageScore/10).toFixed(1):''].filter(Boolean).join(' · '))+'</p><div class="actions"></div></div>';$('#animeHero').querySelector('.actions').insertAdjacentHTML('afterbegin','<button class="btn primary" id="animeSaveWork" type="button">♡ أضف إلى قائمتي</button><button class="btn" id="animeFavoriteWork" type="button">☆ أضف للمفضلة</button>');
-$('#animeHero').querySelector('.actions').insertAdjacentHTML('beforeend','<button class="btn" id="animeAddCollection" type="button">▤ أضف إلى مجموعة</button>');$('#animeHero').insertAdjacentHTML('afterend','<div class="rating-panel"><h3>ما تقييمك لهذا العمل؟</h3><p class="muted">تقييمك الشخصي يُحفظ في حسابك عند تسجيل الدخول.</p><div class="stars" id="animeStars">'+Array.from({length:10},(_,i)=>'<button class="star" type="button" data-rate="'+(i+1)+'">'+(i+1)+'</button>').join('')+'</div><div class="rating-result" id="animeRatingResult">لم تقيّم هذا العمل بعد</div></div>');await setupSeasons(meta.id,details);await loadEpisodes(title.anilistId,title.episodes||{},'season',displayTitle,malId);initTabs();await initWorkControls(workId,Number(meta.episodes||title.episodes?.total)||0);await initCollections(workId);await initReviews(workId)}
+ window.LOANIME_CURRENT_META={id:workId,anilistId:title.anilistId,kitsuId:meta.id,title:displayTitle,titleAr:displayTitle,type:'anime',typeLabel:'أنمي',genre:meta.genres||title?.genres||[],year:meta.seasonYear||'',status:meta.status||title.status||'',image:poster,synopsis,description:synopsis,source:'Kitsu'};
+ $('#animeHero').innerHTML='<img class="poster" src="'+esc(poster)+'" alt=""><div><div class="en">'+esc(meta.title?.native||meta.title?.romaji||title?.nativeTitle||title?.title||'')+'</div><h1>'+esc(displayTitle)+'</h1><div class="tags">'+(meta.genres||[]).map(g=>'<span>'+esc(g)+'</span>').join('')+'</div><p class="synopsis">'+esc(synopsis)+'</p><p class="muted">'+esc([meta.seasonYear,meta.format,meta.status,meta.episodes?(meta.episodes+' حلقة'):'',meta.averageScore?'التقييم '+(meta.averageScore/10).toFixed(1):''].filter(Boolean).join(' · '))+'</p><div class="actions"></div></div>';$('#animeHero').querySelector('.actions').insertAdjacentHTML('afterbegin','<button class="btn primary" id="animeSaveWork" type="button">♡ أضف إلى قائمتي</button><button class="btn" id="animeFavoriteWork" type="button">☆ أضف للمفضلة</button>');
+$('#animeHero').querySelector('.actions').insertAdjacentHTML('beforeend','<button class="btn" id="animeAddCollection" type="button">▤ أضف إلى مجموعة</button>');$('#animeHero').insertAdjacentHTML('afterend','<div class="rating-panel"><h3>ما تقييمك لهذا العمل؟</h3><p class="muted">تقييمك الشخصي يُحفظ في حسابك عند تسجيل الدخول.</p><div class="stars" id="animeStars">'+Array.from({length:10},(_,i)=>'<button class="star" type="button" data-rate="'+(i+1)+'">'+(i+1)+'</button>').join('')+'</div><div class="rating-result" id="animeRatingResult">لم تقيّم هذا العمل بعد</div></div>');await setupSeasons(meta.id,details);if(title?.anilistId)await loadEpisodes(title.anilistId,title.episodes||{},'season',displayTitle,malId);else $('#episodeStatus').textContent='تفاصيل العمل والمواسم متاحة، لكن مزوّد الحلقات لا يملك ربطاً مؤكداً لهذا العنوان حالياً.';initTabs();await initWorkControls(workId,Number(meta.episodes||title?.episodes?.total)||0);await initCollections(workId);await initReviews(workId)}
 catch(e){$('#detailStatus').textContent='تعذر تحميل بيانات هذا العمل من Kitsu أو مزود الحلقات. '+e.message;$('#episodeStatus').textContent='قد لا يكون هذا العنوان متاحاً لدى مزود الحلقات.'}}
 async function getEpisodeGuide(malId){
  const map=new Map();if(!/^\d+$/.test(String(malId||'')))return map;
