@@ -1,15 +1,14 @@
-/* LOANIME — tiny Survey Corps mascots for the active navigation item */
-.neo-sidebar nav a.neo-nav-link{position:relative;isolation:isolate;margin-top:8px;transition:background .25s,border-color .25s,color .25s,transform .25s}
-.neo-sidebar nav a.neo-nav-link.active{margin-top:31px;transform:translateY(1px)}
-.neo-sidebar nav a.neo-nav-link.active::before{content:attr(data-mascot);position:absolute;z-index:4;top:-31px;right:14px;width:35px;height:35px;display:grid;place-items:center;font-family:system-ui,sans-serif;font-size:27px;line-height:1;filter:drop-shadow(0 3px 5px #0009);animation:sc-mascot-pop .34s cubic-bezier(.2,.8,.2,1) both}
-.neo-sidebar nav a.neo-nav-link.active::after{content:"🤲";position:absolute;z-index:5;top:-5px;right:14px;font-family:system-ui,sans-serif;font-size:15px;line-height:1;transform:rotate(-8deg);filter:drop-shadow(0 2px 3px #0008);pointer-events:none}
+/* Real, compact Chibi illustrations for the active LOANIME navigation item */
+.neo-sidebar nav a.neo-nav-link{position:relative;isolation:isolate;overflow:visible}
+.neo-sidebar nav a.neo-nav-link.active{margin-top:18px}
+.neo-sidebar nav a.neo-nav-link .sc-nav-mascot{display:none;position:absolute;z-index:8;top:-43px;right:24px;width:47px;height:55px;pointer-events:none;filter:drop-shadow(0 3px 4px #0009)}
+.neo-sidebar nav a.neo-nav-link.active .sc-nav-mascot{display:block;animation:sc-chibi-peek .38s cubic-bezier(.2,.8,.2,1) both}
+.sc-nav-mascot svg{display:block;width:100%;height:100%;overflow:visible}
 .neo-sidebar nav a.neo-nav-link.active{box-shadow:0 7px 22px #35bdf21c,inset 0 0 0 1px #6bdcff22}
-.neo-sidebar nav a.neo-nav-link.active>span:last-child{position:relative;z-index:2}
-.neo-sidebar nav a.neo-nav-link.active::before{background:radial-gradient(circle at 50% 60%,#15324a 0 52%,#0b1b2b 53%);border:1px solid #75dfff;border-radius:50%;box-shadow:0 0 0 3px #75dfff20,0 7px 15px #0008}
-.neo-mobile-nav a{position:relative}
-.neo-mobile-nav a.active{overflow:visible}
-.neo-mobile-nav a.active::before{content:attr(data-mascot);position:absolute;z-index:5;top:-34px;left:50%;transform:translateX(-50%);width:32px;height:32px;display:grid;place-items:center;font-family:system-ui,sans-serif;font-size:24px;line-height:1;background:radial-gradient(circle at 50% 60%,#15324a 0 52%,#0b1b2b 53%);border:1px solid #75dfff;border-radius:50%;box-shadow:0 0 0 3px #75dfff20,0 6px 13px #0009;animation:sc-mascot-pop .34s cubic-bezier(.2,.8,.2,1) both}
-.neo-mobile-nav a.active::after{content:"🤲";position:absolute;z-index:6;top:-8px;left:50%;transform:translateX(-50%);font-family:system-ui,sans-serif;font-size:13px;line-height:1;pointer-events:none}
-@keyframes sc-mascot-pop{0%{opacity:0;transform:translateY(8px) scale(.72)}75%{transform:translateY(-2px) scale(1.08)}100%{opacity:1;transform:translateY(0) scale(1)}}
-@media(max-width:700px){.neo-sidebar nav a.neo-nav-link.active{margin-top:8px}.neo-sidebar nav a.neo-nav-link.active::before,.neo-sidebar nav a.neo-nav-link.active::after{display:none}.neo-mobile-nav{overflow:visible}.neo-mobile-nav a.active{margin-top:25px}}
-@media(prefers-reduced-motion:reduce){.neo-sidebar nav a.neo-nav-link.active::before,.neo-mobile-nav a.active::before{animation:none}}
+.neo-sidebar nav a.neo-nav-link.active>span:last-of-type{position:relative;z-index:2}
+.neo-mobile-nav a{position:relative;overflow:visible}
+.neo-mobile-nav a .sc-nav-mascot{display:none;position:absolute;z-index:8;top:-39px;left:50%;transform:translateX(-50%);width:39px;height:46px;pointer-events:none;filter:drop-shadow(0 3px 4px #0009)}
+.neo-mobile-nav a.active .sc-nav-mascot{display:block;animation:sc-chibi-peek .38s cubic-bezier(.2,.8,.2,1) both}
+@keyframes sc-chibi-peek{0%{opacity:0;transform:translateY(9px) scale(.8)}75%{transform:translateY(-2px) scale(1.04)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:700px){.neo-sidebar nav a.neo-nav-link.active{margin-top:8px}.neo-sidebar nav a.neo-nav-link .sc-nav-mascot{display:none!important}.neo-mobile-nav a.active{margin-top:22px}}
+@media(prefers-reduced-motion:reduce){.sc-nav-mascot{animation:none!important}}
