@@ -15,6 +15,10 @@ document.body.classList.add(normalizedPath+'-page');
 const aotTheme=document.createElement('link');aotTheme.rel='stylesheet';aotTheme.href='/assets/css/aot-total-redesign.css?v=1';document.head.append(aotTheme);
 const unifiedTheme=document.createElement('link');unifiedTheme.rel='stylesheet';unifiedTheme.href='/assets/css/survey-corps-unified.css?v=3';document.head.append(unifiedTheme);
 document.body.prepend(sidebar);main.prepend(top);
+const mobileNav=document.createElement('nav');mobileNav.className='neo-mobile-nav';mobileNav.setAttribute('aria-label','التنقل الرئيسي');
+mobileNav.innerHTML=links.map(([href,icon,label])=>'<a href="'+href+'" class="'+(active===href?'active':'')+'" '+(active===href?'aria-current="page"':'')+'><span aria-hidden="true">'+icon+'</span><small>'+label+'</small></a>').join('');
+document.body.append(mobileNav);
+
 const menu=top.querySelector('.neo-menu');menu.addEventListener('click',()=>sidebar.classList.toggle('open'));document.addEventListener('click',e=>{if(!sidebar.contains(e.target)&&!menu.contains(e.target))sidebar.classList.remove('open')});
 const account=top.querySelector('.neo-account-wrap'),trigger=top.querySelector('.neo-account-trigger'),drop=top.querySelector('.neo-account-menu');
 trigger.addEventListener('click',e=>{e.stopPropagation();const open=drop.hidden;drop.hidden=!open;trigger.setAttribute('aria-expanded',String(open))});
