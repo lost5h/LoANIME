@@ -246,9 +246,11 @@ async function isAdmin() {
 async function getReviews(workId) {
   await requireReady();
   if (!client) return [];
+  const key=String(workId??"").trim();
+  if(!key) throw new Error("تعذر تحديد العمل لتحميل مراجعات المجتمع.");
   const { data, error } = await client.from("user_reviews")
     .select("id,user_id,work_id,rating,review_text,contains_spoilers,status,created_at,profiles(display_name,avatar_url)")
-    .eq("work_id", workId).eq("status","visible")
+    .eq("work_id", key).eq("status","visible")
     .order("created_at",{ascending:false}).limit(50);
   if (error) throw error;
   return data || [];
@@ -256,12 +258,14 @@ async function getReviews(workId) {
 async function submitReview(workId, rating, reviewText, containsSpoilers) {
   await requireReady();
   if (!user) throw accountRequired("سجّل الدخول لنشر مراجعتك.");
+  const key=String(workId??"").trim();
+  if(!key) throw new Error("تعذر تحديد العمل الذي تريد نشر المراجعة عنه.");
   const value=Number(rating), body=String(reviewText||"").trim();
   if (!Number.isInteger(value)||value<1||value>10) throw new Error("اختر تقييماً من 1 إلى 10.");
   if (body.length<10||body.length>1600) throw new Error("المراجعة يجب أن تكون بين 10 و1600 حرف.");
   // Every submission is a separate community review, including repeat reviews by the same member.
   const {data,error}=await client.from("user_reviews").insert({
-    user_id:user.id,work_id:workId,rating:value,review_text:body,
+    user_id:user.id,work_id:key,rating:value,review_text:body,
     contains_spoilers:!!containsSpoilers,status:"visible"
   }).select("id").single();
   if(error) throw error;
@@ -479,14 +483,17 @@ async function attachCommentProfiles(rows) {
 }
 async function getComments(workId) {
   await requireReady();
-  const {data,error}=await client.from("work_comments").select("id,user_id,work_id,comment_text,status,created_at").eq("work_id",workId).eq("status","visible").order("created_at",{ascending:false}).order("id",{ascending:false}).range(0,199);
+  const key=String(workId??"").trim();
+  if(!key) throw new Error("تعذر تحديد العمل لتحميل النقاش.");
+  const {data,error}=await client.from("work_comments").select("id,user_id,work_id,comment_text,status,created_at").eq("work_id",key).eq("status","visible").order("created_at",{ascending:false}).order("id",{ascending:false}).range(0,199);
   if(error)throw error;
   return attachCommentProfiles(data||[]);
 }
 async function submitComment(workId,commentText) {
   await requireReady();if(!user)throw accountRequired("سجّل الدخول للمشاركة في النقاش.");
+  const key=String(workId??"").trim();if(!key)throw new Error("تعذر تحديد العمل الذي تريد التعليق عليه.");
   const body=String(commentText||"").trim();if(body.length<2||body.length>1000)throw new Error("التعليق يجب أن يكون بين حرفين و1000 حرف.");
-  const {data,error}=await client.from("work_comments").insert({user_id:user.id,work_id:workId,comment_text:body,status:"visible"}).select("id").single();
+  const {data,error}=await client.from("work_comments").insert({user_id:user.id,work_id:key,comment_text:body,status:"visible"}).select("id").single();
   if(error)throw error;return data;
 }
 async function getCommentQueue() {
