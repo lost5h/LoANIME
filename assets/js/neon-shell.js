@@ -2,7 +2,7 @@
 const rawPath=location.pathname.split('/').filter(Boolean).pop()||'index.html';
 const normalizePath=value=>String(value||'').toLowerCase().replace('.html','').replace('.htm','');
 const path=normalizePath(rawPath);
-const links=[['index.html','⌂','الرئيسية','eren'],['category.html','▦','استكشاف الأعمال','armin'],['anime-news.html','▤','أخبار الأنمي','hange'],['watchlist.html','♡','مكتبتي','mikasa'],['progress.html','◷','رحلتي','levi'],['atlas.html','⌘','خريطة العوالم','armin'],['ranks.html','✦','الرتب والإنجازات','erwin'],['calendar.html','▦','تقويم الإصدارات','sasha'],['account.html','◎','حسابي','mikasa']];
+const links=[['index.html','⌂','الرئيسية','eren'],['category.html','▦','استكشاف الأعمال','armin'],['anime-news.html','▤','أخبار الأنمي','hange'],['watchlist.html','♡','مكتبتي','mikasa'],['progress.html','◷','رحلتي','levi'],['calendar.html','▦','تقويم الإصدارات','sasha'],['account.html','◎','حسابي','mikasa']];
 const aliases={'home':'index','discover':'category','anime-news':'anime-news','news':'anime-news','library':'watchlist','my-library':'watchlist','mylist':'watchlist','my-progress':'progress','profile':'account','my-account':'account'};
 const normalizedPath=aliases[path]||path;
 const activeLink=links.find(([href])=>normalizePath(href)===normalizedPath)||null;
@@ -16,7 +16,7 @@ document.body.classList.add(normalizedPath+'-page');
 const aotTheme=document.createElement('link');aotTheme.rel='stylesheet';aotTheme.href='/assets/css/aot-total-redesign.css?v=1';document.head.append(aotTheme);
 const unifiedTheme=document.createElement('link');unifiedTheme.rel='stylesheet';unifiedTheme.href='/assets/css/survey-corps-unified.css?v=3';document.head.append(unifiedTheme);
 const mascotTheme=document.createElement('link');mascotTheme.rel='stylesheet';mascotTheme.href='/assets/css/sidebar-mascots.css?v=1';document.head.append(mascotTheme);
-const expeditionTheme=document.createElement('link');expeditionTheme.rel='stylesheet';expeditionTheme.href='/assets/css/loanime-expedition.css?v=1';document.head.append(expeditionTheme);
+
 document.body.prepend(sidebar);
 const mobileNav=document.createElement('nav');mobileNav.className='neo-mobile-nav';mobileNav.setAttribute('aria-label','التنقل الرئيسي');
 mobileNav.innerHTML=links.map(([href,icon,label,character])=>'<a href="'+href+'" class="'+(active===href?'active':'')+'" data-character="'+character+'" '+(active===href?'aria-current="page"':'')+'><span aria-hidden="true">'+icon+'</span><small>'+label+'</small><span class="sc-nav-mascot" aria-hidden="true"><img src="/assets/img/chibi/'+character+'.webp" alt="" loading="eager"></span></a>').join('');
