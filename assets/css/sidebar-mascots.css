@@ -1,23 +1,24 @@
-/* Chibi mascots: larger scale and a soft pop-up entrance for the active navigation item */
+/* Larger Chibi mascots with a playful climb-over-the-edge entrance */
 .neo-sidebar nav a.neo-nav-link{position:relative;isolation:isolate;overflow:visible}
-.neo-sidebar nav a.neo-nav-link.active{margin-top:23px}
-.neo-sidebar nav a.neo-nav-link .sc-nav-mascot{display:none;position:absolute;z-index:8;top:-61px;right:18px;width:60px;height:76px;pointer-events:none;filter:drop-shadow(0 5px 6px #000a);transform-origin:50% 100%}
-.neo-sidebar nav a.neo-nav-link.active .sc-nav-mascot{display:block;animation:sc-chibi-arrive .62s cubic-bezier(.18,.86,.25,1.18) both}
+.neo-sidebar nav a.neo-nav-link.active{margin-top:30px}
+.neo-sidebar nav a.neo-nav-link .sc-nav-mascot{display:none;position:absolute;z-index:8;top:-78px;right:12px;width:78px;height:98px;pointer-events:none;filter:drop-shadow(0 6px 8px #000b);transform-origin:50% 100%}
+.neo-sidebar nav a.neo-nav-link.active .sc-nav-mascot{display:block;animation:sc-chibi-climb .78s cubic-bezier(.2,.78,.22,1) both}
 .sc-nav-mascot img{display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom;overflow:visible}
 .neo-sidebar nav a.neo-nav-link.active{box-shadow:0 7px 22px #35bdf21c,inset 0 0 0 1px #6bdcff22}
 .neo-sidebar nav a.neo-nav-link.active>span:last-of-type{position:relative;z-index:2}
 .neo-mobile-nav a{position:relative;overflow:visible}
-.neo-mobile-nav a .sc-nav-mascot{display:none;position:absolute;z-index:8;top:-54px;left:50%;width:50px;height:64px;pointer-events:none;filter:drop-shadow(0 5px 6px #000a);transform-origin:50% 100%}
-.neo-mobile-nav a.active .sc-nav-mascot{display:block;animation:sc-chibi-arrive .62s cubic-bezier(.18,.86,.25,1.18) both}
-@keyframes sc-chibi-arrive{
-  0%{opacity:0;transform:translate3d(0,18px,0) scale(.68) rotate(-9deg)}
-  58%{opacity:1;transform:translate3d(0,-7px,0) scale(1.1) rotate(4deg)}
-  78%{transform:translate3d(0,2px,0) scale(.97) rotate(-1.5deg)}
+.neo-mobile-nav a .sc-nav-mascot{display:none;position:absolute;z-index:8;top:-68px;left:50%;width:66px;height:82px;pointer-events:none;filter:drop-shadow(0 6px 8px #000b);transform-origin:50% 100%}
+.neo-mobile-nav a.active .sc-nav-mascot{display:block;animation:sc-chibi-climb .78s cubic-bezier(.2,.78,.22,1) both}
+@keyframes sc-chibi-climb{
+  0%{opacity:0;transform:translate3d(0,30px,0) scale(.76) rotate(-7deg)}
+  38%{opacity:1;transform:translate3d(0,8px,0) scale(.91) rotate(3deg)}
+  68%{transform:translate3d(0,-7px,0) scale(1.045) rotate(-2deg)}
+  84%{transform:translate3d(0,2px,0) scale(.985) rotate(1deg)}
   100%{opacity:1;transform:translate3d(0,0,0) scale(1) rotate(0)}
 }
 @media(max-width:700px){
   .neo-sidebar nav a.neo-nav-link.active{margin-top:8px}
   .neo-sidebar nav a.neo-nav-link .sc-nav-mascot{display:none!important}
-  .neo-mobile-nav a.active{margin-top:28px}
+  .neo-mobile-nav a.active{margin-top:34px}
 }
 @media(prefers-reduced-motion:reduce){.sc-nav-mascot{animation:none!important}}
