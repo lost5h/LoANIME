@@ -151,7 +151,9 @@ $('#seasonBadge').textContent=season.season+' '+season.year;
  await run(()=>tmdb('all','top'));
  const values=index=>tasks[index].status==='fulfilled'?tasks[index].value:[];
  const trending=values(0),seasonal=values(1),manga=values(2),movies=values(3).filter(x=>x.media_type==='movie'),series=values(4).filter(x=>x.media_type==='tv');
- fill('trendingAnime',trending,animeCard);\n try{const airing=await getCurrentlyAiringAnime();fill('currentlyAiringAnime',airing,currentlyAiringCard)}catch(error){console.warn('Currently airing anime unavailable:',error);fill('currentlyAiringAnime',[] ,currentlyAiringCard)}fill('seasonAnime',seasonal,animeCard);fill('popularManhwa',manga,manhwaCard);
+ fill('trendingAnime',trending,animeCard);
+ try{const airing=await getCurrentlyAiringAnime();fill('currentlyAiringAnime',airing,currentlyAiringCard)}catch(error){console.warn('Currently airing anime unavailable:',error);fill('currentlyAiringAnime',[],currentlyAiringCard)}
+ fill('seasonAnime',seasonal,animeCard);fill('popularManhwa',manga,manhwaCard);
  fill('latestMovies',movies,cinemaCard);fill('popularTV',series,cinemaCard);
  fillUpcoming(values(5),[...values(6),...values(7)]);
  fill('topAnime',values(8),animeCard);fill('popularCinema',values(9),cinemaCard);fill('topCinema',values(10),cinemaCard);
