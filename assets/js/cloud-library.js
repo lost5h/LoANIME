@@ -351,16 +351,18 @@ async function deleteReview(reviewId) {
   await requireReady();
   if (!user) throw accountRequired("سجّل الدخول لحذف مشاركتك.");
   const reviewKey=String(reviewId??"").trim();
-  if(!/^[1-9]\d*$/.test(reviewKey)) throw new Error("تعذر تحديد رقم المراجعة. حدّث الصفحة وحاول مجدداً.");
-  const admin = await isAdmin();
-  let query = client.from("user_reviews").delete().eq("id",Number(reviewKey));
-  if (!admin) query = query.eq("user_id",user.id);
+  const reviewNumber=Number(reviewKey);
+  if(!reviewKey || reviewKey==="undefined" || reviewKey==="null" || !Number.isSafeInteger(reviewNumber) || reviewNumber<=0) {
+    throw new Error("تعذر قراءة معرّف المراجعة من البطاقة. أعد تحميل تفاصيل العمل ثم حاول مجدداً.");
+  }
+  const admin=await isAdmin();
+  let query=client.from("user_reviews").delete().eq("id",reviewNumber);
+  if(!admin) query=query.eq("user_id",user.id);
   const {data,error}=await query.select("id").maybeSingle();
   if(error) throw error;
-  if(!data) throw new Error("لم يتم حذف المراجعة. تحقق من صلاحيات Supabase.");
+  if(!data) throw new Error("لم تُحذف المراجعة. تحقق من صلاحيات Supabase أو ملكية المراجعة.");
   return true;
 }
-
 
 async function getCatalog() {
   await requireReady();
@@ -487,17 +489,21 @@ async function getCommentQueue() {
   return attachCommentProfiles(rows);
 }
 async function deleteComment(id) {
-  await requireReady();if(!user)throw accountRequired("سجّل الدخول لحذف تعليقك.");
-  const commentId=String(id??"").trim();
-  if(!/^\d+$/.test(commentId))throw new Error("تعذر تحديد رقم التعليق. حدّث الصفحة وحاول مجدداً.");
+  await requireReady();
+  if(!user) throw accountRequired("سجّل الدخول لحذف تعليقك.");
+  const rawId=String(id??"").trim();
+  const commentNumber=Number(rawId);
+  if(!rawId || rawId==="undefined" || rawId==="null" || !Number.isSafeInteger(commentNumber) || commentNumber<=0) {
+    throw new Error("تعذر قراءة معرّف التعليق من البطاقة. أعد تحميل تفاصيل العمل ثم حاول مجدداً.");
+  }
   const admin=await isAdmin();
-  let query=client.from("work_comments").delete().eq("id",Number(commentId));
-  if(!admin)query=query.eq("user_id",user.id);
+  let query=client.from("work_comments").delete().eq("id",commentNumber);
+  if(!admin) query=query.eq("user_id",user.id);
   const {data,error}=await query.select("id").maybeSingle();
-  if(error)throw error;if(!data)throw new Error("لم يتم حذف التعليق. تحقق من سياسة الحذف وصلاحيات المدير في Supabase.");
+  if(error) throw error;
+  if(!data) throw new Error("لم يُحذف التعليق. تحقق من صلاحيات Supabase أو ملكية التعليق.");
   return true;
-}
-async function getAllProgress() {
+}async function getAllProgress() {
   await requireReady();
   const local=readLocal("loanime-progress",{});
   if(!user)return Object.values(local).sort((a,b)=>new Date(b.updated_at||0)-new Date(a.updated_at||0));
