@@ -22,6 +22,17 @@ const refreshed=itemFromPage();if(refreshed)remember(refreshed);
 const active=progress.filter(r=>['watching','reading'].includes(r.status)).slice(0,14).map(row=>({row,work:works.get(String(row.work_id))||meta[row.work_id]||{}}));
 const seen=read(historyKey,[]).slice(0,14).map(row=>({row,work:works.get(String(row.id))||meta[row.id]||row}));
 const dashboard=path==='progress.html';
+if(path==='index.html'||path===''){
+ const home=document.querySelector('main');
+ if(home&&!document.querySelector('#homeContinueWatching')&&active.length){
+  const host=document.createElement('div');
+  host.id='homeContinueWatching';
+  host.className='journey-hub journey-home-hub';
+  host.innerHTML=panel('homeContinueTrack','أكمل المشاهدة','تابع أعمالك من حيث توقفت، دون الحاجة إلى البحث عنها مجدداً.',active.slice(0,8),'progress','لا توجد أعمال نشطة حالياً.');
+  const anchor=home.querySelector('.hero');
+  if(anchor)anchor.insertAdjacentElement('afterend',host);else home.prepend(host);
+ }
+}
 if(dashboard){const host=document.createElement('div');host.className='journey-hub journey-dashboard';host.innerHTML='<nav class="journey-switcher" aria-label="أقسام رحلتك"><a href="#continueWatching"><span>▶</span><b>أكمل المشاهدة والقراءة</b><small>'+active.length+' أعمال</small></a><a href="#viewHistory"><span>◷</span><b>سجل المشاهدة والقراءة</b><small>'+seen.length+' أعمال</small></a></nav>'+panel('continueWatching','أكمل المشاهدة والقراءة','كل أعمالك النشطة في مكان واحد، تابع من حيث توقفت.',active,'progress','لا توجد أعمال قيد المشاهدة أو القراءة حالياً. أضف عملاً إلى مكتبتك وابدأ تسجيل تقدمك.')+panel('viewHistory','سجل المشاهدة والقراءة','مساحة خاصة تجمع آخر الأعمال التي زرتها على هذا الجهاز.',seen,'history','سيظهر هنا كل عمل تفتحه من الآن فصاعداً.');const main=document.querySelector('main'),hero=main.querySelector('.library-hero');if(hero)hero.insertAdjacentElement('afterend',host);else main.append(host);host.querySelectorAll('.journey-card').forEach(a=>a.addEventListener('click',()=>{const id=new URL(a.href).searchParams.get('id')||new URL(a.href).searchParams.get('anilist');const work=active.concat(seen).find(x=>String(x.row.work_id||x.row.id)===String(id)||String(x.row.work_id||x.row.id)==='anilist-'+id);if(work)remember({id:String(work.row.work_id||work.row.id),title:work.work.titleAr||work.work.title,image:work.work.image,url:a.getAttribute('href'),visitedAt:new Date().toISOString()})}))}
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>boot(),{once:true});else boot();
