@@ -166,7 +166,7 @@ async function loadAccountPublicProfile(user,preserveCoverPreview=false) {
     id, titleAr:String(id).startsWith("anilist-") ? "عمل من AniList" : "عمل من المكتبة",
     title:String(id), image:"", type:String(id).startsWith("anilist-") ? "anime" : "other"
   };
-  const workUrl=(id,work)=>String(id).startsWith("anilist-")&&["manga","manhwa","manhua"].includes(String(work?.type||"").toLowerCase())?"work.html?type=manhwa&id="+encodeURIComponent(String(id).slice(7)):String(id).startsWith("anilist-")?"anime.html?anilist="+encodeURIComponent(String(id).slice(7)):"work.html?id="+encodeURIComponent(id);
+  const workUrl=(id,work)=>String(id).startsWith("kitsu-")?"anime.html?kitsu="+encodeURIComponent(String(id).slice(6)):String(id).startsWith("anilist-")&&["manga","manhwa","manhua"].includes(String(work?.type||"").toLowerCase())?"work.html?type=manhwa&id="+encodeURIComponent(String(id).slice(7)):String(id).startsWith("anilist-")?"anime.html?anilist="+encodeURIComponent(String(id).slice(7)):"work.html?id="+encodeURIComponent(id);
   const name = profile.display_name || user.user_metadata?.display_name || "عضو LOANIME";
   const savedCover=profile.cover_url||readCachedCover(user.id);
   if(profile.cover_url)cacheCover(user.id,profile.cover_url);
