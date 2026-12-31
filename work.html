@@ -57,13 +57,13 @@ header{border-bottom:1px solid var(--line);background:#090909ed}.nav{height:70px
 const params=new URLSearchParams(location.search),id=params.get('id')||'',workId=params.get('workId')||'',requestedType=(params.get('type')||'').toLowerCase(),media=params.get('media')||'movie',slug=params.get('slug')||'', $=s=>document.querySelector(s);
 let item=(window.LOANIME_WORKS||[]).find(w=>String(w.id)===String(id))||null,detail=(window.LOANIME_DETAILS||{})[id]||{};
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),1800)}
-const cleanText=v=>String(v??'').replace(/<[^>]*>/g,' ').replace(/\\s+/g,' ').trim();
+const cleanText=v=>String(v??'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();
 async function resolveDynamicWork(){
  if(item)return item;
  if(!id)return null;
  try{
   if(requestedType==='cinema'){
-   if(!/^\\d+$/.test(id)||!['movie','tv'].includes(media))return null;
+   if(!/^\d+$/.test(id)||!['movie','tv'].includes(media))return null;
    const response=await fetch('/api/tmdb?kind=details&media='+encodeURIComponent(media)+'&id='+encodeURIComponent(id));
    if(!response.ok)throw new Error('TMDB details HTTP '+response.status);
    const x=await response.json(),title=x.title||x.name||'عمل سينمائي',date=x.release_date||x.first_air_date||'';
@@ -80,7 +80,7 @@ async function resolveDynamicWork(){
     detail={reading:'https://comick.io/comic/'+encodeURIComponent(comicSlug),readingLabel:'صفحة العمل على Comick'};
    }else{
     const numeric=id.replace(/^anilist-/,'');
-    if(!/^\\d+$/.test(numeric))return null;
+    if(!/^\d+$/.test(numeric))return null;
     const query='query($id:Int){Media(id:$id,type:MANGA){id format chapters volumes status countryOfOrigin startDate{year} title{romaji english native} description coverImage{extraLarge large} genres}}';
     const response=await fetch('/api/anilist',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({query,variables:{id:Number(numeric)}})});
     if(!response.ok)throw new Error('AniList details HTTP '+response.status);
@@ -108,7 +108,6 @@ async function resolveDynamicWork(){
  if(!item.description)item.description=item.synopsis;
  if(!item.image)item.image='assets/images/placeholder.webp';
  document.title=item.titleAr+' | LOANIME';
-document.title=item.titleAr+' | LOANIME';
 let saved=[],ratings={},rating=0,cloudAvailable=false,favorites=[];
 try{
   await Promise.race([
@@ -350,7 +349,7 @@ $('#saveWork').addEventListener('click',async()=>{
   button.disabled=false;
  }
 });
-})();}
+})();
 </script><script src="assets/js/anipm-integration.js"></script><script src="assets/js/enhancements.js"></script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));}</script><script src="assets/js/experience.js"></script><script src="assets/js/neon-shell.js"></script>
 <script src="assets/js/platform-ui.js"></script><script src="assets/js/external-work-details.js?v=1"></script>
 <script src="assets/js/anilist-manhwa-details.js?v=1"></script><script src="assets/js/survey-corps-experience.js?v=1"></script></body></html>
