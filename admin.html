@@ -31,7 +31,7 @@ async function refresh(){
  const all=await cloud.getModerationQueue();
  $('#statPending').textContent=all.filter(x=>x.status==='pending').length;
  $('#statVisible').textContent=all.filter(x=>x.status==='visible').length;
- $('#moderationList').innerHTML=all.length?all.map(r=>'<article class="neo-admin-review" data-review="'+esc(String(r.id??''))+'"><b>'+esc(r.work_id)+' · '+r.rating+'/10 · '+esc(r.profiles?.display_name||'عضو')+'</b><p>'+esc(r.review_text)+'</p><div class="neo-admin-review-actions"><button type="button" class="neo-admin-action danger" data-review-delete>حذف المراجعة نهائياً</button></div></article>').join(''):'<div class="neo-admin-empty">لا توجد مراجعات منشورة.</div>';
+ $('#moderationList').innerHTML=all.length?all.map(r=>'<article class="neo-admin-review" data-review="'+esc(String(r.id??''))+'" data-review-owner="'+esc(String(r.user_id??''))+'" data-review-work="'+esc(String(r.work_id??''))+'" data-review-text="'+esc(String(r.review_text??''))+'" data-review-created="'+esc(String(r.created_at??''))+'" data-review-rating="'+esc(String(r.rating??''))+'"><b>'+esc(r.work_id)+' · '+r.rating+'/10 · '+esc(r.profiles?.display_name||'عضو')+'</b><p>'+esc(r.review_text)+'</p><div class="neo-admin-review-actions"><button type="button" class="neo-admin-action danger" data-review-delete>حذف المراجعة نهائياً</button></div></article>').join(''):'<div class="neo-admin-empty">لا توجد مراجعات منشورة.</div>';
  try{
   const comments=await cloud.getCommentQueue();
   const filtered=comments.filter(r=>commentFilter==='all'||r.status===commentFilter);
@@ -59,7 +59,7 @@ $('#moderationList').addEventListener('click',async e=>{
  if(!confirm('هل تريد حذف هذه المراجعة نهائياً؟'))return;
  button.disabled=true;
  try{
-  await cloud.deleteReview(card.dataset.review);
+  await cloud.deleteReview(card.dataset.review,{user_id:card.dataset.reviewOwner,work_id:card.dataset.reviewWork,review_text:card.dataset.reviewText,created_at:card.dataset.reviewCreated,rating:card.dataset.reviewRating});
   card.remove();
   if(!$('#moderationList').querySelector('[data-review]'))$('#moderationList').innerHTML='<div class="neo-admin-empty">لا توجد مراجعات منشورة.</div>';
  }catch(error){alert(error?.message||'تعذر حذف المراجعة.');button.disabled=false;console.error('Review delete failed:',error)}
