@@ -54,7 +54,7 @@ header{border-bottom:1px solid var(--line);background:#090909ed}.nav{height:70px
 <main class="wrap" id="app"><div class="missing">جارٍ تحميل تفاصيل العمل...</div></main>
 <footer><div class="wrap">© 2026 LOANIME — دليل الأعمال.</div></footer><div class="toast" id="toast"></div>
 <script src="data.js"></script><script src="assets/js/supabase-config.js"></script><script src="assets/js/auth-gate.js"></script><script>window.LOANIME_CLOUD_READY=import("./assets/js/cloud-library.js").then(()=>window.LOANIME_CLOUD.ready);</script><script>
-const params=new URLSearchParams(location.search),id=params.get('id')||'',requestedType=(params.get('type')||'').toLowerCase(),media=params.get('media')||'movie',slug=params.get('slug')||'', $=s=>document.querySelector(s);
+const params=new URLSearchParams(location.search),id=params.get('id')||'',workId=params.get('workId')||'',requestedType=(params.get('type')||'').toLowerCase(),media=params.get('media')||'movie',slug=params.get('slug')||'', $=s=>document.querySelector(s);
 let item=(window.LOANIME_WORKS||[]).find(w=>String(w.id)===String(id))||null,detail=(window.LOANIME_DETAILS||{})[id]||{};
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),1800)}
 const cleanText=v=>String(v??'').replace(/<[^>]*>/g,' ').replace(/\\s+/g,' ').trim();
@@ -67,7 +67,7 @@ async function resolveDynamicWork(){
    const response=await fetch('/api/tmdb?kind=details&media='+encodeURIComponent(media)+'&id='+encodeURIComponent(id));
    if(!response.ok)throw new Error('TMDB details HTTP '+response.status);
    const x=await response.json(),title=x.title||x.name||'عمل سينمائي',date=x.release_date||x.first_air_date||'';
-   item={id:String(id),type:'cinema',typeLabel:media==='tv'?'مسلسل':'فيلم',mediaType:media,title,titleAr:title,image:x.poster_path?'https://image.tmdb.org/t/p/w780'+x.poster_path:'',genre:(x.genres||[]).map(g=>g.name),year:date.slice(0,4),status:x.status||'غير محدد',synopsis:x.overview||'لا تتوفر نبذة لهذا العمل حالياً.',description:x.overview||'لا تتوفر نبذة لهذا العمل حالياً.'};
+   item={id:workId||('tmdb-'+media+'-'+id),type:'cinema',typeLabel:media==='tv'?'مسلسل':'فيلم',mediaType:media,title,titleAr:title,image:x.poster_path?'https://image.tmdb.org/t/p/w780'+x.poster_path:'',genre:(x.genres||[]).map(g=>g.name),year:date.slice(0,4),status:x.status||'غير محدد',synopsis:x.overview||'لا تتوفر نبذة لهذا العمل حالياً.',description:x.overview||'لا تتوفر نبذة لهذا العمل حالياً.'};
    detail={official:x.homepage||'',officialLabel:'الموقع الرسمي',reading:'',readingLabel:'TMDB'};
   }else if(['manhwa','manhua','manga'].includes(requestedType)){
    if(id.startsWith('comick-')||slug){
@@ -76,7 +76,7 @@ async function resolveDynamicWork(){
     if(!response.ok)throw new Error('Comick details HTTP '+response.status);
     const payload=await response.json(),raw=payload.raw||{},x=raw.comic||raw;
     const title=x.title||x.slug||'مانهوا',cover=Array.isArray(x.md_covers)&&x.md_covers[0]?.b2key?'https://meo.comick.pictures/'+x.md_covers[0].b2key:(x.cover_url||'');
-    item={id:String(id),type:requestedType||'manhwa',typeLabel:requestedType==='manhua'?'مانها صينية':requestedType==='manga'?'مانغا':'مانهوا',title,titleAr:title,image:cover,genre:[],year:String(x.year||''),status:x.status||'غير محدد',synopsis:cleanText(x.desc||x.description||'لا تتوفر نبذة لهذا العمل حالياً.'),description:cleanText(x.desc||x.description||'لا تتوفر نبذة لهذا العمل حالياً.')};
+    item={id:id.startsWith('comick-')?id:'comick-'+comicSlug,type:requestedType||'manhwa',typeLabel:requestedType==='manhua'?'مانها صينية':requestedType==='manga'?'مانغا':'مانهوا',title,titleAr:title,image:cover,genre:[],year:String(x.year||''),status:x.status||'غير محدد',synopsis:cleanText(x.desc||x.description||'لا تتوفر نبذة لهذا العمل حالياً.'),description:cleanText(x.desc||x.description||'لا تتوفر نبذة لهذا العمل حالياً.')};
     detail={reading:'https://comick.io/comic/'+encodeURIComponent(comicSlug),readingLabel:'صفحة العمل على Comick'};
    }else{
     const numeric=id.replace(/^anilist-/,'');
