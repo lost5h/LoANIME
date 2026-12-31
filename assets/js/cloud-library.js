@@ -366,13 +366,16 @@ async function deleteReview(reviewId, fallback={}) {
     const reviewText=String(fallback?.review_text??"").trim();
     const createdAt=String(fallback?.created_at??"").trim();
     const rating=Number(fallback?.rating);
-    if(!workKey) throw new Error("تعذر تحديد العمل المرتبط بالمراجعة.");
-    query=query.eq("work_id",workKey);
+    // Prefer the complete row identity; if a work key is absent, match the
+    // review's owner and immutable creation details instead of blocking deletion.
+    if(workKey) query=query.eq("work_id",workKey);
     if(ownerId) query=query.eq("user_id",ownerId);
-    else if(admin && reviewText && createdAt && Number.isFinite(rating)) {
-      query=query.eq("review_text",reviewText).eq("created_at",createdAt).eq("rating",rating);
-    } else {
-      throw new Error("تعذر تحديد صاحب المراجعة. أعد تحميل تفاصيل العمل وحاول مجدداً.");
+    else if(!admin) query=query.eq("user_id",user.id);
+    if(reviewText) query=query.eq("review_text",reviewText);
+    if(createdAt) query=query.eq("created_at",createdAt);
+    if(Number.isFinite(rating)) query=query.eq("rating",rating);
+    if(!workKey && !(reviewText && createdAt && Number.isFinite(rating))) {
+      throw new Error("تعذر تحديد هوية المراجعة. أعد تحميل القائمة وحاول مجدداً.");
     }
   }
   if(!admin) query=query.eq("user_id",user.id);
