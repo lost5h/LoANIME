@@ -8,3 +8,27 @@
 .sc-notify-list{max-height:390px;overflow:auto;padding:0 10px 10px}.sc-notify-item{display:grid;grid-template-columns:46px minmax(0,1fr) auto;align-items:center;gap:10px;padding:9px;border:1px solid transparent;border-radius:13px;color:#eaf5ff;text-decoration:none!important}.sc-notify-item:hover{background:#6dd9ff0d;border-color:#79dfff2d}.sc-notify-item img,.sc-notify-art{width:46px;height:59px;border-radius:8px;object-fit:cover;background:#1c2d40}.sc-notify-art{display:grid;place-items:center;color:#83dcf8;font:800 18px Outfit}.sc-notify-copy{display:grid;gap:3px;min-width:0}.sc-notify-copy b{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sc-notify-copy span,.sc-notify-copy small{font-size:9px;color:#9db5c9}.sc-notify-item>i{font-style:normal;font-size:8px;color:#8be5ff}.sc-notify-item.is-read{opacity:.58}.sc-notify-item.is-unread{background:#57c9ed0a}.sc-notify-empty{display:grid;gap:7px;place-items:center;padding:28px 15px;text-align:center;color:#9db5c9;font-size:10px}.sc-notify-empty b{color:#e6f6ff;font-size:12px}.sc-notify-empty a{color:#81dcf8;font-size:10px}.sc-notify-panel footer{display:flex;justify-content:space-between;gap:10px;padding:10px 16px;border-top:1px solid #ffffff12;color:#7892a8;font-size:8px}
 @media(max-width:600px){.sc-notifications{top:calc(env(safe-area-inset-top) + 76px);left:12px}.sc-notify-trigger{min-height:40px;padding:7px 10px}.sc-notify-label{font-size:10px}.sc-notify-panel{top:48px;width:min(360px,calc(100vw - 24px));max-height:calc(100dvh - 145px)}.sc-notify-list{max-height:calc(100dvh - 280px)}}
 @media(prefers-reduced-motion:reduce){.sc-notify-trigger{transition:none}}
+/* Placement override: body.neo-app direct children are positioned relatively by the theme. */
+body.neo-app>.sc-notifications{
+ position:fixed!important;
+ top:calc(env(safe-area-inset-top,0px) + 14px)!important;
+ right:clamp(18px,2.2vw,34px)!important;
+ left:auto!important;
+ bottom:auto!important;
+ z-index:2147483000!important;
+}
+body.neo-app>.sc-notifications .sc-notify-trigger{
+ min-height:42px!important;
+ padding:8px 13px!important;
+ border-radius:15px!important;
+ background:linear-gradient(135deg,rgba(19,43,59,.97),rgba(9,22,34,.97))!important;
+ border-color:#73d9ff55!important;
+ box-shadow:0 8px 28px #0007,0 0 20px #49c7ef20!important;
+}
+body.neo-app>.sc-notifications .sc-notify-bell{font-size:18px!important;line-height:1}
+body.neo-app>.sc-notifications .sc-notify-panel{right:0!important;left:auto!important;top:50px!important}
+@media(max-width:760px){
+ body.neo-app>.sc-notifications{top:calc(env(safe-area-inset-top,0px) + 10px)!important;right:12px!important}
+ body.neo-app>.sc-notifications .sc-notify-trigger{min-height:38px!important;padding:6px 10px!important}
+ body.neo-app>.sc-notifications .sc-notify-panel{top:46px!important;right:0!important;left:auto!important;width:min(360px,calc(100vw - 24px))!important}
+}
