@@ -88,3 +88,10 @@ body .sc-briefing-head:after{content:"";position:absolute;inset:0;z-index:-1;bac
 .home-user-arrow{margin-inline-start:auto;color:#72cce6;font:700 16px Outfit}
 @media(max-width:850px){.home-user-slot{margin-inline-start:auto}.home-user-card{min-width:0;max-width:190px;padding:6px 8px;gap:7px}.home-user-avatar{width:36px;height:36px;flex-basis:36px}.home-user-copy b{font-size:11px}.home-user-copy small{font-size:8px}}
 @media(max-width:520px){.home-user-card{max-width:145px;padding:5px 7px}.home-user-copy small{display:none}.home-user-arrow{font-size:13px}.home-user-avatar{width:33px;height:33px;flex-basis:33px}.home-user-copy b{max-width:72px}}
+
+/* Currently airing anime — live broadcast shelf */
+body.neo-app .sc-airing-section .section-title .mark{background:linear-gradient(180deg,#78d9f2,#3b8fb5)!important;box-shadow:0 0 15px rgba(91,202,235,.35)}
+body.neo-app .sc-airing-section .card{border-color:rgba(105,194,220,.19)!important;background:linear-gradient(155deg,rgba(23,39,43,.96),rgba(12,20,24,.98))!important}
+body.neo-app .sc-airing-section .card:hover{border-color:rgba(110,215,242,.65)!important;box-shadow:0 12px 30px rgba(32,145,177,.14)!important}
+body.neo-app .sc-airing-section .type{background:rgba(20,107,93,.9)!important;border-color:rgba(112,231,196,.45)!important;color:#c5ffea!important}
+body.neo-app .sc-airing-section .type:before{content:"";display:inline-block;width:6px;height:6px;margin-inline-end:5px;border-radius:50%;background:#72efbd;box-shadow:0 0 8px #72efbd;vertical-align:middle}
