@@ -246,7 +246,7 @@ async function init(){if(!rawId||!/^(?:\d+|mal-\d+)$/.test(rawId)){$('#detailSta
 try{
  $('#detailStatus').textContent='جارٍ جلب بيانات العمل من Kitsu...';
  let details;
- if(requestedKitsu)details=await getKitsuDetails(requestedKitsu);
+ if(requestedKitsu)details=await getKitsuDetails(rawId);
  else{
   const external=rawId.replace(/^mal-/,'');
   const mapUrl=new URL('/api/kitsu',location.origin);mapUrl.searchParams.set('mode','mapping');mapUrl.searchParams.set('type','anime');mapUrl.searchParams.set('id',external);mapUrl.searchParams.set('site',requestedAniList?'anilist/anime':'myanimelist/anime');
