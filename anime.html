@@ -242,7 +242,7 @@ async function initReviews(workId){
   });
  }catch(error){list.textContent='تعذر الاتصال بنظام المجتمع حالياً.';message.textContent=error.message||'';console.error('LOANIME anime reviews:',error)}
 }
-async function init(){if(!rawId||!/^(?:\d+|mal-\d+)$/.test(rawId)){$('#detailStatus').textContent='معرّف العمل غير صحيح.';return}
+async function init(){const validId=requestedKitsu?/^(?:\d+|[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})$/i.test(rawId):/^(?:\d+|mal-\d+)$/.test(rawId);if(!rawId||!validId){$('#detailStatus').textContent='معرّف العمل غير صحيح.';return}
 try{
  $('#detailStatus').textContent='جارٍ جلب بيانات العمل من Kitsu...';
  let details;
