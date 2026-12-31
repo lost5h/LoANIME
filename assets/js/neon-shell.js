@@ -59,10 +59,10 @@ const completeStyle=document.createElement('link');completeStyle.rel='stylesheet
 const artworkStyle=document.createElement('link');artworkStyle.rel='stylesheet';artworkStyle.href='/assets/css/survey-corps-artwork.css?v=1';document.head.append(artworkStyle);
 const cinematicHeroStyle=document.createElement('link');cinematicHeroStyle.rel='stylesheet';cinematicHeroStyle.href='/assets/css/survey-corps-cinematic-heroes.css?v=1';document.head.append(cinematicHeroStyle);
 const mobileUxStyle=document.createElement('link');mobileUxStyle.rel='stylesheet';mobileUxStyle.href='/assets/css/survey-corps-mobile-ux.css?v=1';document.head.append(mobileUxStyle);
-const notificationStyle=document.createElement('link');notificationStyle.rel='stylesheet';notificationStyle.href='/assets/css/notifications-center.css?v=1';document.head.append(notificationStyle);
+const notificationStyle=document.createElement('link');notificationStyle.rel='stylesheet';notificationStyle.href='/assets/css/notifications-center.css?v=2';document.head.append(notificationStyle);
 const scrollRecoveryStyle=document.createElement('link');scrollRecoveryStyle.rel='stylesheet';scrollRecoveryStyle.href='/assets/css/scroll-recovery.css?v=1';document.head.append(scrollRecoveryStyle);
-const notificationScript=document.createElement('script');notificationScript.type='module';notificationScript.src='/assets/js/notifications-center.js?v=1';document.body.append(notificationScript);
-const journeyScript=document.createElement('script');journeyScript.src='/assets/js/journey-hub.js?v=5';journeyScript.defer=true;document.body.append(journeyScript);
+const notificationScript=document.createElement('script');notificationScript.type='module';notificationScript.src='/assets/js/notifications-center.js?v=2';document.body.append(notificationScript);
+const journeyScript=document.createElement('script');journeyScript.src='/assets/js/journey-hub.js?v=6';journeyScript.defer=true;document.body.append(journeyScript);
 
 const authGate=document.createElement('script');authGate.src='/assets/js/auth-gate.js?v=2';authGate.defer=true;document.body.append(authGate);
 const readingTrack=document.createElement('div');readingTrack.className='neo-reading-track';readingTrack.setAttribute('aria-hidden','true');document.body.append(readingTrack);
