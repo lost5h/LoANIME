@@ -25,6 +25,19 @@ async function getUpcomingAnime(){
  const u=new URL('/api/kitsu',location.origin);u.searchParams.set('mode','collection');u.searchParams.set('type','anime');u.searchParams.set('sort','upcoming');u.searchParams.set('limit','18');
  return (await getJson(u)).data||[];
 }
+async function getCurrentlyAiringAnime(){
+ const query='query{Page(page:1,perPage:24){media(type:ANIME,status:RELEASING,sort:POPULARITY_DESC){id title{english romaji native} coverImage{extraLarge large} averageScore episodes format seasonYear nextAiringEpisode{episode airingAt}}}}';
+ const response=await fetch('https://graphql.anilist.co',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({query})});
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok||data.errors?.length)throw new Error(data.errors?.[0]?.message||'AniList airing request failed');
+ const now=Math.floor(Date.now()/1000);
+ return (data.data?.Page?.media||[]).filter(x=>x.nextAiringEpisode?.airingAt>now || (!x.nextAiringEpisode&&x.status==='RELEASING')).slice(0,18);
+}
+function currentlyAiringCard(item){
+ const next=item.nextAiringEpisode;
+ const meta=next?'الحلقة '+next.episode+' · '+new Date(next.airingAt*1000).toLocaleDateString('ar-IQ',{day:'numeric',month:'short'}):'مستمر العرض حالياً';
+ return card({href:'anime.html?anilist='+item.id,title:item.title?.english||item.title?.romaji||item.title?.native||'أنمي',image:item.coverImage?.extraLarge||item.coverImage?.large||'',type:'يعرض الآن',rating:item.averageScore?(item.averageScore/10).toFixed(1):'',meta});
+}
 function normalizeManhwa(x){
  const country=String(x.country||x.country_code||x.countryOfOrigin||'').toLowerCase();
  const anilist=x.external_ids?.anilist||x.anilist_id||'';
@@ -138,7 +151,7 @@ $('#seasonBadge').textContent=season.season+' '+season.year;
  await run(()=>tmdb('all','top'));
  const values=index=>tasks[index].status==='fulfilled'?tasks[index].value:[];
  const trending=values(0),seasonal=values(1),manga=values(2),movies=values(3).filter(x=>x.media_type==='movie'),series=values(4).filter(x=>x.media_type==='tv');
- fill('trendingAnime',trending,animeCard);fill('seasonAnime',seasonal,animeCard);fill('popularManhwa',manga,manhwaCard);
+ fill('trendingAnime',trending,animeCard);\n try{const airing=await getCurrentlyAiringAnime();fill('currentlyAiringAnime',airing,currentlyAiringCard)}catch(error){console.warn('Currently airing anime unavailable:',error);fill('currentlyAiringAnime',[] ,currentlyAiringCard)}fill('seasonAnime',seasonal,animeCard);fill('popularManhwa',manga,manhwaCard);
  fill('latestMovies',movies,cinemaCard);fill('popularTV',series,cinemaCard);
  fillUpcoming(values(5),[...values(6),...values(7)]);
  fill('topAnime',values(8),animeCard);fill('popularCinema',values(9),cinemaCard);fill('topCinema',values(10),cinemaCard);
