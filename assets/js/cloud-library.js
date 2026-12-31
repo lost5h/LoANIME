@@ -374,8 +374,11 @@ async function deleteReview(reviewId, fallback={}) {
     if(reviewText) query=query.eq("review_text",reviewText);
     if(createdAt) query=query.eq("created_at",createdAt);
     if(Number.isFinite(rating)) query=query.eq("rating",rating);
-    if(!workKey && !(reviewText && createdAt && Number.isFinite(rating))) {
-      throw new Error("تعذر تحديد هوية المراجعة. أعد تحميل القائمة وحاول مجدداً.");
+    // Never delete by work id alone: a member may have multiple reviews on one work.
+    // A fallback deletion must identify one concrete row using owner + work + immutable fields.
+    const hasUniqueFallback=!!(workKey && ownerId && reviewText && createdAt && Number.isFinite(rating));
+    if(!hasUniqueFallback) {
+      throw new Error("بيانات المراجعة غير مكتملة للحذف الآمن. حدّث الصفحة وحاول مجدداً.");
     }
   }
   if(!admin) query=query.eq("user_id",user.id);
