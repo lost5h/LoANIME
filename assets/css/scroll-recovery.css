@@ -1,0 +1,43 @@
+/* LOANIME scroll recovery: keep the document as the single vertical scroll surface. */
+html{
+ height:auto!important;
+ min-height:100%!important;
+ overflow-x:clip!important;
+ overflow-y:auto!important;
+ overscroll-behavior-y:auto!important;
+ scroll-behavior:smooth;
+}
+body.neo-app{
+ height:auto!important;
+ min-height:100vh!important;
+ min-height:100dvh!important;
+ max-height:none!important;
+ overflow-x:clip!important;
+ overflow-y:visible!important;
+ overscroll-behavior-y:auto!important;
+ touch-action:pan-y pinch-zoom!important;
+ -webkit-overflow-scrolling:touch!important;
+}
+body.neo-app main,
+body.neo-app>main,
+body.neo-app main.wrap{
+ height:auto!important;
+ min-height:0!important;
+ max-height:none!important;
+ overflow:visible!important;
+ touch-action:pan-y pinch-zoom!important;
+}
+body.neo-app .neo-mobile-nav,
+body.neo-app>.neo-sidebar,
+body.neo-app .neo-back-top,
+body.neo-app .neo-reading-track,
+body.neo-app>.sc-notifications{
+ touch-action:manipulation!important;
+}
+body.neo-app .journey-track,
+body.neo-app main .rail,
+body.neo-app main .season-group-grid{
+ overscroll-behavior-inline:contain!important;
+ -webkit-overflow-scrolling:touch!important;
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}}
