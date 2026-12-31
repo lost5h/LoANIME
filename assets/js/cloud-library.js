@@ -240,8 +240,19 @@ async function updateProfile(values) {
 async function isAdmin() {
   await requireReady();
   if(!user)throw accountRequired("سجّل الدخول إلى حسابك للوصول إلى لوحة الإدارة.");
-  const profile = await getProfile();
-  return profile?.role === "admin";
+  const profile = await getProfile().catch(error => {
+    console.warn("LOANIME admin profile lookup failed:", error);
+    return null;
+  });
+  // Support the role labels used for the site owner and administrators.
+  // app_metadata is server-controlled by Supabase; user_metadata is intentionally
+  // not trusted for authorization.
+  const roles = [
+    profile?.role,
+    user?.app_metadata?.role,
+    ...(Array.isArray(user?.app_metadata?.roles) ? user.app_metadata.roles : [])
+  ].map(value => String(value || "").trim().toLowerCase());
+  return roles.some(role => ["admin", "owner", "super_admin", "administrator"].includes(role));
 }
 async function getReviews(workId) {
   await requireReady();
