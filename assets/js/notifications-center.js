@@ -9,17 +9,16 @@ const root=document.createElement('div');root.className='sc-notifications';root.
 document.body.append(root);
 const trigger=root.querySelector('.sc-notify-trigger'),panel=root.querySelector('.sc-notify-panel'),list=root.querySelector('.sc-notify-list'),count=root.querySelector('.sc-notify-count'),status=root.querySelector('.sc-notify-status');
 function render(){
- const read=readIds(),hidden=hiddenIds(),visible=items.filter(x=>!hidden.has(x.key));
- const unread=visible.filter(x=>!read.has(x.key)).length;
- count.hidden=!unread;count.textContent=unread>99?'99+':String(unread);
- status.textContent=visible.length?visible.length+' تنبيه قادم':'لا توجد تنبيهات جديدة';
- list.innerHTML=visible.length?visible.map(x=>'<a class="sc-notify-item '+(read.has(x.key)?'is-read':'is-unread')+'" href="anime.html?anilist='+encodeURIComponent(x.id)+'" data-notify-key="'+esc(x.key)+'">'+(x.image?'<img src="'+esc(x.image)+'" alt="" loading="lazy">':'<span class="sc-notify-art">LO</span>')+'<span class="sc-notify-copy"><b>'+esc(x.title)+'</b><span>الحلقة '+x.episode+' · '+esc(new Date(x.date).toLocaleDateString('ar-IQ',{weekday:'long',day:'numeric',month:'long'}))+'</span><small>'+esc(new Date(x.date).toLocaleTimeString('ar-IQ',{hour:'2-digit',minute:'2-digit'}))+'</small></span><i>'+(read.has(x.key)?'مقروء':'جديد')+'</i></a>').join(''):'<div class="sc-notify-empty"><b>لا توجد إصدارات قادمة في مكتبتك</b><span>ستظهر هنا الحلقات القادمة للأعمال المحفوظة التي لديها جدول إصدار معلن على AniList.</span><a href="watchlist.html">افتح مكتبتي ←</a></div>';
+ const read=readIds(),hidden=hiddenIds(),visible=items.filter(x=>!hidden.has(x.key)&&!read.has(x.key));
+ count.hidden=!visible.length;count.textContent=visible.length>99?'99+':String(visible.length);
+ status.textContent=visible.length?visible.length+' إشعار غير مقروء':'لا توجد إشعارات جديدة';
+ list.innerHTML=visible.length?visible.map(x=>'<a class="sc-notify-item is-unread" href="anime.html?anilist='+encodeURIComponent(x.id)+'" data-notify-key="'+esc(x.key)+'">'+(x.image?'<img src="'+esc(x.image)+'" alt="" loading="lazy">':'<span class="sc-notify-art">LO</span>')+'<span class="sc-notify-copy"><b>'+esc(x.title)+'</b><span>الحلقة '+x.episode+' · '+esc(new Date(x.date).toLocaleDateString('ar-IQ',{weekday:'long',day:'numeric',month:'long'}))+'</span><small>'+esc(new Date(x.date).toLocaleTimeString('ar-IQ',{hour:'2-digit',minute:'2-digit'}))+'</small></span><i>جديد</i></a>').join(''):'<div class="sc-notify-empty"><b>لا توجد إشعارات جديدة</b><span>ستظهر هنا مواعيد الحلقات القادمة للأعمال المحفوظة. الإشعارات التي قرأتها تختفي تلقائياً.</span><a href="watchlist.html">افتح مكتبتي ←</a></div>';
 }
 function setOpen(value){open=!!value;panel.hidden=!open;trigger.setAttribute('aria-expanded',String(open));if(open)render()}
 trigger.addEventListener('click',()=>setOpen(!open));root.querySelector('.sc-notify-close').addEventListener('click',()=>setOpen(false));
 root.querySelector('.sc-notify-readall').addEventListener('click',()=>{write(KEY,items.map(x=>x.key));render()});
 root.querySelector('.sc-notify-refresh').addEventListener('click',()=>load(true));
-list.addEventListener('click',e=>{const row=e.target.closest('[data-notify-key]');if(!row)return;write(KEY,[...readIds(),row.dataset.notifyKey]);});
+list.addEventListener('click',e=>{const row=e.target.closest('[data-notify-key]');if(!row)return;write(KEY,[...readIds(),row.dataset.notifyKey]);render();});
 document.addEventListener('click',e=>{if(open&&!root.contains(e.target))setOpen(false)});
 function numericAniListId(value){const s=String(value??'').trim();const m=s.match(/(?:anilist|anime)[-_:]?(\d+)/i)||s.match(/^(\d+)$/);return Number(m?.[1]||m?.[2]||0)}
 async function load(force=false){
