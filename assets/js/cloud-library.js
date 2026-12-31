@@ -350,8 +350,10 @@ async function moderateReview(reviewId,status) {
 async function deleteReview(reviewId) {
   await requireReady();
   if (!user) throw accountRequired("سجّل الدخول لحذف مشاركتك.");
+  const reviewKey=String(reviewId??"").trim();
+  if(!/^[1-9]\\d*$/.test(reviewKey)) throw new Error("تعذر تحديد رقم المراجعة. حدّث الصفحة وحاول مجدداً.");
   const admin = await isAdmin();
-  let query = client.from("user_reviews").delete().eq("id",reviewId);
+  let query = client.from("user_reviews").delete().eq("id",Number(reviewKey));
   if (!admin) query = query.eq("user_id",user.id);
   const {data,error}=await query.select("id").maybeSingle();
   if(error) throw error;
