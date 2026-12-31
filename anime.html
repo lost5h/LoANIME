@@ -218,29 +218,35 @@ async function initReviews(workId){
   await window.LOANIME_CLOUD_READY;const cloud=window.LOANIME_CLOUD;
   const render=async()=>{
    const reviews=await cloud.getReviews(workId),profile=await cloud.getProfile().catch(()=>null),isAdmin=await cloud.isAdmin().catch(()=>false);
-   const average=reviews.length?(reviews.reduce((sum,r)=>sum+Number(r.rating),0)/reviews.length).toFixed(1):'—';$('#animeReviewStats').textContent=reviews.length+' مراجعة · متوسط '+average+'/10';
+   const average=reviews.length?(reviews.reduce((sum,r)=>sum+Number(r.rating),0)/reviews.length).toFixed(1):'—';
+   $('#animeReviewStats').textContent=reviews.length+' مراجعة · متوسط '+average+'/10';
    list.innerHTML=reviews.length?reviews.map(r=>{
     const name=esc(r.profiles?.display_name||'عضو LOANIME'),date=new Date(r.created_at).toLocaleDateString('ar-IQ');
     const avatar=r.profiles?.avatar_url&&/^https:\/\//i.test(r.profiles.avatar_url)?'<img src="'+esc(r.profiles.avatar_url)+'" alt="">':esc(Array.from(name)[0]||'L');
     const body=r.contains_spoilers?'<details class="review-spoiler"><summary>تحتوي على حرق — اضغط للعرض</summary><p>'+esc(r.review_text)+'</p></details>':'<p>'+esc(r.review_text)+'</p>';
     const reviewId=String(r.id??'').trim(),reviewOwner=String(r.user_id??'').trim(),reviewWork=String(r.work_id??workId??'').trim();
-     const remove=(isAdmin||profile?.id===r.user_id)?'<button type="button" class="neo-community-delete" data-anime-review-delete="'+reviewId+'" data-review-owner="'+esc(reviewOwner)+'" data-review-work="'+esc(reviewWork)+'" data-review-text="'+encodeURIComponent(String(r.review_text??''))+'" data-review-created="'+encodeURIComponent(String(r.created_at??''))+'" data-review-rating="'+String(r.rating??'')+'">حذف</button>':'';
+    const remove=(isAdmin||profile?.id===r.user_id)?'<button type="button" class="neo-community-delete" data-anime-review-delete="'+reviewId+'" data-review-owner="'+esc(reviewOwner)+'" data-review-work="'+esc(reviewWork)+'" data-review-text="'+encodeURIComponent(String(r.review_text??''))+'" data-review-created="'+encodeURIComponent(String(r.created_at??''))+'" data-review-rating="'+String(r.rating??'')+'">حذف</button>':'';
     return '<article class="review-card neo-anime-review" data-review-id="'+reviewId+'"><div class="neo-review-card-head"><a class="neo-review-author" href="member.html?id='+encodeURIComponent(r.user_id)+'"><span class="neo-review-avatar">'+avatar+'</span><span><b>'+name+'</b><small>'+date+'</small></span></a><div class="neo-anime-review-tools"><span class="review-score">'+Number(r.rating)+'/10</span>'+remove+'</div></div>'+body+'</article>';
    }).join(''):'<div class="muted">لا توجد آراء منشورة بعد. كن أول من يشارك رأيه!</div>';
   };
   await render();
   list.addEventListener('click',async event=>{
-    const button=event.target.closest('[data-anime-review-delete]');if(!button)return;
-    const card=button.closest('[data-review-id]');
-    const reviewId=String(button.getAttribute('data-anime-review-delete')||card?.getAttribute('data-review-id')||'').trim();
-    const fallback={user_id:button.getAttribute('data-review-owner')||'',work_id:button.getAttribute('data-review-work')||String(workId??''),review_text:decodeURIComponent(button.getAttribute('data-review-text')||''),created_at:decodeURIComponent(button.getAttribute('data-review-created')||''),rating:button.getAttribute('data-review-rating')||''};
-    if(!reviewId&&!fallback.work_id){message.textContent='تعذر تحديد بيانات المراجعة. أعد تحميل الصفحة.';return;}
-    if(!confirm('هل تريد حذف مراجعتك نهائياً؟'))return;button.disabled=true;
-    try{await cloud.deleteReview(reviewId,fallback);await render();message.textContent='تم حذف المراجعة.'}
-    catch(error){button.disabled=false;message.textContent=error.message||'تعذر حذف المراجعة.'}
-   });
-  }).catch(error=>console.warn('Episode metadata enrichment skipped:',error));
- }catch(e){$('#episodeStatus').textContent=e.message+' وقد تختلف الإتاحة من عمل إلى آخر.'}
+   const button=event.target.closest('[data-anime-review-delete]');if(!button)return;
+   const card=button.closest('[data-review-id]');
+   const reviewId=String(button.getAttribute('data-anime-review-delete')||card?.getAttribute('data-review-id')||'').trim();
+   const fallback={user_id:button.getAttribute('data-review-owner')||'',work_id:button.getAttribute('data-review-work')||String(workId??''),review_text:decodeURIComponent(button.getAttribute('data-review-text')||''),created_at:decodeURIComponent(button.getAttribute('data-review-created')||''),rating:button.getAttribute('data-review-rating')||''};
+   if(!reviewId&&!fallback.work_id){message.textContent='تعذر تحديد بيانات المراجعة. أعد تحميل الصفحة.';return;}
+   if(!confirm('هل تريد حذف مراجعتك نهائياً؟'))return;button.disabled=true;
+   try{await cloud.deleteReview(reviewId,fallback);await render();message.textContent='تم حذف المراجعة.'}
+   catch(error){button.disabled=false;message.textContent=error.message||'تعذر حذف المراجعة.'}
+  });
+  form.addEventListener('submit',async event=>{
+   event.preventDefault();const button=form.querySelector('button');button.disabled=true;message.textContent='جارٍ نشر مراجعتك...';
+   try{await cloud.submitReview(workId,Number($('#animeReviewRating').value),$('#animeReviewText').value,$('#animeReviewSpoiler').checked);form.reset();message.textContent='تم نشر مراجعتك مباشرة بنجاح.';await render()}
+   catch(error){message.textContent=error.message||'تعذر إرسال المراجعة.'}
+   finally{button.disabled=false}
+  });
+ }catch(error){list.textContent='تعذر الاتصال بنظام المجتمع حالياً.';message.textContent=error.message||'';console.error('LOANIME anime reviews:',error)}
 }
 function epImage(ep){return ep.image||ep.thumbnail||ep.thumbnailUrl||ep.cover||ep.poster||ep.images?.jpg?.image_url||ep.images?.webp?.image_url||ep.snapshot||'';}
 
