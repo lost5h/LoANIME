@@ -53,7 +53,7 @@ header{border-bottom:1px solid var(--line);background:#090909ed}.nav{height:70px
 <header><div class="wrap nav"><a class="logo" href="index.html"><b>LO</b>ANIME</a><div class="navlinks"><a href="index.html">الرئيسية</a><a href="category.html?type=anime">الأنمي</a><a href="category.html?type=manga">المانغا</a><a href="category.html?type=manhwa">المانهوا</a></div></div></header>
 <main class="wrap" id="app"><div class="missing">جارٍ تحميل تفاصيل العمل...</div></main>
 <footer><div class="wrap">© 2026 LOANIME — دليل الأعمال.</div></footer><div class="toast" id="toast"></div>
-<script src="data.js"></script><script src="assets/js/supabase-config.js"></script><script src="assets/js/auth-gate.js"></script><script>window.LOANIME_CLOUD_READY=import("./assets/js/cloud-library.js?v=20261231-community-integrity-1").then(()=>window.LOANIME_CLOUD.ready);</script><script>
+<script src="data.js"></script><script src="assets/js/supabase-config.js"></script><script src="assets/js/auth-gate.js"></script><script>window.LOANIME_CLOUD_READY=import("./assets/js/cloud-library.js?v=20261231-community-integrity-2").then(()=>window.LOANIME_CLOUD.ready);</script><script>
 const params=new URLSearchParams(location.search),id=params.get('id')||'',workId=params.get('workId')||'',requestedType=(params.get('type')||'').toLowerCase(),media=params.get('media')||'movie',slug=params.get('slug')||'', $=s=>document.querySelector(s);
 let item=(window.LOANIME_WORKS||[]).find(w=>String(w.id)===String(id))||null,detail=(window.LOANIME_DETAILS||{})[id]||{};
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),1800)}
