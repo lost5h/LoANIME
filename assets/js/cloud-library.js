@@ -347,20 +347,25 @@ async function moderateReview(reviewId,status) {
   if(!data) throw new Error("لم يتم تحديث المراجعة. تحقق من صلاحيات Supabase.");
   return data;
 }
-async function deleteReview(reviewId) {
+async function deleteReview(reviewId, fallback={}) {
   await requireReady();
   if (!user) throw accountRequired("سجّل الدخول لحذف مشاركتك.");
+  const admin=await isAdmin();
   const reviewKey=String(reviewId??"").trim();
   const reviewNumber=Number(reviewKey);
-  if(!reviewKey || reviewKey==="undefined" || reviewKey==="null" || !Number.isSafeInteger(reviewNumber) || reviewNumber<=0) {
-    throw new Error("تعذر قراءة معرّف المراجعة من البطاقة. أعد تحميل تفاصيل العمل ثم حاول مجدداً.");
+  let query=client.from("user_reviews").delete();
+  if(reviewKey && reviewKey!=="undefined" && reviewKey!=="null" && Number.isSafeInteger(reviewNumber) && reviewNumber>0) {
+    query=query.eq("id",reviewNumber);
+  } else {
+    const ownerId=String(fallback?.user_id??"").trim();
+    const workKey=String(fallback?.work_id??"").trim();
+    if(!ownerId || !workKey) throw new Error("تعذر تحديد بيانات المراجعة المطلوبة للحذف.");
+    query=query.eq("user_id",ownerId).eq("work_id",workKey);
   }
-  const admin=await isAdmin();
-  let query=client.from("user_reviews").delete().eq("id",reviewNumber);
   if(!admin) query=query.eq("user_id",user.id);
-  const {data,error}=await query.select("id").maybeSingle();
+  const {data,error}=await query.select("id").limit(1);
   if(error) throw error;
-  if(!data) throw new Error("لم تُحذف المراجعة. تحقق من صلاحيات Supabase أو ملكية المراجعة.");
+  if(!data || !data.length) throw new Error("لم تُحذف المراجعة. تحقق من صلاحيات Supabase أو ملكية المراجعة.");
   return true;
 }
 
