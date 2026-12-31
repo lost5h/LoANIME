@@ -61,7 +61,7 @@ const cinematicHeroStyle=document.createElement('link');cinematicHeroStyle.rel='
 const mobileUxStyle=document.createElement('link');mobileUxStyle.rel='stylesheet';mobileUxStyle.href='/assets/css/survey-corps-mobile-ux.css?v=1';document.head.append(mobileUxStyle);
 const notificationStyle=document.createElement('link');notificationStyle.rel='stylesheet';notificationStyle.href='/assets/css/notifications-center.css?v=2';document.head.append(notificationStyle);
 const scrollRecoveryStyle=document.createElement('link');scrollRecoveryStyle.rel='stylesheet';scrollRecoveryStyle.href='/assets/css/scroll-recovery.css?v=1';document.head.append(scrollRecoveryStyle);
-if(normalizedPath==='index'){const notificationScript=document.createElement('script');notificationScript.type='module';notificationScript.src='/assets/js/notifications-center.js?v=3';document.body.append(notificationScript);}
+if(normalizedPath==='index'){const notificationScript=document.createElement('script');notificationScript.type='module';notificationScript.src='/assets/js/notifications-center.js?v=4';document.body.append(notificationScript);}
 const journeyScript=document.createElement('script');journeyScript.src='/assets/js/journey-hub.js?v=6';journeyScript.defer=true;document.body.append(journeyScript);
 
 const authGate=document.createElement('script');authGate.src='/assets/js/auth-gate.js?v=2';authGate.defer=true;document.body.append(authGate);
