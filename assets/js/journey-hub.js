@@ -24,12 +24,15 @@ const seen=read(historyKey,[]).slice(0,14).map(row=>({row,work:works.get(String(
 const dashboard=path==='progress.html';
 if(path==='index.html'||path===''){
  const home=document.querySelector('main');
- if(home&&!document.querySelector('#homeContinueWatching')&&active.length){
+ if(home&&!document.querySelector('#homeContinueWatching')){
   const host=document.createElement('div');
   host.id='homeContinueWatching';
   host.className='journey-hub journey-home-hub';
-  host.innerHTML=panel('homeContinueTrack','أكمل المشاهدة','تابع أعمالك من حيث توقفت، دون الحاجة إلى البحث عنها مجدداً.',active.slice(0,8),'progress','لا توجد أعمال نشطة حالياً.');
-  const anchor=home.querySelector('.hero');
+  const resumeItems=active.length?active.slice(0,8):seen.slice(0,8);
+  const heading=active.length?'أكمل المشاهدة':'تابع رحلتك';
+  const description=active.length?'تابع أعمالك من حيث توقفت، وعد مباشرة إلى العمل الذي تشاهده.':'أحدث الأعمال التي زرتها ستظهر هنا، وسجّل تقدّمك لتجد الحلقة التي توقفت عندها بسهولة.';
+  host.innerHTML=panel('homeContinueTrack',heading,description,resumeItems,'progress','لا توجد أعمال بعد. افتح أي عمل وابدأ تسجيل تقدّمك، وسيظهر هنا تلقائياً.');
+  const anchor=home.querySelector('#homeHero,.hero,.neo-page-hero,.intro');
   if(anchor)anchor.insertAdjacentElement('afterend',host);else home.prepend(host);
  }
 }
