@@ -31,11 +31,11 @@ async function load(force=false){
   if(!saved.length){saved=read('loanime-work-saved',[])}
   const ids=[...new Set(saved.map(v=>{const m=String(v).match(/(?:anilist[-_:]?|anime[-_:]?)(\d+)|^(\d+)$/i);return Number(m?.[1]||m?.[2]||0)}).filter(n=>n>0))].slice(0,50);
   if(!ids.length){items=[];render();return}
-  const query='query($ids:[Int],$from:Int,$to:Int){Page(page:1,perPage:50){airingSchedules(mediaId_in:$ids,airingAt_greater:$from,airingAt_lesser:$to,sort:TIME){id airingAt episode media{id title{english romaji} coverImage{large}}}}}';
-  const response=await fetch('https://graphql.anilist.co',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({query,variables:{ids,from:Math.floor(now/1000),to:Math.floor(until/1000)}})});
+  const query='query($from:Int,$to:Int){Page(page:1,perPage:50){airingSchedules(airingAt_greater:$from,airingAt_lesser:$to,sort:TIME){id airingAt episode media{id title{english romaji} coverImage{large}}}}}';
+  const response=await fetch('https://graphql.anilist.co',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({query,variables:{from:Math.floor(now/1000),to:Math.floor(until/1000)}})});
   if(!response.ok)throw Error('AniList HTTP '+response.status);
   const payload=await response.json();
-  items=(payload.data?.Page?.airingSchedules||[]).map(x=>({key:'anilist-airing-'+x.id,id:x.media?.id,episode:x.episode,date:x.airingAt*1000,title:x.media?.title?.english||x.media?.title?.romaji||'أنمي من مكتبتك',image:x.media?.coverImage?.large||''})).filter(x=>x.id).sort((a,b)=>a.date-b.date);
+  items=(payload.data?.Page?.airingSchedules||[]).filter(x=>ids.includes(Number(x.media?.id))).map(x=>({key:'anilist-airing-'+x.id,id:x.media?.id,episode:x.episode,date:x.airingAt*1000,title:x.media?.title?.english||x.media?.title?.romaji||'أنمي من مكتبتك',image:x.media?.coverImage?.large||''})).filter(x=>x.id).sort((a,b)=>a.date-b.date);
   render();
  }catch(error){status.textContent='تعذر تحديث مواعيد الحلقات';list.innerHTML='<div class="sc-notify-empty"><b>لم نتمكن من جلب الإشعارات حالياً</b><span>تحقق من اتصالك وحاول التحديث مجدداً.</span></div>';console.warn('LOANIME notifications:',error)}
 }
