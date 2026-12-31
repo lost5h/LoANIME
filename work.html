@@ -266,7 +266,7 @@ commentForm.addEventListener('submit',async event=>{
 });
 commentList.addEventListener('click',async event=>{
  const button=event.target.closest('[data-work-comment-delete]');if(!button)return;
- const card=button.closest('[data-comment-id]');const commentId=card?.getAttribute('data-comment-id');if(!commentId||commentId==='undefined'){toast('تعذر تحديد التعليق. حدّث الصفحة وحاول مجدداً.');return;}if(!confirm('هل تريد حذف هذا التعليق نهائياً؟'))return;
+ const card=button.closest('[data-comment-id]');const rawCommentId=card?.getAttribute('data-comment-id')||'';const commentId=Number(rawCommentId);if(!card||!rawCommentId||!Number.isSafeInteger(commentId)||commentId<=0){toast('تعذر تحديد رقم التعليق بشكل صحيح. حدّث الصفحة وحاول مجدداً.');return;}if(!confirm('هل تريد حذف هذا التعليق نهائياً؟'))return;
  button.disabled=true;
  try{await window.LOANIME_CLOUD.deleteComment(commentId);card.remove();toast('تم حذف تعليقك');const count=commentList.querySelectorAll('[data-comment-id]').length;$('#workCommentCount').textContent=count+' تعليق';if(!count)commentList.innerHTML='<div class="neo-admin-empty">لا توجد تعليقات بعد. ابدأ النقاش وكن أول المشاركين.</div>';}
  catch(error){button.disabled=false;toast(error.message||'تعذر حذف التعليق');}
