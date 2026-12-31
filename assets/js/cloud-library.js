@@ -359,8 +359,17 @@ async function deleteReview(reviewId, fallback={}) {
   } else {
     const ownerId=String(fallback?.user_id??"").trim();
     const workKey=String(fallback?.work_id??"").trim();
-    if(!ownerId || !workKey) throw new Error("تعذر تحديد بيانات المراجعة المطلوبة للحذف.");
-    query=query.eq("user_id",ownerId).eq("work_id",workKey);
+    const reviewText=String(fallback?.review_text??"").trim();
+    const createdAt=String(fallback?.created_at??"").trim();
+    const rating=Number(fallback?.rating);
+    if(!workKey) throw new Error("تعذر تحديد العمل المرتبط بالمراجعة.");
+    query=query.eq("work_id",workKey);
+    if(ownerId) query=query.eq("user_id",ownerId);
+    else if(admin && reviewText && createdAt && Number.isFinite(rating)) {
+      query=query.eq("review_text",reviewText).eq("created_at",createdAt).eq("rating",rating);
+    } else {
+      throw new Error("تعذر تحديد صاحب المراجعة. أعد تحميل تفاصيل العمل وحاول مجدداً.");
+    }
   }
   if(!admin) query=query.eq("user_id",user.id);
   const {data,error}=await query.select("id").limit(1);
