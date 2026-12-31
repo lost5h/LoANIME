@@ -54,10 +54,60 @@ header{border-bottom:1px solid var(--line);background:#090909ed}.nav{height:70px
 <main class="wrap" id="app"><div class="missing">جارٍ تحميل تفاصيل العمل...</div></main>
 <footer><div class="wrap">© 2026 LOANIME — دليل الأعمال.</div></footer><div class="toast" id="toast"></div>
 <script src="data.js"></script><script src="assets/js/supabase-config.js"></script><script src="assets/js/auth-gate.js"></script><script>window.LOANIME_CLOUD_READY=import("./assets/js/cloud-library.js").then(()=>window.LOANIME_CLOUD.ready);</script><script>
-const id=new URLSearchParams(location.search).get('id'),item=window.LOANIME_WORKS.find(w=>w.id===id),detail=(window.LOANIME_DETAILS||{})[id]||{},$=s=>document.querySelector(s);
+const params=new URLSearchParams(location.search),id=params.get('id')||'',requestedType=(params.get('type')||'').toLowerCase(),media=params.get('media')||'movie',slug=params.get('slug')||'', $=s=>document.querySelector(s);
+let item=(window.LOANIME_WORKS||[]).find(w=>String(w.id)===String(id))||null,detail=(window.LOANIME_DETAILS||{})[id]||{};
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),1800)}
-if(!item){$('#app').innerHTML='<div class="missing"><h1>لم نعثر على هذا العمل</h1><p>ربما الرابط غير صحيح أو أن العمل غير متاح حالياً.</p><a href="category.html">العودة إلى المكتبة ←</a></div>';}
-else{(async()=>{
+const cleanText=v=>String(v??'').replace(/<[^>]*>/g,' ').replace(/\\s+/g,' ').trim();
+async function resolveDynamicWork(){
+ if(item)return item;
+ if(!id)return null;
+ try{
+  if(requestedType==='cinema'){
+   if(!/^\\d+$/.test(id)||!['movie','tv'].includes(media))return null;
+   const response=await fetch('/api/tmdb?kind=details&media='+encodeURIComponent(media)+'&id='+encodeURIComponent(id));
+   if(!response.ok)throw new Error('TMDB details HTTP '+response.status);
+   const x=await response.json(),title=x.title||x.name||'عمل سينمائي',date=x.release_date||x.first_air_date||'';
+   item={id:String(id),type:'cinema',typeLabel:media==='tv'?'مسلسل':'فيلم',mediaType:media,title,titleAr:title,image:x.poster_path?'https://image.tmdb.org/t/p/w780'+x.poster_path:'',genre:(x.genres||[]).map(g=>g.name),year:date.slice(0,4),status:x.status||'غير محدد',synopsis:x.overview||'لا تتوفر نبذة لهذا العمل حالياً.',description:x.overview||'لا تتوفر نبذة لهذا العمل حالياً.'};
+   detail={official:x.homepage||'',officialLabel:'الموقع الرسمي',reading:'',readingLabel:'TMDB'};
+  }else if(['manhwa','manhua','manga'].includes(requestedType)){
+   if(id.startsWith('comick-')||slug){
+    const comicSlug=slug||id.replace(/^comick-/,'');
+    const response=await fetch('/api/comick?mode=details&slug='+encodeURIComponent(comicSlug));
+    if(!response.ok)throw new Error('Comick details HTTP '+response.status);
+    const payload=await response.json(),raw=payload.raw||{},x=raw.comic||raw;
+    const title=x.title||x.slug||'مانهوا',cover=Array.isArray(x.md_covers)&&x.md_covers[0]?.b2key?'https://meo.comick.pictures/'+x.md_covers[0].b2key:(x.cover_url||'');
+    item={id:String(id),type:requestedType||'manhwa',typeLabel:requestedType==='manhua'?'مانها صينية':requestedType==='manga'?'مانغا':'مانهوا',title,titleAr:title,image:cover,genre:[],year:String(x.year||''),status:x.status||'غير محدد',synopsis:cleanText(x.desc||x.description||'لا تتوفر نبذة لهذا العمل حالياً.'),description:cleanText(x.desc||x.description||'لا تتوفر نبذة لهذا العمل حالياً.')};
+    detail={reading:'https://comick.io/comic/'+encodeURIComponent(comicSlug),readingLabel:'صفحة العمل على Comick'};
+   }else{
+    const numeric=id.replace(/^anilist-/,'');
+    if(!/^\\d+$/.test(numeric))return null;
+    const query='query($id:Int){Media(id:$id,type:MANGA){id format chapters volumes status countryOfOrigin startDate{year} title{romaji english native} description coverImage{extraLarge large} genres}}';
+    const response=await fetch('/api/anilist',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({query,variables:{id:Number(numeric)}})});
+    if(!response.ok)throw new Error('AniList details HTTP '+response.status);
+    const payload=await response.json(),x=payload.data?.Media;if(!x)return null;
+    const title=x.title?.english||x.title?.romaji||x.title?.native||'عمل من AniList';
+    item={id:id.startsWith('anilist-')?id:'anilist-'+numeric,type:requestedType||'manga',typeLabel:requestedType==='manhwa'?'مانهوا':requestedType==='manhua'?'مانها صينية':'مانغا',title,titleAr:x.title?.native||title,image:x.coverImage?.extraLarge||x.coverImage?.large||'',genre:x.genres||[],year:String(x.startDate?.year||''),status:x.status||'غير محدد',synopsis:cleanText(x.description||'لا تتوفر نبذة لهذا العمل حالياً.'),description:cleanText(x.description||'لا تتوفر نبذة لهذا العمل حالياً.'),chapters:x.chapters};
+    detail={reading:'https://anilist.co/manga/'+numeric,readingLabel:'صفحة العمل على AniList'};
+   }
+  }else return null;
+  if(item){
+   try{const cache=JSON.parse(localStorage.getItem('loanime-anime-meta')||'{}');cache[item.id]={...(cache[item.id]||{}),...item,slug:slug||cache[item.id]?.slug};localStorage.setItem('loanime-anime-meta',JSON.stringify(cache));}catch{}
+  }
+  return item;
+ }catch(error){console.error('LOANIME dynamic work resolver failed:',error);$('#app').innerHTML='<div class="missing"><h1>تعذر تحميل تفاصيل العمل</h1><p>لم نتمكن من جلب بيانات هذا العمل من مصدره حالياً. أعد المحاولة بعد قليل.</p><a href="javascript:location.reload()">إعادة المحاولة</a>　<a href="watchlist.html">العودة إلى مكتبتي ←</a></div>';return null;}
+}
+(async()=>{
+ if(!item)item=await resolveDynamicWork();
+ if(!item){if(!$('#app').querySelector('.missing'))$('#app').innerHTML='<div class="missing"><h1>لم نعثر على هذا العمل</h1><p>لم يتم العثور على معرّف صالح لهذا العمل.</p><a href="category.html">العودة إلى المكتبة ←</a></div>';return;}
+ if(!Array.isArray(item.genre))item.genre=[];
+ if(!item.titleAr)item.titleAr=item.title||'عمل';
+ if(!item.title)item.title=item.titleAr;
+ if(!item.type)item.type=requestedType||'other';
+ if(!item.typeLabel)item.typeLabel=item.type==='cinema'?'سينما':item.type==='anime'?'أنمي':'مانهوا';
+ if(!item.synopsis)item.synopsis=item.description||'لا تتوفر نبذة لهذا العمل حالياً.';
+ if(!item.description)item.description=item.synopsis;
+ if(!item.image)item.image='assets/images/placeholder.webp';
+ document.title=item.titleAr+' | LOANIME';
 document.title=item.titleAr+' | LOANIME';
 let saved=[],ratings={},rating=0,cloudAvailable=false,favorites=[];
 try{
